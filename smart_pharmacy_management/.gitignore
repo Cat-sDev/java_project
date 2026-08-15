@@ -1,1 +1,53 @@
-/bin/
+# ==== Compilation ====
+bin/
+build/
+target/
+*.class
+
+# ==== Eclipse ====
+.classpath
+.project
+.settings/
+.metadata/
+.recommenders/
+.factorypath
+
+# ==== e(fx)clipse / JavaFX ====
+build.fxbuild
+
+# ==== Maven (si utilisé plus tard) ====
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# ==== Gradle (si utilisé plus tard) ====
+.gradle/
+build/
+gradle-app.setting
+!gradle-wrapper.jar
+
+# ==== IntelliJ IDEA (au cas où un membre l'utilise) ====
+.idea/
+*.iml
+*.iws
+out/
+
+# ==== NetBeans (au cas où) ====
+nbproject/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# ==== Fichiers système ====
+.DS_Store
+Thumbs.db
+
+# ==== Logs et fichiers temporaires ====
+*.log
+*.tmp
+*~
