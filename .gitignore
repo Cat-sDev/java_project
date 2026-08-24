@@ -5,24 +5,24 @@ target/
 *.class
 
 # ==== Eclipse ====
-.classpath
-.project
-.settings/
-.metadata/
-.recommenders/
-.factorypath
+*.classpath
+*.project
+*.settings/
+*.metadata/
+*.recommenders/
+*.factorypath
 
 # ==== e(fx)clipse / JavaFX ====
-build.fxbuild
+*build.fxbuild
 
 # ==== Maven (si utilisé plus tard) ====
-target/
-pom.xml.tag
-pom.xml.releaseBackup
-pom.xml.versionsBackup
-pom.xml.next
-release.properties
-dependency-reduced-pom.xml
+*target/
+*pom.xml.tag
+*pom.xml.releaseBackup
+*pom.xml.versionsBackup
+*pom.xml.next
+*release.properties
+*dependency-reduced-pom.xml
 
 # ==== Gradle (si utilisé plus tard) ====
 .gradle/
@@ -31,10 +31,10 @@ gradle-app.setting
 !gradle-wrapper.jar
 
 # ==== IntelliJ IDEA (au cas où un membre l'utilise) ====
-.idea/
+*.idea/
 *.iml
 *.iws
-out/
+*out/
 
 # ==== NetBeans (au cas où) ====
 nbproject/
@@ -44,8 +44,8 @@ nbdist/
 .nb-gradle/
 
 # ==== Fichiers système ====
-.DS_Store
-Thumbs.db
+*.DS_Store
+*Thumbs.db
 
 # ==== Logs et fichiers temporaires ====
 *.log
