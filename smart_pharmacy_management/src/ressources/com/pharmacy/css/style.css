@@ -1,0 +1,40 @@
+.button {
+    -fx-background-color: red;
+}
+.root {
+    -fx-background-color:E9FFFC;
+}
+.vbox {
+    -fx-background-color:red;
+}
+#left-pane{
+    /*bonne couleur*/
+    /*-fx-background-color: F1FFFA; */
+    -fx-background-color: bisque;
+    -fx-padding:10px;
+}
+
+#left-pane hbox{
+
+}
+
+#logo-title{
+    -fx-font: "Roman";
+    -fx-font-size: 24px;
+}
+
+hbox{
+    -fx-background-color: red;
+}
+
+.menuItemNoFocus:hover{
+    -fx-background-color: blue;
+}
+#f:hover{
+    -fx-background-color:blue;
+}
+
+#item:hover {
+    -fx-background-color: #B8F0C8;
+    -fx-cursor: hand;
+}
