@@ -1,14 +1,169 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="CONTROLLER_NAME"
-            prefHeight="400.0" prefWidth="600.0">
-
-</AnchorPane>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<HBox fx:id="rootPane" prefHeight="900.0" prefWidth="1400.0" styleClass="root-app" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.StockController">
+    <VBox styleClass="sidebar">
+        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="sidebar-logo-box">
+            <StackPane styleClass="sidebar-logo-badge">
+                <children>
+                    <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                            <Image url="@../../../../pictures/logo.png" />
+                        </image>
+                    </ImageView>
+                </children>
+            </StackPane>
+            <Label styleClass="sidebar-title" text="Smart Pharmacy" />
+        </HBox>
+        <VBox spacing="4">
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
+                <StackPane>
+                    <children>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../../../pictures/dashboard.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </StackPane>
+                <Hyperlink styleClass="nav-item" text="Dashboard" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
+                <StackPane>
+                    <children>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../../../pictures/drugs.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </StackPane>
+                <Hyperlink styleClass="nav-item" text="Médicaments" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
+                <StackPane>
+                    <children>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../../../pictures/truck.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </StackPane>
+                <Hyperlink styleClass="nav-item" text="Fournisseurs" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
+                <StackPane>
+                    <children>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../../../pictures/clients.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </StackPane>
+                <Hyperlink styleClass="nav-item" text="Clients" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item-active">
+                <StackPane>
+                    <children>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../../../pictures/container.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </StackPane>
+                <Hyperlink styleClass="nav-item-active" text="Stock" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
+                <StackPane>
+                    <children>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../../../pictures/sell-stock.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </StackPane>
+                <Hyperlink styleClass="nav-item" text="Vente" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
+                <StackPane>
+                    <children>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../../../pictures/invoice.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </StackPane>
+                <Hyperlink styleClass="nav-item" text="Factures" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
+                <StackPane>
+                    <children>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../../../pictures/statistic.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </StackPane>
+                <Hyperlink styleClass="nav-item" text="Statistiques" />
+            </HBox>
+        </VBox>
+        <Region VBox.vgrow="ALWAYS" />
+        <HBox alignment="CENTER_LEFT" spacing="0.0" styleClass="sidebar-user-box">
+            <StackPane>
+                <children>
+                    <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true" styleClass="sidebar-user-badge">
+                        <image>
+                            <Image url="@../../../../pictures/user_2.png" />
+                        </image>
+                    </ImageView>
+                </children>
+            </StackPane>
+            <Label styleClass="sidebar-user-name" text="Alhassane Bah">
+                <HBox.margin>
+                    <Insets left="15.0" />
+                </HBox.margin>
+            </Label>
+            <VBox.margin>
+                <Insets />
+            </VBox.margin>
+        </HBox>
+    </VBox>
+    <VBox spacing="20" styleClass="main-content" HBox.hgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT">
+            <Label styleClass="page-title" text="Stock" />
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alert-banner">
+            <Label styleClass="alert-baner-badge" text="⚠️" />
+            <Label fx:id="alertLabel" styleClass="alert-banner-text" text="2 médicaments en rupture, 3 en stock critique" />
+        </HBox>
+        <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
+            <TableView fx:id="stockTable" styleClass="data-table" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colMedicament" prefWidth="220.0" text="Médicament" />
+                    <TableColumn fx:id="colType" prefWidth="120.0" text="Type" />
+                    <TableColumn fx:id="colQuantite" prefWidth="100.0" text="Qté" />
+                    <TableColumn fx:id="colDate" prefWidth="140.0" text="Date" />
+                    <TableColumn fx:id="colStatut" prefWidth="120.0" text="Statut" />
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+    </VBox>
+</HBox>

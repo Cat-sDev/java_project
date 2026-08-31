@@ -13,3 +13,9 @@
    "Rupture" -> .badge-danger
 */
 
+
+.alert-banner-badge {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7D3A3A;
+}
