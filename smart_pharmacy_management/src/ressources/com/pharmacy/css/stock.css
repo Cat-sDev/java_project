@@ -1,0 +1,15 @@
+@import "style.css";
+
+/* Styles propres à la page Stock */
+
+/* Colonne "Type" : Entrée en vert, Sortie en orange
+   à appliquer dans le CellFactory :
+   "Entrée" -> .badge-success
+   "Sortie" -> .badge-warning
+*/
+
+/* Colonne "Statut" : Ok en vert, Rupture en rouge
+   "Ok"      -> .badge-success
+   "Rupture" -> .badge-danger
+*/
+
