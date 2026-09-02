@@ -61,7 +61,7 @@
                 <Insets top="30.0"/>
             </VBox.margin>
         </Button>
-        <Hyperlink fx:id="backLink"  styleClass="back-link" text="&#8592; Retour à l'espace public">
+        <Hyperlink fx:id="signUpButton"  styleClass="back-link" text="&#8592; Créer un compte">
             <VBox.margin>
                 <Insets top="12.0"/>
             </VBox.margin>
