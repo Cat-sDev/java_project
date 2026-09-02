@@ -1,0 +1,113 @@
+.root-background {
+    -fx-background-color: #e5fdf9;
+}
+
+.login-card {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 25, 0, 0, 8);
+}
+
+.logo-badge {
+    -fx-background-radius: 16;
+    -fx-min-width: 68;
+    -fx-min-height: 68;
+    -fx-max-width: 68;
+    -fx-max-height: 68;
+}
+
+.app-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.app-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #9ca3af;
+}
+
+.field-block {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.field-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #374151;
+}
+
+.input-wrapper {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 0 12 0 12;
+    -fx-spacing: 8;
+}
+
+.input-wrapper:focused-within {
+    -fx-border-color: #4CAF50;
+}
+
+.input-icon {
+    -fx-font-size: 14px;
+    -fx-text-fill: #4CAF50;
+}
+
+.input-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 14px;
+    -fx-text-fill: #1f2937;
+    -fx-pref-height: 42px;
+    -fx-pref-width: 400px;
+    -fx-prompt-text-fill: #9ca3af;
+}
+
+.input-field:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.forgot-link {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #0e7490;
+    -fx-border-color: transparent;
+    -fx-underline: false;
+}
+
+.forgot-link:hover {
+    -fx-text-fill: #0891b2;
+    -fx-cursor: hand;
+}
+
+.back-link {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #6b7280;
+    -fx-border-color: transparent;
+    -fx-underline: false;
+}
+
+.back-link:hover {
+    -fx-text-fill: #374151;
+    -fx-cursor: hand;
+}
+
+.login-button {
+    -fx-background-color: #159004;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-pref-height: 46px;
+    -fx-cursor: hand;
+}
+
+.login-button:hover {
+    -fx-background-color: #256427;
+}
+
+.login-button:pressed {
+    -fx-background-color: #4CAF50;
+}

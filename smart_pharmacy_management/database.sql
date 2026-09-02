@@ -1,8 +1,11 @@
 /*==============================================================*/
 /* Nom de SGBD :  MySQL 5.0                                     */
-/* Date de création :  21/08/2026 08:00:59                      */
+/* Date de crï¿½ation :  21/08/2026 08:00:59                      */
 /*==============================================================*/
 
+SET FOREIGN_KEY_CHECKS = 0;
+
+drop table if exists UTILISATEUR;
 
 drop table if exists ADMINISTRATEUR;
 
@@ -28,9 +31,24 @@ drop table if exists RESERVATION;
 
 drop table if exists STOCK;
 
-drop table if exists UTILISATEUR;
-
 drop table if exists VENTE;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+
+/*==============================================================*/
+/* Table : UTILISATEUR                                          */
+/*==============================================================*/
+create table UTILISATEUR
+(
+   IDUTIL               int not null AUTO_INCREMENT,
+   PRENOM             longtext,
+   NOM                  longtext,
+   EMAIL                varchar(100) unique,
+   TELEPHONE            longtext,
+   MOTDEPASS             longtext,
+   primary key (IDUTIL)
+);
 
 /*==============================================================*/
 /* Table : ADMINISTRATEUR                                       */
@@ -38,10 +56,6 @@ drop table if exists VENTE;
 create table ADMINISTRATEUR
 (
    IDUTIL               int not null,
-   USERNAME             longtext,
-   TELEPHONE            longtext,
-   NOM                  longtext,
-   MOTDEPAS             longtext,
    DATEDERNIERSUPERVISION timestamp,
    primary key (IDUTIL)
 );
@@ -51,7 +65,7 @@ create table ADMINISTRATEUR
 /*==============================================================*/
 create table CATEGORIE
 (
-   IDCAT                int not null,
+   IDCAT                int not null AUTO_INCREMENT,
    NOM                  longtext,
    primary key (IDCAT)
 );
@@ -61,12 +75,9 @@ create table CATEGORIE
 /*==============================================================*/
 create table CLIENT
 (
-   NOM                  longtext,
-   PRENOM               longtext,
-   TELEPHONE            longtext,
+   IDUTIL               int not null,
+   IDCL                 int not null AUTO_INCREMENT,
    ADRESSE              longtext,
-   EMAIL                varchar(15),
-   IDCL                 int not null,
    primary key (IDCL)
 );
 
@@ -75,13 +86,15 @@ create table CLIENT
 /*==============================================================*/
 create table DETAILVENTE
 (
-   IDDET                int not null,
+   IDDET                int not null AUTO_INCREMENT,
    IDMED                int not null,
    IDVENT               int not null,
    QUANTITE             int,
    PRIXUNITAIRE         float,
    MONTANT              float,
-   primary key (IDDET)
+   primary key (IDDET),
+
+   CONSTRAINT CHK_PRIX CHECK (MONTANT <= QUANTITE * PRIXUNITAIRE)
 );
 
 /*==============================================================*/
@@ -89,7 +102,7 @@ create table DETAILVENTE
 /*==============================================================*/
 create table FACTURE
 (
-   IDFAC                int not null,
+   IDFAC                int not null AUTO_INCREMENT,
    IDVENT               int,
    NUMERO               varchar(15),
    DATEFACTURE          timestamp,
@@ -102,12 +115,12 @@ create table FACTURE
 /*==============================================================*/
 create table FOURNISSEUR
 (
-   INFOUR               int not null,
+   INFOUR               int not null AUTO_INCREMENT,
    NOMENTREPRISE        longtext,
    NOMRESPONSABLE       longtext,
    TELEPHONE            longtext,
    ADRESSE              longtext,
-   EMAIL                varchar(15),
+   EMAIL                varchar(100) unique,
    primary key (INFOUR)
 );
 
@@ -116,7 +129,7 @@ create table FOURNISSEUR
 /*==============================================================*/
 create table JOURNALACTIVITE
 (
-   IDJOURNAL            int not null,
+   IDJOURNAL            int not null AUTO_INCREMENT,
    IDUTIL               int not null,
    ACTION               longtext,
    DATEHEURE            timestamp,
@@ -128,19 +141,22 @@ create table JOURNALACTIVITE
 /*==============================================================*/
 create table MEDICAMENT
 (
-   IDMED                int not null,
+   IDMED                int not null AUTO_INCREMENT,
    INFOUR               int not null,
    IDCAT                int not null,
    NOM                  longtext,
    DESCRIPTION          longtext,
    PRIXACHAT            float,
    PRIXVENTE            float,
-   QUANTITESTOCK        int,
    SEUILMINIMAL         int,
    DATEEXPIRATION       date,
    DATEFABRICATION      date,
    TYPEVENTE            longtext,
-   primary key (IDMED)
+   primary key (IDMED),
+
+    constraint CHK_PRIX_COM check (PRIXVENTE >= PRIXACHAT),
+    constraint CHK_DATE check (DATEEXPIRATION > DATEFABRICATION),
+    constraint CHK_SEUIL check (SEUILMINIMAL > 0)
 );
 
 /*==============================================================*/
@@ -148,7 +164,7 @@ create table MEDICAMENT
 /*==============================================================*/
 create table MOUVEMENT
 (
-   IDMOUV               int not null,
+   IDMOUV               int not null AUTO_INCREMENT,
    IDSTOC               int not null,
    TYPE                 longtext,
    QUANTITE             int,
@@ -162,11 +178,6 @@ create table MOUVEMENT
 create table PHARMACIEN
 (
    IDUTIL               int not null,
-   ADM_IDUTIL           int not null,
-   USERNAME             longtext,
-   TELEPHONE            longtext,
-   NOM                  longtext,
-   MOTDEPAS             longtext,
    NUMEROORDRE          varchar(15),
    DATEEMBAUCHE         date,
    primary key (IDUTIL)
@@ -177,7 +188,7 @@ create table PHARMACIEN
 /*==============================================================*/
 create table RESERVATION
 (
-   IDRES                int not null,
+   IDRES                int not null AUTO_INCREMENT,
    IDMED                int not null,
    IDCL                 int not null,
    DATERES              timestamp,
@@ -191,23 +202,10 @@ create table RESERVATION
 /*==============================================================*/
 create table STOCK
 (
-   IDSTOC               int not null,
+   IDSTOC               int not null AUTO_INCREMENT,
    IDMED                int not null,
    QUANTIEDISPONIBLE    int,
    primary key (IDSTOC)
-);
-
-/*==============================================================*/
-/* Table : UTILISATEUR                                          */
-/*==============================================================*/
-create table UTILISATEUR
-(
-   IDUTIL               int not null,
-   USERNAME             longtext,
-   TELEPHONE            longtext,
-   NOM                  longtext,
-   MOTDEPAS             longtext,
-   primary key (IDUTIL)
 );
 
 /*==============================================================*/
@@ -215,13 +213,15 @@ create table UTILISATEUR
 /*==============================================================*/
 create table VENTE
 (
-   IDVENT               int not null,
+   IDVENT               int not null AUTO_INCREMENT,
    IDCL                 int not null,
    IDUTIL               int not null,
-   DATEVENT             timestamp,
+   DATEVENTE             timestamp,
    MONTANTTOTAL         float,
    primary key (IDVENT)
 );
+
+alter table CLIENT add constraint UNQ_CLIENT_UTIL unique (IDUTIL);
 
 alter table ADMINISTRATEUR add constraint FK_ADMIN foreign key (IDUTIL)
       references UTILISATEUR (IDUTIL) on delete restrict on update restrict;
@@ -247,10 +247,10 @@ alter table MEDICAMENT add constraint FK_FOURNIT foreign key (INFOUR)
 alter table MOUVEMENT add constraint FK_HISTORIQUE foreign key (IDSTOC)
       references STOCK (IDSTOC) on delete restrict on update restrict;
 
-alter table PHARMACIEN add constraint FK_ADMINISTRATION foreign key (ADM_IDUTIL)
-      references ADMINISTRATEUR (IDUTIL) on delete restrict on update restrict;
-
 alter table PHARMACIEN add constraint FK_HERITAGE_2 foreign key (IDUTIL)
+      references UTILISATEUR (IDUTIL) on delete restrict on update restrict;
+
+alter table CLIENT add constraint FK_HERITAGE_3 foreign key (IDUTIL)
       references UTILISATEUR (IDUTIL) on delete restrict on update restrict;
 
 alter table RESERVATION add constraint FK_DEMANDE foreign key (IDCL)
