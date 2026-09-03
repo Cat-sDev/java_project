@@ -1,28 +1,28 @@
 package application.model;
 
 public class DetailVente {
-    private  int idDetailVente;
+    private  String idDetailVente;
     private int quantiteDetailVente;
     private double prixUnitaire;
     private double montantDetailVente;
-    private Medicament medicaments;
+    private Medicament medicament;
     private Vente vente;
 
     public DetailVente(){}
 
-    public DetailVente (int idDetailVente, int quantiteDetailVente, double prixUnitaire, double montantDetailVente, Vente vente,  Medicament medicaments) {
+    public DetailVente (String idDetailVente, int quantiteDetailVente, double prixUnitaire, double montantDetailVente, Vente vente, Medicament medicament) {
         this.idDetailVente = idDetailVente;
         this.quantiteDetailVente = quantiteDetailVente;
         this.prixUnitaire = prixUnitaire;
         this.montantDetailVente = montantDetailVente;
         this.vente = vente;
-        this.medicaments = medicaments;
+        this.medicament = medicament;
     }
 
-    public int getIdDetailVente() {
+    public String getIdDetailVente() {
         return idDetailVente;
     }
-    public void setIdDetailVente(int idDetailVente) {
+    public void setIdDetailVente(String idDetailVente) {
         this.idDetailVente = idDetailVente;
     }
 
@@ -47,11 +47,11 @@ public class DetailVente {
         this.montantDetailVente = montantDetailVente;
     }
 
-    public Medicament getMedicaments() {
-        return medicaments;
+    public Medicament getMedicament() {
+        return medicament;
     }
-    public void setMedicaments(Medicament medicaments) {
-        this.medicaments = medicaments;
+    public void setMedicament(Medicament medicament) {
+        this.medicament = medicament;
     }
 
     public Vente getVente() {

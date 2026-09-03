@@ -1,24 +1,24 @@
 package application.model;
 
 public class JournalActivite {
-    private int idJournalActivite;
+    private String idJournalActivite;
     private Utilisateur utilisateur;
     private String action;
     private String dateHeureActivite;
 
     public JournalActivite() {}
 
-    public JournalActivite(int idJournalActivite, Utilisateur utilisateur, String action, String dateHeureActivite) {
+    public JournalActivite(String idJournalActivite, Utilisateur utilisateur, String action, String dateHeureActivite) {
         this.idJournalActivite = idJournalActivite;
         this.utilisateur = utilisateur;
         this.action = action;
         this.dateHeureActivite = dateHeureActivite;
     }
 
-    public int getIdJournalActivite() {
+    public String getIdJournalActivite() {
         return idJournalActivite;
     }
-    public void setIdJournalActivite(int idJournalActivite) {
+    public void setIdJournalActivite(String idJournalActivite) {
         this.idJournalActivite = idJournalActivite;
     }
 

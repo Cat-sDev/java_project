@@ -5,15 +5,15 @@ public class Facture {
     private  Vente vente;
     private String numeroFacture;
     private String dateFacture;
-    private double MontantTotal;
+    private double montantTotal;
 
     public Facture() {}
 
-    public Facture (String idFacture, String numeroFacture, String dateFacture, double MontantTotal, Vente vente) {
+    public Facture (String idFacture, String numeroFacture, String dateFacture, double montantTotal, Vente vente) {
         this.idFacture = idFacture;
         this.numeroFacture = numeroFacture;
         this.dateFacture = dateFacture;
-        this.MontantTotal = MontantTotal;
+        this.montantTotal = montantTotal;
         this.vente = vente;
     }
 
@@ -39,10 +39,10 @@ public class Facture {
     }
 
     public double getMontantTotal() {
-        return MontantTotal;
+        return montantTotal;
     }
-    public void setMontantTotal(double MontantTotal) {
-        this.MontantTotal = MontantTotal;
+    public void setMontantTotal(double montantTotal) {
+        this.montantTotal = montantTotal;
     }
 
     public Vente getVente() {

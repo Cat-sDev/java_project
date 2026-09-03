@@ -1,46 +1,42 @@
 package application.model;
 
-import application.controller.FournisseurController;
 
 import java.util.Locale;
 
 public class Medicament {
-    private int idMedicament;
+    private String idMedicament;
     private String nomMedicament;
-    private String categorieMedicament;
     private String descriptionMedicament;
     private double prixDAchatMedicament;
     private double prixDeVenteMedicament;
     private double quantiteStockMedicament;
     private double seuilMinimalMedicament;
-    private double dateDExpirationMedicament;
-    private double dateDeFabricationMedicament;
+    private String dateDExpirationMedicament;
+    private String dateDeFabricationMedicament;
     private String typeVente;
     private Fournisseur fournisseurMedicament;
-    private Categorie CategorieMedicament;
+    private Categorie categorieMedicament;
 
     // Constructeur sans paramètres
     public Medicament() {
     }
 
     // Constructeur partiel (nom, catégorie, prix de vente, quantité en stock)
-    public Medicament(String nomMedicament, String categorieMedicament,
+    public Medicament(String nomMedicament,
             double prixDeVenteMedicament, double quantiteStockMedicament) {
         this.nomMedicament = nomMedicament;
-        this.categorieMedicament = categorieMedicament;
         this.prixDeVenteMedicament = prixDeVenteMedicament;
         this.quantiteStockMedicament = quantiteStockMedicament;
     }
 
     // Constructeur complet
-    public Medicament(int idMedicament, String nomMedicament, String categorieMedicament,
+    public Medicament(String idMedicament, String nomMedicament,Categorie categorieMedicament,
             String descriptionMedicament, double prixDAchatMedicament,
             double prixDeVenteMedicament, double quantiteStockMedicament,
-            double seuilMinimalMedicament, double dateDExpirationMedicament,
-            double dateDeFabricationMedicament, Fournisseur fournisseurMedicament, String typeVente) {
+            double seuilMinimalMedicament, String dateDExpirationMedicament,
+            String dateDeFabricationMedicament, Fournisseur fournisseurMedicament, String typeVente) {
         this.idMedicament = idMedicament;
         this.nomMedicament = nomMedicament;
-        this.categorieMedicament = categorieMedicament;
         this.descriptionMedicament = descriptionMedicament;
         this.prixDAchatMedicament = prixDAchatMedicament;
         this.prixDeVenteMedicament = prixDeVenteMedicament;
@@ -49,14 +45,15 @@ public class Medicament {
         this.dateDExpirationMedicament = dateDExpirationMedicament;
         this.dateDeFabricationMedicament = dateDeFabricationMedicament;
         this.fournisseurMedicament = fournisseurMedicament;
+        this.categorieMedicament = categorieMedicament;
         this.typeVente = typeVente;
     }
 
     // Getters et Setters
-    public int getIdMedicament() {
+    public String getIdMedicament() {
         return idMedicament;
     }
-    public void setIdMedicament(int idMedicament) {
+    public void setIdMedicament(String idMedicament) {
         this.idMedicament = idMedicament;
     }
 
@@ -67,10 +64,10 @@ public class Medicament {
         this.nomMedicament = nomMedicament;
     }
 
-    public String getCategorieMedicament() {
+    public Categorie getCategorieMedicament() {
         return categorieMedicament;
     }
-    public void setCategorieMedicament(String categorieMedicament) {
+    public void setCategorieMedicament(Categorie categorieMedicament) {
         this.categorieMedicament = categorieMedicament;
     }
 
@@ -109,25 +106,25 @@ public class Medicament {
         this.seuilMinimalMedicament = seuilMinimalMedicament;
     }
 
-    public double getDateDExpirationMedicament() {
+    public String getDateDExpirationMedicament() {
         return dateDExpirationMedicament;
     }
-    public void setDateDExpirationMedicament(double dateDExpirationMedicament) {
+    public void setDateDExpirationMedicament(String dateDExpirationMedicament) {
         this.dateDExpirationMedicament = dateDExpirationMedicament;
     }
 
-    public double getDateDeFabricationMedicament() {
+    public String getDateDeFabricationMedicament() {
         return dateDeFabricationMedicament;
     }
-    public void setDateDeFabricationMedicament(double dateDeFabricationMedicament) {
+    public void setDateDeFabricationMedicament(String dateDeFabricationMedicament) {
         this.dateDeFabricationMedicament = dateDeFabricationMedicament;
     }
 
 
-    public String getIndication() {
+    public String getTypeVente() {
         return typeVente;
     }
-    public void setIndication(String typeVente) {
+    public void setTypeVente(String typeVente) {
         this.typeVente = typeVente;
     }
 }

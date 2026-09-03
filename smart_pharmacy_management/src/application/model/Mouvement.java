@@ -1,10 +1,8 @@
 package application.model;
 
-import application.controller.StockController;
-
 
 public class Mouvement {
-    private int idMouvement;
+    private String idMouvement;
     private Stock stock;
     private String typeMouvement;
     private int quantiteMouvement;
@@ -12,7 +10,7 @@ public class Mouvement {
 
     public Mouvement() {}
 
-    public Mouvement(int idMouvement, Stock stock, String typeMouvement, int quantiteMouvement, String dateMouvement) {
+    public Mouvement(String idMouvement, Stock stock, String typeMouvement, int quantiteMouvement, String dateMouvement) {
         this.idMouvement = idMouvement;
         this.stock = stock;
         this.typeMouvement = typeMouvement;
@@ -20,10 +18,10 @@ public class Mouvement {
         this.dateMouvement = dateMouvement;
     }
 
-    public int getIdMouvement() {
+    public String getIdMouvement() {
         return idMouvement;
     }
-    public void setIdMouvement(int idMouvement) {
+    public void setIdMouvement(String idMouvement) {
         this.idMouvement = idMouvement;
     }
 
