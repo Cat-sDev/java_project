@@ -1,12 +1,12 @@
 package application.model;
 
 public class Vente {
-    private int idVente;
+    private String idVente;
     private Client client;
     private String dateVente;
     private double montantTotalVente;
 
-    public Vente (int idVente, Client client, String dateVente, double montantTotalVente) {
+    public Vente (String idVente, Client client, String dateVente, double montantTotalVente) {
         this.idVente = idVente;
         this.client = client;
         this.dateVente = dateVente;
@@ -19,10 +19,10 @@ public class Vente {
         this.montantTotalVente = montantTotalVente;
     }
 
-    public int getIdVente() {
+    public String getIdVente() {
         return idVente;
     }
-    public void setIdVente(int idVente) {
+    public void setIdVente(String idVente) {
         this.idVente = idVente;
     }
 
