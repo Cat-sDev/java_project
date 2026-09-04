@@ -1,28 +1,30 @@
 package application.model;
 
+import java.util.Date;
+
 public class Vente {
-    private String idVente;
+    private int idVente;
     private Client client;
-    private String dateVente;
+    private Date dateVente;
     private double montantTotalVente;
 
-    public Vente (String idVente, Client client, String dateVente, double montantTotalVente) {
+    public Vente (int idVente, Client client, Date dateVente, double montantTotalVente) {
         this.idVente = idVente;
         this.client = client;
         this.dateVente = dateVente;
         this.montantTotalVente = montantTotalVente;
     }
 
-    public Vente (Client client, String dateVente, double montantTotalVente) {
+    public Vente (Client client, Date dateVente, double montantTotalVente) {
         this.client = client;
         this.dateVente = dateVente;
         this.montantTotalVente = montantTotalVente;
     }
 
-    public String getIdVente() {
+    public int getIdVente() {
         return idVente;
     }
-    public void setIdVente(String idVente) {
+    public void setIdVente(int idVente) {
         this.idVente = idVente;
     }
 
@@ -33,10 +35,10 @@ public class Vente {
         this.client = client;
     }
 
-    public String getDateVente() {
+    public Date getDateVente() {
         return dateVente;
     }
-    public void setDateVente(String dateVente) {
+    public void setDateVente(Date dateVente) {
         this.dateVente = dateVente;
     }
 

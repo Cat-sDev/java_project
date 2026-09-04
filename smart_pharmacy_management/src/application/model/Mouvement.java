@@ -1,16 +1,18 @@
 package application.model;
 
 
+import java.util.Date;
+
 public class Mouvement {
-    private String idMouvement;
+    private int idMouvement;
     private Stock stock;
     private String typeMouvement;
     private int quantiteMouvement;
-    private String dateMouvement;
+    private Date dateMouvement;
 
     public Mouvement() {}
 
-    public Mouvement(String idMouvement, Stock stock, String typeMouvement, int quantiteMouvement, String dateMouvement) {
+    public Mouvement(int idMouvement, Stock stock, String typeMouvement, int quantiteMouvement, Date dateMouvement) {
         this.idMouvement = idMouvement;
         this.stock = stock;
         this.typeMouvement = typeMouvement;
@@ -18,10 +20,10 @@ public class Mouvement {
         this.dateMouvement = dateMouvement;
     }
 
-    public String getIdMouvement() {
+    public int getIdMouvement() {
         return idMouvement;
     }
-    public void setIdMouvement(String idMouvement) {
+    public void setIdMouvement(int idMouvement) {
         this.idMouvement = idMouvement;
     }
 
@@ -46,10 +48,10 @@ public class Mouvement {
         this.quantiteMouvement = quantiteMouvement;
     }
 
-    public String getDateMouvement() {
+    public Date getDateMouvement() {
         return dateMouvement;
     }
-    public void setDateMouvement(String dateMouvement) {
+    public void setDateMouvement(Date dateMouvement) {
         this.dateMouvement = dateMouvement;
     }
 }

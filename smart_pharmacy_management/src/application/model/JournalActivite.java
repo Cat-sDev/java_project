@@ -1,24 +1,26 @@
 package application.model;
 
+import java.util.Date;
+
 public class JournalActivite {
-    private String idJournalActivite;
+    private int idJournalActivite;
     private Utilisateur utilisateur;
     private String action;
-    private String dateHeureActivite;
+    private Date dateHeureActivite;
 
     public JournalActivite() {}
 
-    public JournalActivite(String idJournalActivite, Utilisateur utilisateur, String action, String dateHeureActivite) {
+    public JournalActivite(int idJournalActivite, Utilisateur utilisateur, String action, Date dateHeureActivite) {
         this.idJournalActivite = idJournalActivite;
         this.utilisateur = utilisateur;
         this.action = action;
         this.dateHeureActivite = dateHeureActivite;
     }
 
-    public String getIdJournalActivite() {
+    public int getIdJournalActivite() {
         return idJournalActivite;
     }
-    public void setIdJournalActivite(String idJournalActivite) {
+    public void setIdJournalActivite(int idJournalActivite) {
         this.idJournalActivite = idJournalActivite;
     }
 
@@ -36,10 +38,10 @@ public class JournalActivite {
         this.action = action;
     }
 
-    public String getDateHeureActivite() {
+    public Date getDateHeureActivite() {
         return dateHeureActivite;
     }
-    public void setDateHeureActivite(String dateHeureActivite) {
+    public void setDateHeureActivite(Date dateHeureActivite) {
         this.dateHeureActivite = dateHeureActivite;
     }
 }
