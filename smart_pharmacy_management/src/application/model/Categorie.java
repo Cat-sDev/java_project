@@ -3,11 +3,11 @@ package application.model;
 public class Categorie {
 
 
-    private String idCategorie;
+    private int idCategorie;
     private String nomCategorie;
 
     public Categorie() {}
-    public Categorie(String idCategorie, String nomCategorie) {
+    public Categorie(int idCategorie, String nomCategorie) {
         this.idCategorie = idCategorie;
         this.nomCategorie = nomCategorie;
     }
