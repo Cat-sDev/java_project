@@ -3,7 +3,7 @@ package application.model;
 public class Fournisseur {
 
 
-    private String idFournisseur;
+    private int idFournisseur;
     private String nomEntrepriseFournisseur;
     private String nomResponsableFournisseur;
     private String telephoneFournisseur;
@@ -13,7 +13,8 @@ public class Fournisseur {
 
     public Fournisseur() {}
 
-    public Fournisseur(String nomEntrepriseFournisseur, String nomResponsableFournisseur, String telephoneFournisseur, String emailFournisseur, String adresseFournisseur) {
+    public Fournisseur(int idFournisseur,String nomEntrepriseFournisseur, String nomResponsableFournisseur, String telephoneFournisseur, String emailFournisseur, String adresseFournisseur) {
+        this.idFournisseur = idFournisseur;
         this.nomEntrepriseFournisseur = nomEntrepriseFournisseur;
         this.nomResponsableFournisseur = nomResponsableFournisseur;
         this.telephoneFournisseur = telephoneFournisseur;
@@ -21,10 +22,10 @@ public class Fournisseur {
         this.adresseFournisseur = adresseFournisseur;
     }
 
-    public String getIdFournisseur() {
+    public int getIdFournisseur() {
         return idFournisseur;
     }
-    public void setIdFournisseur(String idFournisseur) {
+    public void setIdFournisseur(int idFournisseur) {
         this.idFournisseur = idFournisseur;
     }
 
