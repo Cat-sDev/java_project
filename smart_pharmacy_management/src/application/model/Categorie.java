@@ -2,20 +2,19 @@ package application.model;
 
 public class Categorie {
 
-
-    private int idCategorie;
+    private Integer idCategorie;
     private String nomCategorie;
 
     public Categorie() {}
-    public Categorie(int idCategorie, String nomCategorie) {
+    public Categorie(Integer idCategorie, String nomCategorie) {
         this.idCategorie = idCategorie;
         this.nomCategorie = nomCategorie;
     }
 
-    public String getIdCategorie() {
+    public Integer getIdCategorie() {
         return idCategorie;
     }
-    public void setIdCategorie(String idCategorie) {
+    public void setIdCategorie(Integer idCategorie) {
         this.idCategorie = idCategorie;
     }
 

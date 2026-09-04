@@ -2,9 +2,8 @@ package application.model;
 
 public class Client extends Utilisateur {
 
-    private int idClient;
+    private Integer idClient;
     private String adresse;
-
 
     public Client() {}
 
@@ -13,10 +12,10 @@ public class Client extends Utilisateur {
         return "Client";
     }
 
-    public String getIdClient() {
+    public Integer getIdClient() {
         return idClient;
     }
-    public void setIdClient(String idClient) {
+    public void setIdClient(Integer idClient) {
         this.idClient = idClient;
     }
 
