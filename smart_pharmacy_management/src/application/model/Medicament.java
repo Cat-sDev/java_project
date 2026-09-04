@@ -1,10 +1,9 @@
 package application.model;
 
-
 import java.util.Date;
 
 public class Medicament {
-    private String idMedicament;
+    private Integer idMedicament;
     private String nomMedicament;
     private String descriptionMedicament;
     private double prixDAchatMedicament;
@@ -27,7 +26,7 @@ public class Medicament {
         this.quantiteStockMedicament = quantiteStockMedicament;
     }
 
-    public Medicament(int idMedicament, String nomMedicament,Categorie categorieMedicament,
+    public Medicament(Integer idMedicament, String nomMedicament, Categorie categorieMedicament,
             String descriptionMedicament, double prixDAchatMedicament,
             double prixDeVenteMedicament, double quantiteStockMedicament,
             double seuilMinimalMedicament, Date dateDExpirationMedicament,
@@ -46,11 +45,10 @@ public class Medicament {
         this.typeVente = typeVente;
     }
 
-    // Getters et Setters
-    public String getIdMedicament() {
+    public Integer getIdMedicament() {
         return idMedicament;
     }
-    public void setIdMedicament(String idMedicament) {
+    public void setIdMedicament(Integer idMedicament) {
         this.idMedicament = idMedicament;
     }
 
@@ -116,7 +114,6 @@ public class Medicament {
     public void setDateDeFabricationMedicament(Date dateDeFabricationMedicament) {
         this.dateDeFabricationMedicament = dateDeFabricationMedicament;
     }
-
 
     public String getTypeVente() {
         return typeVente;
