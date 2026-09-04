@@ -12,7 +12,7 @@ public abstract class Utilisateur {
 
     public Utilisateur() {}
 
-    public Utilisateur (String idUser, String prenom, String nom, String motDePasse, String email, String telephone){
+    public Utilisateur (int idUser, String prenom, String nom, String motDePasse, String email, String telephone){
         this.idUser = idUser;
         this.prenom = prenom;
         this.nom = nom;

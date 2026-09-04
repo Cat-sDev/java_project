@@ -2,7 +2,7 @@ package application.model;
 
 public class Client extends Utilisateur {
 
-    private String idClient;
+    private int idClient;
     private String adresse;
 
 

@@ -1,11 +1,13 @@
 package application.model;
 
+import java.util.Date;
+
 public class Pharmacien extends Utilisateur {
 
     public Pharmacien() {}
 
     private String numeroOrdre;
-    private String dateDEmbauche;
+    private Date dateDEmbauche;
 
     @Override
     public String getRole(){
@@ -19,10 +21,10 @@ public class Pharmacien extends Utilisateur {
         this.numeroOrdre = numeroOrdre;
     }
 
-    public void setDateDEmbauche(String dateDEmbauche){
+    public void setDateDEmbauche(Date dateDEmbauche){
         this.dateDEmbauche = dateDEmbauche;
     }
-    public String getDateDEmbauche(){
+    public Date getDateDEmbauche(){
         return dateDEmbauche;
     }
 

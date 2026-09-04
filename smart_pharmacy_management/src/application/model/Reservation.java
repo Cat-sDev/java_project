@@ -1,7 +1,7 @@
 package application.model;
 
 public class Reservation {
-    private String idReservation;
+    private int idReservation;
     private Medicament medicament;
     private Client client;
     private String dateReservation;
@@ -11,7 +11,7 @@ public class Reservation {
 
     public Reservation() {}
 
-    public Reservation (String idReservation, Medicament medicament, Client client, String dateReservation, int quantiteReservation, String statutReservation) {
+    public Reservation (int idReservation, Medicament medicament, Client client, String dateReservation, int quantiteReservation, String statutReservation) {
         this.idReservation = idReservation;
         this.medicament = medicament;
         this.client = client;
@@ -20,10 +20,10 @@ public class Reservation {
         this.statutReservation = statutReservation;
     }
 
-    public String getIdReservation() {
+    public int getIdReservation() {
         return idReservation;
     }
-    public void setIdReservation(String idReservation) {
+    public void setIdReservation(int idReservation) {
         this.idReservation = idReservation;
     }
 

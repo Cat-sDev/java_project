@@ -1,22 +1,22 @@
 package application.model;
 
 public class Stock {
-    private String idStock;
+    private int idStock;
     private Medicament medicament;
     private int quantiteStockDisponible;
 
     public Stock(){}
 
-    public Stock(String idStock, Medicament medicament, int quantiteStockDisponible) {
+    public Stock(int idStock, Medicament medicament, int quantiteStockDisponible) {
         this.idStock = idStock;
         this.medicament = medicament;
         this.quantiteStockDisponible = quantiteStockDisponible;
     }
 
-    public String getIdStock() {
+    public int getIdStock() {
         return idStock;
     }
-    public void setIdStock(String idStock) {
+    public void setIdStock(int idStock) {
         this.idStock = idStock;
     }
 
