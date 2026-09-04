@@ -1,7 +1,7 @@
 package application.model;
 
 public abstract class Utilisateur {
-    private int idUser;
+    private String idUser;
     private String prenom;
     private String nom;
     private String motDePasse;
@@ -23,10 +23,10 @@ public abstract class Utilisateur {
 
     public abstract String getRole();
 
-    public  int getIdUser() {
+    public  String getIdUser() {
         return idUser;
     }
-    public void setIdUser(int idUser) {
+    public void setIdUser(String idUser) {
         this.idUser = idUser;
     }
 

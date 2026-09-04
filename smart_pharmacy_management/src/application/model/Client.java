@@ -13,10 +13,10 @@ public class Client extends Utilisateur {
         return "Client";
     }
 
-    public int getIdClient() {
+    public String getIdClient() {
         return idClient;
     }
-    public void setIdClient(int idClient) {
+    public void setIdClient(String idClient) {
         this.idClient = idClient;
     }
 

@@ -22,10 +22,10 @@ public class Fournisseur {
         this.adresseFournisseur = adresseFournisseur;
     }
 
-    public int getIdFournisseur() {
+    public String getIdFournisseur() {
         return idFournisseur;
     }
-    public void setIdFournisseur(int idFournisseur) {
+    public void setIdFournisseur(String idFournisseur) {
         this.idFournisseur = idFournisseur;
     }
 

@@ -4,7 +4,7 @@ package application.model;
 import java.util.Date;
 
 public class Medicament {
-    private int idMedicament;
+    private String idMedicament;
     private String nomMedicament;
     private String descriptionMedicament;
     private double prixDAchatMedicament;
@@ -47,10 +47,10 @@ public class Medicament {
     }
 
     // Getters et Setters
-    public int getIdMedicament() {
+    public String getIdMedicament() {
         return idMedicament;
     }
-    public void setIdMedicament(int idMedicament) {
+    public void setIdMedicament(String idMedicament) {
         this.idMedicament = idMedicament;
     }
 
