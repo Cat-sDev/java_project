@@ -1,7 +1,7 @@
 package application.model;
 
 public class DetailVente {
-    private  int idDetailVente;
+    private Integer idDetailVente;
     private int quantiteDetailVente;
     private double prixUnitaire;
     private double montantDetailVente;
@@ -10,7 +10,7 @@ public class DetailVente {
 
     public DetailVente(){}
 
-    public DetailVente (int idDetailVente, int quantiteDetailVente, double prixUnitaire, double montantDetailVente, Vente vente, Medicament medicament) {
+    public DetailVente(Integer idDetailVente, int quantiteDetailVente, double prixUnitaire, double montantDetailVente, Vente vente, Medicament medicament) {
         this.idDetailVente = idDetailVente;
         this.quantiteDetailVente = quantiteDetailVente;
         this.prixUnitaire = prixUnitaire;
@@ -19,10 +19,10 @@ public class DetailVente {
         this.medicament = medicament;
     }
 
-    public int getIdDetailVente() {
+    public Integer getIdDetailVente() {
         return idDetailVente;
     }
-    public void setIdDetailVente(int idDetailVente) {
+    public void setIdDetailVente(Integer idDetailVente) {
         this.idDetailVente = idDetailVente;
     }
 

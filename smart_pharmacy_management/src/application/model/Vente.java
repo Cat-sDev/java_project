@@ -3,28 +3,28 @@ package application.model;
 import java.util.Date;
 
 public class Vente {
-    private int idVente;
+    private Integer idVente;
     private Client client;
     private Date dateVente;
     private double montantTotalVente;
 
-    public Vente (int idVente, Client client, Date dateVente, double montantTotalVente) {
+    public Vente(Integer idVente, Client client, Date dateVente, double montantTotalVente) {
         this.idVente = idVente;
         this.client = client;
         this.dateVente = dateVente;
         this.montantTotalVente = montantTotalVente;
     }
 
-    public Vente (Client client, Date dateVente, double montantTotalVente) {
+    public Vente(Client client, Date dateVente, double montantTotalVente) {
         this.client = client;
         this.dateVente = dateVente;
         this.montantTotalVente = montantTotalVente;
     }
 
-    public int getIdVente() {
+    public Integer getIdVente() {
         return idVente;
     }
-    public void setIdVente(int idVente) {
+    public void setIdVente(Integer idVente) {
         this.idVente = idVente;
     }
 
@@ -48,6 +48,5 @@ public class Vente {
     public void setMontantTotalVente(double montantTotalVente) {
         this.montantTotalVente = montantTotalVente;
     }
-
 
 }

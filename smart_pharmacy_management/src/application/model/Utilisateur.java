@@ -1,18 +1,16 @@
 package application.model;
 
 public abstract class Utilisateur {
-    private int idUser;
+    private Integer idUser;
     private String prenom;
     private String nom;
     private String motDePasse;
     private String email;
     private String telephone;
 
-
-
     public Utilisateur() {}
 
-    public Utilisateur (int idUser, String prenom, String nom, String motDePasse, String email, String telephone){
+    public Utilisateur(Integer idUser, String prenom, String nom, String motDePasse, String email, String telephone){
         this.idUser = idUser;
         this.prenom = prenom;
         this.nom = nom;
@@ -23,10 +21,10 @@ public abstract class Utilisateur {
 
     public abstract String getRole();
 
-    public  int getIdUser() {
+    public Integer getIdUser() {
         return idUser;
     }
-    public void setIdUser(int idUser) {
+    public void setIdUser(Integer idUser) {
         this.idUser = idUser;
     }
 
@@ -65,6 +63,4 @@ public abstract class Utilisateur {
         this.telephone = telephone;
     }
 
-
 }
-
