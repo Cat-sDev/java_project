@@ -3,15 +3,15 @@ package application.model;
 import java.util.Date;
 
 public class Facture {
-    private int idFacture;
-    private  Vente vente;
+    private Integer idFacture;
+    private Vente vente;
     private String numeroFacture;
     private Date dateFacture;
     private double montantTotal;
 
     public Facture() {}
 
-    public Facture (int idFacture, String numeroFacture, Date dateFacture, double montantTotal, Vente vente) {
+    public Facture(Integer idFacture, String numeroFacture, Date dateFacture, double montantTotal, Vente vente) {
         this.idFacture = idFacture;
         this.numeroFacture = numeroFacture;
         this.dateFacture = dateFacture;
@@ -19,10 +19,10 @@ public class Facture {
         this.vente = vente;
     }
 
-    public int getIdFacture() {
+    public Integer getIdFacture() {
         return idFacture;
     }
-    public void setIdFacture(int idFacture) {
+    public void setIdFacture(Integer idFacture) {
         this.idFacture = idFacture;
     }
 
@@ -53,6 +53,5 @@ public class Facture {
     public void setVente(Vente vente) {
         this.vente = vente;
     }
-
 
 }
