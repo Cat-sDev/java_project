@@ -1,7 +1,7 @@
 package application.model;
 
 public class DetailVente {
-    private  int idDetailVente;
+    private  String idDetailVente;
     private int quantiteDetailVente;
     private double prixUnitaire;
     private double montantDetailVente;

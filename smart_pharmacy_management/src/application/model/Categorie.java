@@ -12,10 +12,10 @@ public class Categorie {
         this.nomCategorie = nomCategorie;
     }
 
-    public int getIdCategorie() {
+    public String getIdCategorie() {
         return idCategorie;
     }
-    public void setIdCategorie(int idCategorie) {
+    public void setIdCategorie(String idCategorie) {
         this.idCategorie = idCategorie;
     }
 

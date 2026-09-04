@@ -3,7 +3,7 @@ package application.model;
 import java.util.Date;
 
 public class Vente {
-    private int idVente;
+    private String idVente;
     private Client client;
     private Date dateVente;
     private double montantTotalVente;
@@ -21,10 +21,10 @@ public class Vente {
         this.montantTotalVente = montantTotalVente;
     }
 
-    public int getIdVente() {
+    public String getIdVente() {
         return idVente;
     }
-    public void setIdVente(int idVente) {
+    public void setIdVente(String idVente) {
         this.idVente = idVente;
     }
 
