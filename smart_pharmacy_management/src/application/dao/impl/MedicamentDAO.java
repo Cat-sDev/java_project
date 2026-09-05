@@ -2,7 +2,7 @@ package application.dao.impl;
 
 import application.model.Medicament;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 public interface MedicamentDAO {
