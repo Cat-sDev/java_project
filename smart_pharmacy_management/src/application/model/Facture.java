@@ -1,6 +1,6 @@
 package application.model;
 
-import java.util.Date;
+import java.sql.Date;
 
 public class Facture {
     private Integer idFacture;

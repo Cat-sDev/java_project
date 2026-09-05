@@ -1,6 +1,6 @@
 package application.model;
 
-import java.util.Date;
+import java.sql.Date;
 
 public class Medicament {
     private Integer idMedicament;
@@ -8,8 +8,7 @@ public class Medicament {
     private String descriptionMedicament;
     private double prixDAchatMedicament;
     private double prixDeVenteMedicament;
-    private double quantiteStockMedicament;
-    private double seuilMinimalMedicament;
+    private int seuilMinimalMedicament;
     private Date dateDExpirationMedicament;
     private Date dateDeFabricationMedicament;
     private String typeVente;
@@ -20,23 +19,20 @@ public class Medicament {
     }
 
     public Medicament(String nomMedicament,
-            double prixDeVenteMedicament, double quantiteStockMedicament) {
+            double prixDeVenteMedicament) {
         this.nomMedicament = nomMedicament;
         this.prixDeVenteMedicament = prixDeVenteMedicament;
-        this.quantiteStockMedicament = quantiteStockMedicament;
     }
 
     public Medicament(Integer idMedicament, String nomMedicament, Categorie categorieMedicament,
             String descriptionMedicament, double prixDAchatMedicament,
-            double prixDeVenteMedicament, double quantiteStockMedicament,
-            double seuilMinimalMedicament, Date dateDExpirationMedicament,
+            double prixDeVenteMedicament, int seuilMinimalMedicament, Date dateDExpirationMedicament,
             Date dateDeFabricationMedicament, Fournisseur fournisseurMedicament, String typeVente) {
         this.idMedicament = idMedicament;
         this.nomMedicament = nomMedicament;
         this.descriptionMedicament = descriptionMedicament;
         this.prixDAchatMedicament = prixDAchatMedicament;
         this.prixDeVenteMedicament = prixDeVenteMedicament;
-        this.quantiteStockMedicament = quantiteStockMedicament;
         this.seuilMinimalMedicament = seuilMinimalMedicament;
         this.dateDExpirationMedicament = dateDExpirationMedicament;
         this.dateDeFabricationMedicament = dateDeFabricationMedicament;
@@ -87,17 +83,10 @@ public class Medicament {
         this.prixDeVenteMedicament = prixDeVenteMedicament;
     }
 
-    public double getQuantiteStockMedicament() {
-        return quantiteStockMedicament;
-    }
-    public void setQuantiteStockMedicament(double quantiteStockMedicament) {
-        this.quantiteStockMedicament = quantiteStockMedicament;
-    }
-
-    public double getSeuilMinimalMedicament() {
+    public int getSeuilMinimalMedicament() {
         return seuilMinimalMedicament;
     }
-    public void setSeuilMinimalMedicament(double seuilMinimalMedicament) {
+    public void setSeuilMinimalMedicament(int seuilMinimalMedicament) {
         this.seuilMinimalMedicament = seuilMinimalMedicament;
     }
 
