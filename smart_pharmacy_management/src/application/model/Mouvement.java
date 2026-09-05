@@ -1,8 +1,6 @@
 package application.model;
 
-import java.util.Date;
-
-import java.util.Date;
+import java.sql.Date;
 
 public class Mouvement {
     private Integer idMouvement;
