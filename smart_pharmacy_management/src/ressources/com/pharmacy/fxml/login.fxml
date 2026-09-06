@@ -30,7 +30,7 @@
             <VBox.margin>
                 <Insets top="40.0"/>
             </VBox.margin>
-            <Label styleClass="field-label" text="Nom d'utilisateur"/>
+            <Label styleClass="field-label" text="Email"/>
             <HBox alignment="CENTER_LEFT" styleClass="input-wrapper">
                 <ImageView fitHeight="28.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
                     <Image url="@../../../../pictures/user_1.png"/>

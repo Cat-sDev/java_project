@@ -2,7 +2,7 @@ package application.dao.impl;
 
 import application.model.Medicament;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 public interface MedicamentDAO {
@@ -14,11 +14,11 @@ public interface MedicamentDAO {
 
     Medicament trouverParId (Integer idMedicament);
 
-    List<Medicament> touverTous ();
+    List<Medicament> trouverTous ();
 
-    List<Medicament> rechercherParNom (String nom);
+    List<Medicament> rechercherParNom (String motCle);
 
-    List<Medicament> rechercheParCategorie (String nomCategorie);
+    List<Medicament> rechercheParCategorie (Integer idCategorie);
 
     List<Medicament> trouverAvantExpiration (Date date);
 }
