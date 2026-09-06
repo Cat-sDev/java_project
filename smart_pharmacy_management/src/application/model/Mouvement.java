@@ -2,6 +2,8 @@ package application.model;
 
 import java.sql.Date;
 
+import java.sql.Date;
+
 public class Mouvement {
     private Integer idMouvement;
     private Stock stock;
