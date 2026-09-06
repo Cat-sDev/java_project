@@ -14,11 +14,11 @@ public interface MedicamentDAO {
 
     Medicament trouverParId (Integer idMedicament);
 
-    List<Medicament> touverTous ();
+    List<Medicament> trouverTous ();
 
-    List<Medicament> rechercherParNom (String nom);
+    List<Medicament> rechercherParNom (String motCle);
 
-    List<Medicament> rechercheParCategorie (String nomCategorie);
+    List<Medicament> rechercheParCategorie (Integer idCategorie);
 
     List<Medicament> trouverAvantExpiration (Date date);
 }

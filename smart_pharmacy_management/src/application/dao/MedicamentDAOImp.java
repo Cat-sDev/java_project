@@ -33,16 +33,16 @@ public class MedicamentDAOImp implements MedicamentDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setInt(1, medicament.getFournisseurMedicament().getIdFournisseur());
-            ps.setInt(2, medicament.getCategorieMedicament().getIdCategorie());
-            ps.setString(3, medicament.getNomMedicament());
-            ps.setString(4, medicament.getDescriptionMedicament());
-            ps.setDouble(5, medicament.getPrixDAchatMedicament());
-            ps.setDouble(6, medicament.getPrixDeVenteMedicament());
-            ps.setInt(7, medicament.getSeuilMinimalMedicament());
-            ps.setDate(8, toSqlDate(medicament.getDateDExpirationMedicament()));
-            ps.setDate(9, toSqlDate(medicament.getDateDeFabricationMedicament()));
-            ps.setString(10, medicament.getTypeVente());
+            ps.setInt(1, medicament.getCategorieMedicament().getIdCategorie());
+            ps.setString(2, medicament.getNomMedicament());
+            ps.setString(3, medicament.getDescriptionMedicament());
+            ps.setDouble(4, medicament.getPrixDAchatMedicament());
+            ps.setDouble(5, medicament.getPrixDeVenteMedicament());
+            ps.setInt(6, medicament.getSeuilMinimalMedicament());
+            ps.setDate(7, medicament.getDateDExpirationMedicament());
+            ps.setDate(8, medicament.getDateDeFabricationMedicament());
+            ps.setString(9, medicament.getTypeVente());
+            ps.setInt(10, medicament.getIdMedicament());
             ps.executeUpdate();
 
             try (ResultSet keys = ps.getGeneratedKeys()) {
@@ -70,17 +70,16 @@ public class MedicamentDAOImp implements MedicamentDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, medicament.getFournisseurMedicament().getIdFournisseur());
-            ps.setInt(2, medicament.getCategorieMedicament().getIdCategorie());
-            ps.setString(3, medicament.getNomMedicament());
-            ps.setString(4, medicament.getDescriptionMedicament());
-            ps.setDouble(5, medicament.getPrixDAchatMedicament());
-            ps.setDouble(6, medicament.getPrixDeVenteMedicament());
-            ps.setInt(7, medicament.getSeuilMinimalMedicament());
-            ps.setDate(8, toSqlDate(medicament.getDateDExpirationMedicament()));
-            ps.setDate(9, toSqlDate(medicament.getDateDeFabricationMedicament()));
-            ps.setString(10, medicament.getTypeVente());
-            ps.setInt(11, medicament.getIdMedicament());
+            ps.setInt(1, medicament.getCategorieMedicament().getIdCategorie());
+            ps.setString(2, medicament.getNomMedicament());
+            ps.setString(3, medicament.getDescriptionMedicament());
+            ps.setDouble(4, medicament.getPrixDAchatMedicament());
+            ps.setDouble(5, medicament.getPrixDeVenteMedicament());
+            ps.setInt(6, medicament.getSeuilMinimalMedicament());
+            ps.setDate(7, medicament.getDateDExpirationMedicament());
+            ps.setDate(8, medicament.getDateDeFabricationMedicament());
+            ps.setString(9, medicament.getTypeVente());
+            ps.setInt(10, medicament.getIdMedicament());
 
             int lignesModifiees = ps.executeUpdate();
             if (lignesModifiees == 0) {
@@ -131,7 +130,7 @@ public class MedicamentDAOImp implements MedicamentDAO {
         }
     }
 
-    @Override
+
     public List<Medicament> trouverTous() {
         return executerRequeteListe(SELECT_BASE + "ORDER BY m.NOM", null);
     }
@@ -141,21 +140,20 @@ public class MedicamentDAOImp implements MedicamentDAO {
         return executerRequeteListe(SELECT_BASE + "WHERE m.NOM LIKE ?", "%" + motCle + "%");
     }
 
-    @Override
-    public List<Medicament> trouverParCategorie(Integer idCategorie) {
+
+    public List<Medicament> rechercheParCategorie(Integer idCategorie) {
         return executerRequeteListeInt(SELECT_BASE + "WHERE m.IDCAT = ?", idCategorie);
     }
 
 
-    @Override
-    public List<Medicament> trouverExpirantAvant(java.util.Date date) {
+    public List<Medicament> trouverAvantExpiration(Date date) {
         String sql = SELECT_BASE + "WHERE m.DATEEXPIRATION < ? ORDER BY m.DATEEXPIRATION";
 
         List<Medicament> medicaments = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setDate(1, toSqlDate(date));
+            ps.setDate(1, date);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     medicaments.add(mapResultSetToMedicament(rs));
@@ -230,9 +228,5 @@ public class MedicamentDAOImp implements MedicamentDAO {
                 fournisseur,
                 rs.getString("TYPEVENTE")
         );
-    }
-
-    private java.sql.Date toSqlDate(java.util.Date date) {
-        return date != null ? new java.sql.Date(date.getTime()) : null;
     }
 }
