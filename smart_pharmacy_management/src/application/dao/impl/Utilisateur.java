@@ -15,4 +15,9 @@ public interface UtilisateurDAO {
     Utilisateur rechercherParId(int idUtil) throws Exception;
     List<Utilisateur> listerTous() throws Exception;
 }
+
+public int getIdUtil() {
+	// TODO Auto-generated method stub
+	return 0;
+}
 }
