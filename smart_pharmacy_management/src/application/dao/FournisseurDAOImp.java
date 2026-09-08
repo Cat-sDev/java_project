@@ -103,7 +103,7 @@ public class FournisseurDAOImp implements FournisseurDAO {
     }
 
     @Override
-    public List<Fournisseur> TrouverTous() {
+    public List<Fournisseur> trouverTous() {
         String sql = "SELECT INFOUR, NOMENTREPRISE, NOMRESPONSABLE, TELEPHONE, ADRESSE, EMAIL " +
                 "FROM FOURNISSEUR ORDER BY NOMENTREPRISE";
 
