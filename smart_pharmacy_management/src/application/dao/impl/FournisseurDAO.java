@@ -13,7 +13,7 @@ public interface FournisseurDAO{
 
     Fournisseur trouverParId (Integer idFournisseur);
 
-    List<Fournisseur> TrouverTous ();
+    List<Fournisseur> trouverTous ();
 
     List<Fournisseur> RechercheParNom(String motCle);
 }
