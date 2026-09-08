@@ -1,0 +1,7 @@
+
+@import "style.css";
+
+.input-icon {
+    -fx-font-size: 13px;
+    -fx-text-fill: #9ca3af;
+}

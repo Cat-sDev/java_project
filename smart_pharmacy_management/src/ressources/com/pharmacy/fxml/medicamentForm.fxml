@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<StackPane styleClass="root-app" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.MedicamentFormController">
+
+    <VBox fx:id="formCard" maxWidth="620.0" spacing="22" styleClass="panel-card">
+        <padding>
+            <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+        </padding>
+
+        <!-- En-tête -->
+        <VBox alignment="CENTER" prefHeight="68.0" prefWidth="532.0" spacing="4">
+            <Label fx:id="titreFormulaire" styleClass="form-title" text="Ajouter un médicament">
+            <font>
+               <Font name="System Bold" size="22.0" />
+            </font></Label>
+            <Label alignment="CENTER" styleClass="form-subtitle" text="Renseignez les informations du médicament" textAlignment="CENTER" />
+        </VBox>
+
+        <!-- Champs du formulaire -->
+        <GridPane hgap="20" vgap="18">
+
+            <!-- Ligne 0 : Nom | Catégorie -->
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Nom" />
+                <TextField fx:id="champNom" promptText="Ex : Paracétamol 500mg" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Catégorie" />
+                <ComboBox fx:id="comboCategorie" maxWidth="1.7976931348623157E308" promptText="Sélectionner" styleClass="input-control" />
+            </VBox>
+
+            <!-- Ligne 1 : Description (pleine largeur) -->
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Description" />
+                <TextArea fx:id="champDescription" prefRowCount="3" promptText="Description du médicament" styleClass="input-control" wrapText="true" />
+            </VBox>
+
+            <!-- Ligne 2 : Fournisseur | Type de vente -->
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                <Label styleClass="field-label" text="Fournisseur" />
+                <ComboBox fx:id="comboFournisseur" maxWidth="1.7976931348623157E308" promptText="Sélectionner" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                <Label styleClass="field-label" text="Type de vente" />
+                <ComboBox fx:id="comboTypeVente" maxWidth="1.7976931348623157E308" promptText="Sélectionner" styleClass="input-control" />
+            </VBox>
+
+            <!-- Ligne 3 : Prix d'achat | Prix de vente -->
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                <Label styleClass="field-label" text="Prix d'achat" />
+                <TextField fx:id="champPrixAchat" promptText="0 F" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                <Label styleClass="field-label" text="Prix de vente" />
+                <TextField fx:id="champPrixVente" promptText="0 F" styleClass="input-control" />
+            </VBox>
+
+            <!-- Ligne 4 : Seuil minimal -->
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="4">
+                <Label styleClass="field-label" text="Seuil minimal" />
+                <TextField fx:id="champSeuilMinimal" promptText="Ex : 10" styleClass="input-control" />
+            </VBox>
+
+            <!-- Ligne 5 : Date de fabrication | Date d'expiration -->
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="5">
+                <Label styleClass="field-label" text="Date de fabrication" />
+                <DatePicker fx:id="datePickerFabrication" maxWidth="1.7976931348623157E308" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="5">
+                <Label styleClass="field-label" text="Date d'expiration" />
+                <DatePicker fx:id="datePickerExpiration" maxWidth="1.7976931348623157E308" styleClass="input-control" />
+            </VBox>
+         <columnConstraints>
+            <ColumnConstraints />
+            <ColumnConstraints />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+         </rowConstraints>
+        </GridPane>
+
+        <!-- Message d'erreur -->
+        <Label fx:id="labelErreur" styleClass="error-label" wrapText="true" />
+
+        <!-- Boutons -->
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Button onAction="#annuler" styleClass="btn-secondary" text="Annuler" />
+            <Button onAction="#enregistrer" styleClass="btn-primary" text="Enregistrer" />
+        </HBox>
+
+    </VBox>
+
+</StackPane>

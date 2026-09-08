@@ -110,4 +110,11 @@ public class Medicament {
     public void setTypeVente(String typeVente) {
         this.typeVente = typeVente;
     }
+
+    public Fournisseur getFournisseurMedicament() {
+        return fournisseurMedicament;
+    }
+    public void setFournisseurMedicament(Fournisseur fournisseurMedicament) {
+        this.fournisseurMedicament = fournisseurMedicament;
+    }
 }

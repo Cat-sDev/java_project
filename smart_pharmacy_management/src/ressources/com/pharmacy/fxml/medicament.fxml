@@ -1,258 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
-<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.text.Text?>
+<VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.MedicamentController">
+    <HBox alignment="CENTER_LEFT">
+        <Label styleClass="page-title" text="Médicaments" />
+    </HBox>
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.MedicamentController">
-   <HBox style="-fx-background-color: E9FFFC;">
-      <children>
-         <VBox id="left-pane" prefWidth="350" style="-fx-background-color: F1FFFA;">
-            <HBox alignment="CENTER_LEFT" prefHeight="69.0" prefWidth="350.0" style="-fx-background-color: transparent; -fx-padding: 10;">
-               <children>
-                  <ImageView id="logo" fitHeight="28" fitWidth="28">
-                     <image>
-                        <Image url="@../../../../pictures/logo.png" />
-                     </image>
-                     <HBox.margin>
-                        <Insets right="15.0" />
-                     </HBox.margin>
-                  </ImageView>
-                  <Text id="logo-title" lineSpacing="2.0" text="Smart pharmacy">
-                     <font>
-                        <Font name="GLYPHICONS Halflings Regular" size="16.0" />
-                     </font>
-                     <HBox.margin>
-                        <Insets right="11.0" />
-                     </HBox.margin>
-                  </Text>
-               </children>
-            </HBox>
-            <StackPane prefHeight="1022.0" prefWidth="350.0">
-               <children>
-                  <VBox prefHeight="200.0" prefWidth="100.0">
-                     <children>
-                        <Pane prefHeight="100.0" prefWidth="350.0">
-                           <VBox.margin>
-                              <Insets />
-                           </VBox.margin>
-                           <children>
-                              <HBox alignment="CENTER_LEFT" layoutX="51.0" layoutY="24.0" prefHeight="47.0" prefWidth="249.0" style="-fx-background-color: transparent; -fx-background-radius: 8;" styleClass="menuItemNoFocus">
-                                 <children>
-                                    <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../../pictures/dashboard%201.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="42.0" prefWidth="222.0" style="-fx-background-color: transparent;" text="Dashboard" textFill="#3b3f3b">
-                                       <font>
-                                          <Font size="24.0" />
-                                       </font>
-                                    </Button>
-                                 </children>
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                              </HBox>
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="100.0" prefWidth="350.0">
-                           <children>
-                              <HBox alignment="CENTER_LEFT" layoutX="51.0" layoutY="24.0" prefHeight="47.0" prefWidth="249.0" style="-fx-background-color: D6FFDF; -fx-background-radius: 8;" styleClass="menuItemNoFocus">
-                                 <children>
-                                    <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../../pictures/drugs%20(1)%201.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="42.0" prefWidth="222.0" style="-fx-background-color: transparent;" text="Medicament" textFill="#3b3f3b">
-                                       <font>
-                                          <Font size="24.0" />
-                                       </font>
-                                    </Button>
-                                 </children>
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                              </HBox>
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="100.0" prefWidth="350.0">
-                           <children>
-                              <HBox alignment="CENTER_LEFT" layoutX="51.0" layoutY="24.0" prefHeight="47.0" prefWidth="249.0" style="-fx-background-color: transparent; -fx-background-radius: 8;" styleClass="menuItemNoFocus">
-                                 <children>
-                                    <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../../pictures/truck%201.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="42.0" prefWidth="222.0" style="-fx-background-color: transparent;" text="Dashboard" textFill="#3b3f3b">
-                                       <font>
-                                          <Font size="24.0" />
-                                       </font>
-                                    </Button>
-                                 </children>
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                              </HBox>
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="100.0" prefWidth="350.0">
-                           <children>
-                              <HBox alignment="CENTER_LEFT" layoutX="51.0" layoutY="24.0" prefHeight="47.0" prefWidth="249.0" style="-fx-background-color: transparent; -fx-background-radius: 8;" styleClass="menuItemNoFocus">
-                                 <children>
-                                    <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../../pictures/clients%201.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="42.0" prefWidth="222.0" style="-fx-background-color: transparent;" text="Dashboard" textFill="#3b3f3b">
-                                       <font>
-                                          <Font size="24.0" />
-                                       </font>
-                                    </Button>
-                                 </children>
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                              </HBox>
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="100.0" prefWidth="350.0">
-                           <children>
-                              <HBox alignment="CENTER_LEFT" layoutX="51.0" layoutY="24.0" prefHeight="47.0" prefWidth="249.0" style="-fx-background-color: transparent; -fx-background-radius: 8;" styleClass="menuItemNoFocus">
-                                 <children>
-                                    <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../../pictures/container%201.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="42.0" prefWidth="222.0" style="-fx-background-color: transparent;" text="Dashboard" textFill="#3b3f3b">
-                                       <font>
-                                          <Font size="24.0" />
-                                       </font>
-                                    </Button>
-                                 </children>
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                              </HBox>
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="100.0" prefWidth="350.0">
-                           <children>
-                              <HBox alignment="CENTER_LEFT" layoutX="51.0" layoutY="24.0" prefHeight="47.0" prefWidth="249.0" style="-fx-background-color: transparent; -fx-background-radius: 8;" styleClass="menuItemNoFocus">
-                                 <children>
-                                    <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../../pictures/sell-stock%201.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="42.0" prefWidth="222.0" style="-fx-background-color: transparent;" text="Dashboard" textFill="#3b3f3b">
-                                       <font>
-                                          <Font size="24.0" />
-                                       </font>
-                                    </Button>
-                                 </children>
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                              </HBox>
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="100.0" prefWidth="350.0">
-                           <children>
-                              <HBox alignment="CENTER_LEFT" layoutX="51.0" layoutY="24.0" prefHeight="47.0" prefWidth="249.0" style="-fx-background-color: transparent; -fx-background-radius: 8;" styleClass="menuItemNoFocus">
-                                 <children>
-                                    <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../../pictures/invoice%201.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="42.0" prefWidth="222.0" style="-fx-background-color: transparent;" text="Dashboard" textFill="#3b3f3b">
-                                       <font>
-                                          <Font size="24.0" />
-                                       </font>
-                                    </Button>
-                                 </children>
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                              </HBox>
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="100.0" prefWidth="350.0">
-                           <children>
-                              <HBox alignment="CENTER_LEFT" layoutX="51.0" layoutY="24.0" prefHeight="47.0" prefWidth="249.0" style="-fx-background-color: transparent; -fx-background-radius: 8;" styleClass="menuItemNoFocus">
-                                 <children>
-                                    <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../../pictures/statistic%201.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="42.0" prefWidth="222.0" style="-fx-background-color: transparent;" text="Dashboard" textFill="#3b3f3b">
-                                       <font>
-                                          <Font size="24.0" />
-                                       </font>
-                                    </Button>
-                                 </children>
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                              </HBox>
-                           </children>
-                        </Pane>
-                        <Pane prefHeight="193.0" prefWidth="350.0">
-                           <children>
-                              <HBox alignment="CENTER_LEFT" layoutX="34.0" layoutY="102.0" prefHeight="51.0" prefWidth="282.0" style="-fx-background-color: D6FFDF; -fx-background-radius: 8;" styleClass="menuItemNoFocus">
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                                 <children>
-                                    <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../../pictures/user%20(1)%201.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="42.0" prefWidth="222.0" style="-fx-background-color: transparent;" text="Alhassane Bah" textFill="#3b3f3b">
-                                       <font>
-                                          <Font size="24.0" />
-                                       </font>
-                                    </Button>
-                                 </children>
-                              </HBox>
-                           </children>
-                        </Pane>
-                     </children>
-                  </VBox>
-               </children>
-            </StackPane>
-         </VBox>
-         <VBox prefHeight="800.0" prefWidth="931.0">
-            <children>
-               <Pane prefHeight="90.0" prefWidth="931.0">
-                  <children>
-                     <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" style="-fx-padding: 10;">
-                        <children>
-                           <Text strokeWidth="0.0" text="Medicaments">
-                              <font>
-                                 <Font name="System Bold" size="48.0" />
-                              </font>
-                           </Text>
-                        </children>
-                     </HBox>
-                     <Button layoutX="559.0" layoutY="26.0" mnemonicParsing="false" prefHeight="51.0" prefWidth="310.0" style="-fx-background-color: #03B000; -fx-text-fill: white; -fx-font-size: 24;" text=" Ajouter un medicament" />
-                  </children>
-               </Pane>
-            </children></VBox>
-      </children>
-   </HBox>
-j</StackPane>
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alert-banner">
+        <Label styleClass="alert-baner-badge" text="⚠️" />
+        <Label fx:id="alerteLabel" styleClass="alert-banner-text" text="Chargement des alertes..." />
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <TextField fx:id="champRecherche" promptText="Rechercher un médicament par nom..." HBox.hgrow="ALWAYS" />
+        <Button text="Rechercher" onAction="#rechercher" />
+        <Button style="-fx-background-color: #03B000; -fx-text-fill: white;" text=" Ajouter un médicament" onAction="#ouvrirFormulaireAjout" />
+    </HBox>
+
+    <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
+        <TableView fx:id="tableMedicaments" styleClass="data-table" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colNom" prefWidth="180.0" text="Nom" />
+                <TableColumn fx:id="colCategorie" prefWidth="130.0" text="Catégorie" />
+                <TableColumn fx:id="colFournisseur" prefWidth="150.0" text="Fournisseur" />
+                <TableColumn fx:id="colPrixAchat" prefWidth="100.0" text="Prix achat" />
+                <TableColumn fx:id="colPrixVente" prefWidth="100.0" text="Prix vente" />
+                <TableColumn fx:id="colExpiration" prefWidth="110.0" text="Expiration" />
+                <TableColumn fx:id="colStatut" prefWidth="130.0" text="Statut" />
+                <TableColumn fx:id="colActions" prefWidth="180.0" text="Actions" />
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+            </columnResizePolicy>
+        </TableView>
+    </VBox>
+</VBox>
