@@ -16,8 +16,6 @@ public final class DatabaseConnection {
     private static String user;
     private static String password;
 
-    // Bloc statique : exécuté une seule fois au premier chargement de la classe.
-    // On lit la config et on enregistre le driver AVANT toute tentative de connexion.
     static {
         Properties props = new Properties();
         try (InputStream in = DatabaseConnection.class.getResourceAsStream(CONFIG_FILE)) {
