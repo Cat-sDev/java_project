@@ -16,7 +16,6 @@ public final class DatabaseConnection {
     private static String user;
     private static String password;
 
-
     static {
         Properties props = new Properties();
         try (InputStream in = DatabaseConnection.class.getResourceAsStream(CONFIG_FILE)) {
@@ -38,7 +37,7 @@ public final class DatabaseConnection {
         }
     }
 
-    private DatabaseConnection() {}
+    private DatabaseConnection() {} // classe utilitaire : pas d'instance
 
     public static Connection getConnection() {
         try {

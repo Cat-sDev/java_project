@@ -33,16 +33,16 @@ public class MedicamentDAOImp implements MedicamentDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setInt(1, medicament.getCategorieMedicament().getIdCategorie());
-            ps.setString(2, medicament.getNomMedicament());
-            ps.setString(3, medicament.getDescriptionMedicament());
-            ps.setDouble(4, medicament.getPrixDAchatMedicament());
-            ps.setDouble(5, medicament.getPrixDeVenteMedicament());
-            ps.setInt(6, medicament.getSeuilMinimalMedicament());
-            ps.setDate(7, medicament.getDateDExpirationMedicament());
-            ps.setDate(8, medicament.getDateDeFabricationMedicament());
-            ps.setString(9, medicament.getTypeVente());
-            ps.setInt(10, medicament.getIdMedicament());
+            ps.setInt(1, medicament.getFournisseurMedicament().getIdFournisseur());
+            ps.setInt(2, medicament.getCategorieMedicament().getIdCategorie());
+            ps.setString(3, medicament.getNomMedicament());
+            ps.setString(4, medicament.getDescriptionMedicament());
+            ps.setDouble(5, medicament.getPrixDAchatMedicament());
+            ps.setDouble(6, medicament.getPrixDeVenteMedicament());
+            ps.setInt(7, medicament.getSeuilMinimalMedicament());
+            ps.setDate(8, medicament.getDateDExpirationMedicament());
+            ps.setDate(9, medicament.getDateDeFabricationMedicament());
+            ps.setString(10, medicament.getTypeVente());
             ps.executeUpdate();
 
             try (ResultSet keys = ps.getGeneratedKeys()) {
@@ -51,7 +51,6 @@ public class MedicamentDAOImp implements MedicamentDAO {
                 }
             }
         } catch (SQLIntegrityConstraintViolationException e) {
-            // CHK_PRIX_COM, CHK_DATE ou CHK_SEUIL violée, ou INFOUR/IDCAT inexistant.
             throw new DAOException(
                     "Données invalides : vérifie que le prix de vente >= prix d'achat, " +
                             "que la date d'expiration est postérieure à la date de fabrication, " +
@@ -70,16 +69,17 @@ public class MedicamentDAOImp implements MedicamentDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, medicament.getCategorieMedicament().getIdCategorie());
-            ps.setString(2, medicament.getNomMedicament());
-            ps.setString(3, medicament.getDescriptionMedicament());
-            ps.setDouble(4, medicament.getPrixDAchatMedicament());
-            ps.setDouble(5, medicament.getPrixDeVenteMedicament());
-            ps.setInt(6, medicament.getSeuilMinimalMedicament());
-            ps.setDate(7, medicament.getDateDExpirationMedicament());
-            ps.setDate(8, medicament.getDateDeFabricationMedicament());
-            ps.setString(9, medicament.getTypeVente());
-            ps.setInt(10, medicament.getIdMedicament());
+            ps.setInt(1, medicament.getFournisseurMedicament().getIdFournisseur());
+            ps.setInt(2, medicament.getCategorieMedicament().getIdCategorie());
+            ps.setString(3, medicament.getNomMedicament());
+            ps.setString(4, medicament.getDescriptionMedicament());
+            ps.setDouble(5, medicament.getPrixDAchatMedicament());
+            ps.setDouble(6, medicament.getPrixDeVenteMedicament());
+            ps.setInt(7, medicament.getSeuilMinimalMedicament());
+            ps.setDate(8, medicament.getDateDExpirationMedicament());
+            ps.setDate(9, medicament.getDateDeFabricationMedicament());
+            ps.setString(10, medicament.getTypeVente());
+            ps.setInt(11, medicament.getIdMedicament());
 
             int lignesModifiees = ps.executeUpdate();
             if (lignesModifiees == 0) {
@@ -92,7 +92,6 @@ public class MedicamentDAOImp implements MedicamentDAO {
             throw new DAOException("Erreur lors de la modification du médicament", e);
         }
     }
-
     @Override
     public void supprimer(Integer idMedicament) {
         String sql = "DELETE FROM MEDICAMENT WHERE IDMED = ?";
