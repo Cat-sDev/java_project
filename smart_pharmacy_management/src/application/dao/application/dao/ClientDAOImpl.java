@@ -11,7 +11,6 @@ import java.util.List;
 
 public class ClientDAOImpl implements ClientDAO {
 
-    @Override
     public void ajouter(Client client) {
         String sqlUtilisateur =
                 "INSERT INTO UTILISATEUR (PRENOM, NOM, EMAIL, TELEPHONE, MOTDEPASS) VALUES (?, ?, ?, ?, ?)";

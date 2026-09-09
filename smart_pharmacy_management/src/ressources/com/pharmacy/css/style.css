@@ -33,16 +33,30 @@
     -fx-background-color: transparent;
     -fx-background-radius: 8;
     -fx-padding: 10 20 10 20;
-    -fx-font-size: 14px;
-    -fx-text-fill: #4b5563;
-    -fx-alignment: CENTER_LEFT;
-    -fx-cursor: hand;
     -fx-max-width: 999;
+    -fx-border-bottom:2px;
+    fx-border-color: #4c4c4c
+}
+.hl-item{
+    -fx-font-size: 14px;
+    -fx-font-weigth:bold;
+    -fx-text-fill: #4b5563;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 5;
 }
 
-.nav-item:hover {
+.hl-item:hover {
     -fx-background-color: #e3f9ee;
+    -fx-cursor: hand;
 }
+
+.hl-item:pressed {
+    -fx-background-color: #67f63b;
+    -fx-text-fill: white;
+    -fx-border-color: #183c20;
+ }
 
 .nav-item-active {
     -fx-background-color: #eafcf8;
@@ -54,7 +68,25 @@
     -fx-alignment: CENTER_LEFT;
     -fx-max-width: 999;
 }
+/* 1. Navigation Buttons (Dashboard, Medicine, etc.)
+/*
+.nav-btn {
+    -fx-background-color: white;
+    -fx-alignment: CENTER_LEFT;
+    -fx-text-fill: #334155;
+    -fx-font-size: 14px;
+}
 
+.nav-btn:hover {
+    -fx-background-color: #eff6ff;
+    -fx-border-color: #3b82f6;
+    -fx-text-fill: #3b82f6;
+}
+
+.nav-btn:pressed {
+
+}
+*/
 .sidebar-user-box {
     -fx-background-color: #D6FFDF;
     -fx-padding: 10 20 10 20;
