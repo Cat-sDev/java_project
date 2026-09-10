@@ -1,5 +1,6 @@
 package application.dao;
 
+import application.dao.impl.DetailVenteDAO;
 import application.model.DetailVente;
 import application.util.DatabaseConnection;
 

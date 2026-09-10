@@ -12,9 +12,9 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("/ressources/com/pharmacy/fxml/main_layout.fxml"));
+            Parent root = FXMLLoader.load(getClass().getResource("/ressources/com/pharmacy/fxml/login.fxml"));
             Scene scene = new Scene(root, 1400, 900);
-            var css = getClass().getResource("/ressources/com/pharmacy/css/medicament.css");
+            var css = getClass().getResource("/ressources/com/pharmacy/css/style.css");
             if (css != null) scene.getStylesheets().add(css.toString());
             stage.setScene(scene);
             stage.setTitle("Connexion");
