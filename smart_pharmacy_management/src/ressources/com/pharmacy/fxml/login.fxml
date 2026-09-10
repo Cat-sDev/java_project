@@ -55,6 +55,11 @@
                 <Insets top="10.0"/>
             </VBox.margin>
         </Hyperlink>
+        <Label fx:id="labelErreur" styleClass="error-label" text="" wrapText="true" visible="false" managed="false">
+            <VBox.margin>
+                <Insets top="15.0"/>
+            </VBox.margin>
+        </Label>
         <Button fx:id="loginButton" maxWidth="200"
                 styleClass="login-button" text="Connexion">
             <VBox.margin>
