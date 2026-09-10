@@ -4,6 +4,7 @@ import application.dao.impl.ClientDAO;
 import application.exception.DAOException;
 import application.model.Client;
 import application.util.DatabaseConnection;
+import application.util.PasswordUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ import java.util.List;
 
 public class ClientDAOImpl implements ClientDAO {
 
+    @Override
     public void ajouter(Client client) {
         String sqlUtilisateur =
                 "INSERT INTO UTILISATEUR (PRENOM, NOM, EMAIL, TELEPHONE, MOTDEPASS) VALUES (?, ?, ?, ?, ?)";
@@ -18,15 +20,15 @@ public class ClientDAOImpl implements ClientDAO {
                 "INSERT INTO CLIENT (IDUTIL, ADRESSE) VALUES (?, ?)";
 
         try (Connection conn = DatabaseConnection.getConnection()) {
-            conn.setAutoCommit(false);
+            conn.setAutoCommit(false); // on désactive l'auto-commit : les deux INSERT doivent réussir ensemble
             try {
-
+                // 1) Insertion dans UTILISATEUR, on récupère l'IDUTIL généré
                 try (PreparedStatement ps = conn.prepareStatement(sqlUtilisateur, Statement.RETURN_GENERATED_KEYS)) {
                     ps.setString(1, client.getPrenom());
                     ps.setString(2, client.getNom());
                     ps.setString(3, client.getEmail());
                     ps.setString(4, client.getTelephone());
-                    ps.setString(5, client.getMotDePasse());
+                    ps.setString(5, PasswordUtil.hacher(client.getMotDePasse())); // TODO: hacher le mot de passe avant d'arriver ici
                     ps.executeUpdate();
 
                     try (ResultSet keys = ps.getGeneratedKeys()) {
@@ -36,7 +38,7 @@ public class ClientDAOImpl implements ClientDAO {
                     }
                 }
 
-
+                // 2) Insertion dans CLIENT avec l'IDUTIL obtenu
                 try (PreparedStatement ps = conn.prepareStatement(sqlClient, Statement.RETURN_GENERATED_KEYS)) {
                     ps.setInt(1, client.getIdUser());
                     ps.setString(2, client.getAdresse());
@@ -51,7 +53,7 @@ public class ClientDAOImpl implements ClientDAO {
 
                 conn.commit();
             } catch (SQLException e) {
-                conn.rollback();
+                conn.rollback(); // si une des deux insertions échoue, on annule tout
                 throw new DAOException("Erreur lors de l'ajout du client", e);
             }
         } catch (SQLException e) {
@@ -94,6 +96,9 @@ public class ClientDAOImpl implements ClientDAO {
 
     @Override
     public void supprimer(Integer idClient) {
+        // Ordre important : on supprime CLIENT avant UTILISATEUR à cause de FK_HERITAGE_3
+        // (contrainte "on delete restrict" dans database.sql : impossible de supprimer
+        // un UTILISATEUR tant qu'une ligne CLIENT le référence).
         String selectIdUtil = "SELECT IDUTIL FROM CLIENT WHERE IDCL=?";
         String sqlClient = "DELETE FROM CLIENT WHERE IDCL=?";
         String sqlUtilisateur = "DELETE FROM UTILISATEUR WHERE IDUTIL=?";
@@ -193,6 +198,8 @@ public class ClientDAOImpl implements ClientDAO {
         return clients;
     }
 
+    // Méthode privée pour éviter de dupliquer le mapping ResultSet -> Client
+    // dans trouverParId, trouverTous et rechercherParNom.
     private Client mapResultSetToClient(ResultSet rs) throws SQLException {
         Client client = new Client();
         client.setIdUser(rs.getInt("IDUTIL"));
