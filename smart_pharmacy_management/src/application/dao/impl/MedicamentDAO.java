@@ -21,4 +21,5 @@ public interface MedicamentDAO {
     List<Medicament> rechercheParCategorie (Integer idCategorie);
 
     List<Medicament> trouverAvantExpiration (Date date);
-}
+
+    List<Medicament> rechercheParFournisseur(Integer idFournisseur);}

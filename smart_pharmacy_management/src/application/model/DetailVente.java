@@ -2,9 +2,9 @@ package application.model;
 
 public class DetailVente {
 
-    private int idDetail;
-    private int idMedicament;
-    private int idVente;
+    private Integer idDetail;
+    private Integer idMedicament;
+    private Integer idVente;
     private int quantite;
     private double prixUnitaire;
     private double montant;
@@ -14,7 +14,7 @@ public class DetailVente {
     public DetailVente() {
     }
 
-    public DetailVente(int idMedicament, int quantite, double prixUnitaire) {
+    public DetailVente(Integer idMedicament, int quantite, double prixUnitaire) {
         if (quantite <= 0) {
             throw new IllegalArgumentException("La quantité doit être supérieure à 0.");
         }
@@ -27,15 +27,15 @@ public class DetailVente {
         this.montant = quantite * prixUnitaire;
     }
 
-    public int getIdDetail() { return idDetail; }
-    public void setIdDetail(int idDetail) { this.idDetail = idDetail; }
-    public int getIdMedicament() { return idMedicament; }
-    public void setIdMedicament(int idMedicament) { this.idMedicament = idMedicament; }
-    public int getIdVente() { return idVente; }
+    public Integer getIdDetail() { return idDetail; }
+    public void setIdDetail(Integer idDetail) { this.idDetail = idDetail; }
+    public Integer getIdMedicament() { return idMedicament; }
+    public void setIdMedicament(Integer idMedicament) { this.idMedicament = idMedicament; }
+    public Integer getIdVente() { return idVente; }
     public void setIdVente(int idVente) { this.idVente = idVente; }
     public int getQuantite() { return quantite; }
 
-    public void setQuantite(int quantite) {
+    public void setQuantite(Integer quantite) {
         if (quantite <= 0) {
             throw new IllegalArgumentException("La quantité doit être supérieure à 0.");
         }
@@ -56,7 +56,7 @@ public class DetailVente {
     public boolean isOrdonnanceVerifiee() { return ordonnanceVerifiee; }
     public void setOrdonnanceVerifiee(boolean ordonnanceVerifiee) { this.ordonnanceVerifiee = ordonnanceVerifiee; }
 
-    // Recode la contrainte CHECK CHK_PRIX de DETAILVENTE (MONTANT <= QUANTITE * PRIXUNITAIRE)
+    // Recode la contraIntegere CHECK CHK_PRIX de DETAILVENTE (MONTANT <= QUANTITE * PRIXUNITAIRE)
     public void verifierCoherenceMontant() {
         double montantMaximal = quantite * prixUnitaire;
         if (montant > montantMaximal + 0.01) {
@@ -75,4 +75,7 @@ public class DetailVente {
         return "DetailVente{idMedicament=" + idMedicament + ", quantite=" + quantite
                 + ", prixUnitaire=" + prixUnitaire + ", montant=" + montant + "}";
     }
+
+//    public Medicament getMedicament() {
+//    }
 }
