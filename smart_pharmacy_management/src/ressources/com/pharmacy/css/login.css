@@ -111,3 +111,9 @@
 .login-button:pressed {
     -fx-background-color: #4CAF50;
 }
+
+.error-label {
+    -fx-text-fill: #d32f2f;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<StackPane styleClass="root-app" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.FournisseurFormController">
+
+    <VBox fx:id="formCard" maxWidth="620.0" spacing="22" styleClass="panel-card">
+        <padding>
+            <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+        </padding>
+
+        <!-- En-tête -->
+        <VBox alignment="CENTER" prefHeight="68.0" prefWidth="532.0" spacing="4">
+            <Label fx:id="titreFormulaire" styleClass="form-title" text="Ajouter un fournisseur">
+                <font>
+                    <Font name="System Bold" size="22.0" />
+                </font>
+            </Label>
+            <Label alignment="CENTER" styleClass="form-subtitle" text="Renseignez les informations du fournisseur" textAlignment="CENTER" />
+        </VBox>
+
+        <!-- Champs du formulaire -->
+        <GridPane hgap="20" vgap="18">
+
+            <!-- Ligne 0 : Nom entreprise | Nom responsable -->
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Nom de l'entreprise" />
+                <TextField fx:id="champNomEntreprise" promptText="Ex : PharmaSupply SARL" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Nom du responsable" />
+                <TextField fx:id="champNomResponsable" promptText="Ex : Moussa Diop" styleClass="input-control" />
+            </VBox>
+
+            <!-- Ligne 1 : Téléphone | Email -->
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Téléphone" />
+                <TextField fx:id="champTelephone" promptText="Ex : 77 123 45 67" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Email" />
+                <TextField fx:id="champEmail" promptText="Ex : contact@fournisseur.com" styleClass="input-control" />
+            </VBox>
+
+            <!-- Ligne 2 : Adresse (pleine largeur) -->
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="2">
+                <Label styleClass="field-label" text="Adresse" />
+                <TextField fx:id="champAdresse" promptText="Adresse complète" styleClass="input-control" />
+            </VBox>
+
+            <columnConstraints>
+                <ColumnConstraints />
+                <ColumnConstraints />
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints />
+                <RowConstraints />
+                <RowConstraints />
+            </rowConstraints>
+        </GridPane>
+
+        <!-- Message d'erreur -->
+        <Label fx:id="labelErreur" styleClass="error-label" wrapText="true" />
+
+        <!-- Boutons -->
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Button onAction="#annuler" styleClass="btn-secondary" text="Annuler" />
+            <Button onAction="#enregistrer" styleClass="btn-primary" text="Enregistrer" />
+        </HBox>
+
+    </VBox>
+
+</StackPane>

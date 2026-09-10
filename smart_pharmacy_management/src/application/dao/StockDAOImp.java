@@ -31,69 +31,81 @@ public class StockDAOImp implements StockDAO {
 
     @Override
     public void enregistrerEntree(Integer idMedicament, int quantite) {
-        enregistrerMouvement(idMedicament, quantite, "ENTREE");
+        executerDansUneTransaction(conn ->
+                enregistrerMouvementAvecConnexion(conn, idMedicament, quantite, "ENTREE"));
     }
 
     @Override
     public void enregistrerSortie(Integer idMedicament, int quantite) {
-        enregistrerMouvement(idMedicament, -quantite, "SORTIE");
+        executerDansUneTransaction(conn ->
+                enregistrerMouvementAvecConnexion(conn, idMedicament, -quantite, "SORTIE"));
     }
 
-    private void enregistrerMouvement(Integer idMedicament, int variation, String type) {
+    void enregistrerMouvementAvecConnexion(Connection conn, Integer idMedicament, int variation, String type) throws SQLException {
         String selectStock = "SELECT IDSTOC, QUANTIEDISPONIBLE FROM STOCK WHERE IDMED = ? FOR UPDATE";
         String updateStock = "UPDATE STOCK SET QUANTIEDISPONIBLE = ? WHERE IDSTOC = ?";
         String insertMouvement = "INSERT INTO MOUVEMENT (IDSTOC, TYPE, QUANTITE, DATEMOUV) VALUES (?, ?, ?, ?)";
 
+        int idStock;
+        int quantiteActuelle;
+
+        try (PreparedStatement ps = conn.prepareStatement(selectStock)) {
+            ps.setInt(1, idMedicament);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new DAOException("Aucun stock trouvé pour le médicament id " + idMedicament);
+                }
+                idStock = rs.getInt("IDSTOC");
+                quantiteActuelle = rs.getInt("QUANTIEDISPONIBLE");
+            }
+        }
+
+        int nouvelleQuantite = quantiteActuelle + variation;
+        if (nouvelleQuantite < 0) {
+            throw new DAOException(
+                    "Stock insuffisant : quantité disponible (" + quantiteActuelle +
+                            ") inférieure à la quantité demandée (" + (-variation) + ").");
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(updateStock)) {
+            ps.setInt(1, nouvelleQuantite);
+            ps.setInt(2, idStock);
+            ps.executeUpdate();
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(insertMouvement)) {
+            ps.setInt(1, idStock);
+            ps.setString(2, type);
+            ps.setInt(3, Math.abs(variation));
+            ps.setDate(4, new java.sql.Date(System.currentTimeMillis()));
+            ps.executeUpdate();
+        }
+    }
+
+    void enregistrerSortieAvecConnexion(Connection conn, Integer idMedicament, int quantite) throws SQLException {
+        enregistrerMouvementAvecConnexion(conn, idMedicament, -quantite, "SORTIE");
+    }
+
+    // Petit utilitaire pour éviter de répéter try/setAutoCommit/commit/rollback partout.
+    private void executerDansUneTransaction(ConsommateurSQL action) {
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
-                int idStock;
-                int quantiteActuelle;
-
-
-                try (PreparedStatement ps = conn.prepareStatement(selectStock)) {
-                    ps.setInt(1, idMedicament);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) {
-                            throw new DAOException("Aucun stock trouvé pour le médicament id " + idMedicament);
-                        }
-                        idStock = rs.getInt("IDSTOC");
-                        quantiteActuelle = rs.getInt("QUANTIEDISPONIBLE");
-                    }
-                }
-
-                int nouvelleQuantite = quantiteActuelle + variation;
-                if (nouvelleQuantite < 0) {
-                    throw new DAOException(
-                            "Stock insuffisant : quantité disponible (" + quantiteActuelle +
-                                    ") inférieure à la quantité demandée (" + (-variation) + ").");
-                }
-
-                try (PreparedStatement ps = conn.prepareStatement(updateStock)) {
-                    ps.setInt(1, nouvelleQuantite);
-                    ps.setInt(2, idStock);
-                    ps.executeUpdate();
-                }
-
-                try (PreparedStatement ps = conn.prepareStatement(insertMouvement)) {
-                    ps.setInt(1, idStock);
-                    ps.setString(2, type);
-                    ps.setInt(3, Math.abs(variation));
-                    ps.setDate(4, new java.sql.Date(System.currentTimeMillis()));
-                    ps.executeUpdate();
-                }
-
+                action.executer(conn);
                 conn.commit();
-            } catch (DAOException e) {
+            } catch (Exception e) {
                 conn.rollback();
-                throw e;
-            } catch (SQLException e) {
-                conn.rollback();
-                throw new DAOException("Erreur lors de l'enregistrement du mouvement de stock", e);
+                if (e instanceof DAOException) throw (DAOException) e;
+                throw new DAOException("Erreur lors du mouvement de stock", e);
             }
         } catch (SQLException e) {
             throw new DAOException("Erreur de connexion lors du mouvement de stock", e);
         }
+    }
+
+    @FunctionalInterface
+    private interface ConsommateurSQL {
+        void executer(Connection conn) throws SQLException;
     }
 
     @Override
@@ -117,20 +129,21 @@ public class StockDAOImp implements StockDAO {
 
     @Override
     public List<Stock> trouverTous() {
-        String sql = "SELECT IDSTOC, IDMED FROM STOCK";
+        String sql = "SELECT IDSTOC, IDMED, QUANTIEDISPONIBLE FROM STOCK";
         return executerRequeteStock(sql, null);
     }
 
     @Override
     public List<Stock> trouverStockFaible() {
-        String sql = "SELECT s.IDSTOC, s.IDMED FROM STOCK s JOIN MEDICAMENT m ON s.IDMED = m.IDMED " +
+        String sql = "SELECT s.IDSTOC, s.IDMED, s.QUANTIEDISPONIBLE FROM STOCK s " +
+                "JOIN MEDICAMENT m ON s.IDMED = m.IDMED " +
                 "WHERE s.QUANTIEDISPONIBLE > 0 AND s.QUANTIEDISPONIBLE <= m.SEUILMINIMAL";
         return executerRequeteStock(sql, null);
     }
 
     @Override
     public List<Stock> trouverEnRupture() {
-        String sql = "SELECT IDSTOC, IDMED FROM STOCK WHERE QUANTIEDISPONIBLE = 0";
+        String sql = "SELECT IDSTOC, IDMED, QUANTIEDISPONIBLE FROM STOCK WHERE QUANTIEDISPONIBLE = 0";
         return executerRequeteStock(sql, null);
     }
 
@@ -155,8 +168,6 @@ public class StockDAOImp implements StockDAO {
     }
 
     private int obtenirQuantite(ResultSet rs) throws SQLException {
-        // QUANTIEDISPONIBLE n'est pas toujours sélectionnée selon la requête,
-        // donc on la relit séparément si absente du ResultSet courant.
         try {
             return rs.getInt("QUANTIEDISPONIBLE");
         } catch (SQLException e) {

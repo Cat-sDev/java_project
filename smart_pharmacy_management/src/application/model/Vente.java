@@ -6,9 +6,9 @@ import java.util.List;
 
 public class Vente {
 
-    private int idVente;
-    private int idClient;
-    private int idUtilisateur;
+    private Integer idVente;
+    private Integer idClient;
+    private Integer idUtilisateur;
     private Timestamp dateVente;
     private double montantTotal;
     private List<DetailVente> lignes = new ArrayList<>();
@@ -16,7 +16,7 @@ public class Vente {
     public Vente() {
     }
 
-    public Vente(int idVente, int idClient, int idUtilisateur, Timestamp dateVente, double montantTotal) {
+    public Vente(Integer idVente, Integer idClient, Integer idUtilisateur, Timestamp dateVente, double montantTotal) {
         this.idVente = idVente;
         this.idClient = idClient;
         this.idUtilisateur = idUtilisateur;
@@ -24,12 +24,12 @@ public class Vente {
         this.montantTotal = montantTotal;
     }
 
-    public int getIdVente() { return idVente; }
-    public void setIdVente(int idVente) { this.idVente = idVente; }
-    public int getIdClient() { return idClient; }
-    public void setIdClient(int idClient) { this.idClient = idClient; }
-    public int getIdUtilisateur() { return idUtilisateur; }
-    public void setIdUtilisateur(int idUtilisateur) { this.idUtilisateur = idUtilisateur; }
+    public Integer getIdVente() { return idVente; }
+    public void setIdVente(Integer idVente) { this.idVente = idVente; }
+    public Integer getIdClient() { return idClient; }
+    public void setIdClient(Integer idClient) { this.idClient = idClient; }
+    public Integer getIdUtilisateur() { return idUtilisateur; }
+    public void setIdUtilisateur(Integer idUtilisateur) { this.idUtilisateur = idUtilisateur; }
     public Timestamp getDateVente() { return dateVente; }
     public void setDateVente(Timestamp dateVente) { this.dateVente = dateVente; }
     public double getMontantTotal() { return montantTotal; }
