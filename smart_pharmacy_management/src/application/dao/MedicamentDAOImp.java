@@ -164,6 +164,11 @@ public class MedicamentDAOImp implements MedicamentDAO {
         return medicaments;
     }
 
+    @Override
+    public List<Medicament> rechercheParFournisseur(Integer idFournisseur) {
+        return executerRequeteListeInt(SELECT_BASE + "WHERE m.INFOUR = ?", idFournisseur);
+    }
+
     // --- Méthodes utilitaires privées, pour éviter de dupliquer la boucle de lecture ---
 
     private List<Medicament> executerRequeteListe(String sql, String parametreTexte) {
