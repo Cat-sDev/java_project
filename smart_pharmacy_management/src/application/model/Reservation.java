@@ -4,42 +4,37 @@ import java.sql.Timestamp;
 
 public class Reservation {
 
-    public static final String STATUT_EN_ATTENTE = "EN_ATTENTE";
-    public static final String STATUT_VALIDEE = "VALIDEE";
-    public static final String STATUT_ANNULEE = "ANNULEE";
+    public static final String STATUT_EN_ATTENTE = "En attente";
+    public static final String STATUT_CONFIRMEE = "Confirmée";
+    public static final String STATUT_REFUSEE = "Refusée";
+    public static final String STATUT_VENDUE = "Vendue";
 
-    private int idReservation;
-    private int idMedicament;
-    private int idClient;
+    private Integer idReservation;
+    private Medicament medicament;
+    private Client client;
     private Timestamp dateReservation;
     private int quantite;
     private String statut;
 
-    public Reservation() {
-    }
+    public Reservation() {}
 
-    public Reservation(int idMedicament, int idClient, int quantite) {
-        this.idMedicament = idMedicament;
-        this.idClient = idClient;
+    public Reservation(Medicament medicament, Client client, int quantite) {
+        this.medicament = medicament;
+        this.client = client;
         this.quantite = quantite;
         this.statut = STATUT_EN_ATTENTE;
     }
 
-    public int getIdReservation() { return idReservation; }
-    public void setIdReservation(int idReservation) { this.idReservation = idReservation; }
-    public int getIdMedicament() { return idMedicament; }
-    public void setIdMedicament(int idMedicament) { this.idMedicament = idMedicament; }
-    public int getIdClient() { return idClient; }
-    public void setIdClient(int idClient) { this.idClient = idClient; }
+    public Integer getIdReservation() { return idReservation; }
+    public void setIdReservation(Integer idReservation) { this.idReservation = idReservation; }
+    public Medicament getMedicament() { return medicament; }
+    public void setMedicament(Medicament medicament) { this.medicament = medicament; }
+    public Client getClient() { return client; }
+    public void setClient(Client client) { this.client = client; }
     public Timestamp getDateReservation() { return dateReservation; }
     public void setDateReservation(Timestamp dateReservation) { this.dateReservation = dateReservation; }
     public int getQuantite() { return quantite; }
     public void setQuantite(int quantite) { this.quantite = quantite; }
     public String getStatut() { return statut; }
     public void setStatut(String statut) { this.statut = statut; }
-
-    @Override
-    public String toString() {
-        return "Reservation{idMedicament=" + idMedicament + ", quantite=" + quantite + ", statut='" + statut + "'}";
-    }
 }

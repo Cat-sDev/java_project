@@ -1,5 +1,6 @@
 package application.controller;
 
+import application.exception.DAOException;
 import application.model.Mouvement;
 import application.model.Stock;
 import application.service.StockService;
@@ -9,13 +10,12 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.net.URL;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class StockController implements Initializable {
@@ -27,6 +27,10 @@ public class StockController implements Initializable {
     @FXML private TableColumn<Stock, Number> colQuantite;
     @FXML private TableColumn<Stock, String> colDate;
     @FXML private TableColumn<Stock, String> colStatut;
+    @FXML private Button boutonEntree;
+    @FXML private Button boutonSortie;
+    @FXML private Button boutonPeremption;
+    @FXML private Button boutonHistorique;
 
     private final StockService stockService = new StockService();
     private final ObservableList<Stock> donnees = FXCollections.observableArrayList();
@@ -34,6 +38,7 @@ public class StockController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         configurerColonnes();
+        configurerBoutonsSelonSelection();
         chargerDonnees();
     }
 
@@ -54,7 +59,25 @@ public class StockController implements Initializable {
         stockTable.setItems(donnees);
     }
 
-    // Coût N+1 assumé, sur le même compromis que StockDAOImp (charge le médicament par ligne).
+    // Les boutons ne s'activent que si une ligne est réellement sélectionnée —
+    // évite un clic sur "Entrée"/"Sortie" sans savoir sur quel médicament agir.
+    private void configurerBoutonsSelonSelection() {
+        stockTable.getSelectionModel().selectedItemProperty().addListener((obs, ancien, nouveau) -> {
+            boolean uneSelection = nouveau != null;
+            boutonEntree.setDisable(!uneSelection);
+            boutonSortie.setDisable(!uneSelection);
+            // "Sortie péremption" n'a de sens que sur un produit réellement expiré.
+            boutonPeremption.setDisable(!uneSelection || !estExpire(nouveau));
+            boutonHistorique.setDisable(!uneSelection);
+        });
+    }
+
+    private boolean estExpire(Stock stock) {
+        return stock.getMedicament() != null
+                && stock.getMedicament().getDateDExpirationMedicament() != null
+                && stock.getMedicament().getDateDExpirationMedicament().getTime() < System.currentTimeMillis();
+    }
+
     private String dernierMouvement(Stock stock) {
         List<Mouvement> historique = stockService.trouverHistoriqueMouvements(stock.getIdStock());
         return historique.isEmpty() ? "-" : String.valueOf(historique.get(0).getDateMouvement());
@@ -76,5 +99,104 @@ public class StockController implements Initializable {
             return "Aucune alerte de stock pour le moment.";
         }
         return rupture + " médicament(s) en rupture, " + faible + " en stock faible.";
+    }
+
+    @FXML
+    private void ouvrirEntree() {
+        enregistrerMouvement("Entrée de stock", true);
+    }
+
+    @FXML
+    private void ouvrirSortie() {
+        enregistrerMouvement("Sortie de stock", false);
+    }
+
+    // Retire TOUT le stock restant d'un produit expiré, avec mouvement PEREMPTION
+    // (section 5.1 : un produit périmé ne reste pas sur les rayons ni dans les calculs).
+    @FXML
+    private void ouvrirPeremption() {
+        Stock stockSelectionne = stockTable.getSelectionModel().getSelectedItem();
+        if (stockSelectionne == null) return;
+
+        int quantite = stockSelectionne.getQuantiteStockDisponible();
+        if (quantite == 0) {
+            AlertUtil.info("Le stock de \"" + stockSelectionne.getMedicament().getNomMedicament() + "\" est déjà à zéro.");
+            return;
+        }
+
+        boolean confirme = AlertUtil.confirmer(
+                "\"" + stockSelectionne.getMedicament().getNomMedicament() + "\" est expiré.\n"
+                        + "Retirer les " + quantite + " unité(s) restante(s) du stock (destruction) ?");
+        if (!confirme) return;
+
+        try {
+            stockService.enregistrerSortiePourPeremption(stockSelectionne.getMedicament().getIdMedicament());
+            AlertUtil.info("Stock soldé et mouvement PEREMPTION enregistré.");
+            chargerDonnees();
+        } catch (DAOException e) {
+            AlertUtil.erreur(e.getMessage());
+        }
+    }
+
+    // Factorise Entrée/Sortie : même dialogue de saisie de quantité, seule la méthode
+    // du service appelée diffère — même principe DRY que StockDAOImp.enregistrerMouvement().
+    private void enregistrerMouvement(String titre, boolean estEntree) {
+        Stock stockSelectionne = stockTable.getSelectionModel().getSelectedItem();
+        if (stockSelectionne == null) return; // ne devrait pas arriver, bouton désactivé sinon
+
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle(titre);
+        dialog.setHeaderText(null);
+        dialog.setContentText("Quantité pour \"" + stockSelectionne.getMedicament().getNomMedicament() + "\" :");
+
+        Optional<String> resultat = dialog.showAndWait();
+        resultat.ifPresent(texteQuantite -> {
+            try {
+                int quantite = Integer.parseInt(texteQuantite);
+                Integer idMedicament = stockSelectionne.getMedicament().getIdMedicament();
+
+                if (estEntree) {
+                    stockService.enregistrerEntree(idMedicament, quantite);
+                } else {
+                    stockService.enregistrerSortie(idMedicament, quantite);
+                }
+
+                chargerDonnees(); // rafraîchit la quantité et le statut affichés
+            } catch (NumberFormatException e) {
+                AlertUtil.erreur("Quantité invalide.");
+            } catch (DAOException e) {
+                // Message venant directement de StockDAOImp (ex. "Stock insuffisant : ...")
+                // ou de AccessControl (ex. rôle non autorisé).
+                AlertUtil.erreur(e.getMessage());
+            }
+        });
+    }
+
+    @FXML
+    private void ouvrirHistorique() {
+        Stock stockSelectionne = stockTable.getSelectionModel().getSelectedItem();
+        if (stockSelectionne == null) return;
+
+        List<Mouvement> historique = stockService.trouverHistoriqueMouvements(stockSelectionne.getIdStock());
+
+        StringBuilder contenu = new StringBuilder();
+        if (historique.isEmpty()) {
+            contenu.append("Aucun mouvement enregistré pour ce médicament.");
+        } else {
+            for (Mouvement mouvement : historique) {
+                contenu.append(mouvement.getDateMouvement())
+                        .append(" — ")
+                        .append(mouvement.getTypeMouvement())
+                        .append(" : ")
+                        .append(mouvement.getQuantiteMouvement())
+                        .append("\n");
+            }
+        }
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Historique des mouvements");
+        alert.setHeaderText(stockSelectionne.getMedicament().getNomMedicament());
+        alert.setContentText(contenu.toString());
+        alert.showAndWait();
     }
 }

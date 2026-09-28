@@ -1,15 +1,54 @@
-//package application.dao.impl;
-//
-//public class StatistiqueDAO {
-//
-//	public Dashboard chargerDonneesDashboard() {
-//		// TODO Auto-generated method stub
-//		return null;
-//	}
-//
-//	public double chiffreAffaires(String string) {
-//		// TODO Auto-generated method stub
-//		return 0;
-//	}
-//
-//}
+package application.dao.impl;
+
+import application.model.CategorieVente;
+import application.model.ProduitVendu;
+import application.model.VenteJournaliere;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public interface StatistiqueDAO {
+
+    double chiffreAffairesDuJour(LocalDate jour);
+
+    int nombreVentesDuJour(LocalDate jour);
+
+    int nombreClients();
+
+    /**
+     * Agrège les ventes par jour sur une fenêtre de nombreJours jours qui se
+     * termine aujourd'hui. Les journées sans vente n'apparaissent pas dans le
+     * résultat : à l'appelant de compléter la série.
+     */
+    List<VenteJournaliere> ventesParJour(int nombreJours);
+
+    /**
+     * Somme des MONTANTTOTAL sur la fenêtre semi-ouverte [debut, finExcl).
+     */
+    double chiffreAffaires(LocalDate debut, LocalDate finExcl);
+
+    /**
+     * Nombre de ventes sur la fenêtre semi-ouverte [debut, finExcl).
+     */
+    int nombreVentes(LocalDate debut, LocalDate finExcl);
+
+    /**
+     * Classement des médicaments par quantité vendue décroissante.
+     * debut/finExcl nuls = toutes périodes. Un médicament jamais vendu ne
+     * figure pas dans ce classement (jointure interne sur les ventes).
+     */
+    List<ProduitVendu> topMedicaments(int limite, LocalDate debut, LocalDate finExcl);
+
+    /**
+     * Classement par quantité vendue croissante, médicaments jamais vendus
+     * inclus (à zéro) : jointure depuis MEDICAMENT en LEFT JOIN.
+     * debut/finExcl nuls = toutes périodes.
+     */
+    List<ProduitVendu> produitsLesMoinsVendus(int limite, LocalDate debut, LocalDate finExcl);
+
+    /**
+     * CA et quantité par catégorie de médicament, CA décroissant.
+     * debut/finExcl nuls = toutes périodes.
+     */
+    List<CategorieVente> ventesParCategorie(LocalDate debut, LocalDate finExcl);
+}

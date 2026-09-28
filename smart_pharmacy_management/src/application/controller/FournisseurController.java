@@ -3,6 +3,7 @@ package application.controller;
 import application.model.Fournisseur;
 import application.service.FournisseurService;
 import application.util.AlertUtil;
+import application.util.SceneUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -26,10 +27,11 @@ public class FournisseurController implements Initializable {
     @FXML private Button addFournisseurButton;
     @FXML private TextField searchField;
     @FXML private TableView<Fournisseur> fournisseursTable;
-    @FXML private TableColumn<Fournisseur, String> colMedicament; // = nom entreprise (voir remarque)
-    @FXML private TableColumn<Fournisseur, String> colContact;
-    @FXML private TableColumn<Fournisseur, String> colVille;
-    @FXML private TableColumn<Fournisseur, Number> colProduitsFournis;
+    @FXML private TableColumn<Fournisseur, String> colNomEntreprise;
+    @FXML private TableColumn<Fournisseur, String> colNomResponsable;
+    @FXML private TableColumn<Fournisseur, String> colTelephone;
+    @FXML private TableColumn<Fournisseur, String> colAdresse;
+    @FXML private TableColumn<Fournisseur, String> colEmail;
     @FXML private TableColumn<Fournisseur, Void> colActions;
 
     private final FournisseurService fournisseurService = new FournisseurService();
@@ -46,20 +48,16 @@ public class FournisseurController implements Initializable {
         searchField.textProperty().addListener((obs, ancien, nouveau) -> rechercher(nouveau));
     }
     private void configurerColonnes() {
-        colMedicament.setCellValueFactory(new PropertyValueFactory<>("nomEntrepriseFournisseur"));
-
-        colContact.setCellValueFactory(data -> new SimpleStringProperty(
-                data.getValue().getNomResponsableFournisseur() + " · " + data.getValue().getTelephoneFournisseur()));
-
-        colVille.setCellValueFactory(new PropertyValueFactory<>("adresseFournisseur"));
-
-        colProduitsFournis.setCellValueFactory(data -> new javafx.beans.property.SimpleIntegerProperty(
-                fournisseurService.compterProduitsFournis(data.getValue().getIdFournisseur())));
+        colNomEntreprise.setCellValueFactory(new PropertyValueFactory<>("nomEntrepriseFournisseur"));
+        colNomResponsable.setCellValueFactory(new PropertyValueFactory<>("nomResponsableFournisseur"));
+        colTelephone.setCellValueFactory(new PropertyValueFactory<>("telephoneFournisseur"));
+        colAdresse.setCellValueFactory(new PropertyValueFactory<>("adresseFournisseur"));
+        colEmail.setCellValueFactory(new PropertyValueFactory<>("emailFournisseur"));
     }
     private void ajouterColonneActions() {
         colActions.setCellFactory(colonne -> new TableCell<Fournisseur, Void>() {
-            private final Button btnModifier = new Button("Modifier");
-            private final Button btnSupprimer = new Button("Supprimer");
+            private final Button btnModifier = new Button("\uD83D\uDD8B\uFE0F");
+            private final Button btnSupprimer = new Button("\uD83D\uDDD1\uFE0F");
             private final HBox conteneur = new HBox(8, btnModifier, btnSupprimer);
 
             {
@@ -90,30 +88,6 @@ public class FournisseurController implements Initializable {
             AlertUtil.erreur("Erreur lors de la recherche : " + e.getMessage());
         }
     }
-//    private void ouvrirAjout() {
-//        Fournisseur fournisseur = demanderSaisie(new Fournisseur());
-//        if (fournisseur != null) {
-//            try {
-//                fournisseurService.ajouter(fournisseur);
-//                chargerDonnees();
-//            } catch (Exception e) {
-//                AlertUtil.erreur(e.getMessage());
-//            }
-//        }
-//    }
-
-//    private void ouvrirModification(Fournisseur fournisseur) {
-//        Fournisseur modifie = demanderSaisie(fournisseur);
-//        if (modifie != null) {
-//            try {
-//                fournisseurService.modifier(modifie);
-//                chargerDonnees();
-//            } catch (Exception e) {
-//                AlertUtil.erreur(e.getMessage());
-//            }
-//        }
-//    }
-
 
 
     private void supprimer(Fournisseur fournisseur) {
@@ -131,9 +105,10 @@ public class FournisseurController implements Initializable {
 
     private void ouvrirFormulaire(Fournisseur fournisseurAModifier) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/ressources/com/pharmacy/fxml/fournisseurForm.fxml"));
+            String cheminFxml = SceneUtil.BASE_FXML + "fournisseurForm.fxml";
+            FXMLLoader loader = new FXMLLoader(SceneUtil.class.getResource(cheminFxml));
             Parent root = loader.load();
+            SceneUtil.appliquerCss(root, cheminFxml);
 
             FournisseurFormController formController = loader.getController();
             formController.initialiser(fournisseurAModifier, this::chargerDonnees);

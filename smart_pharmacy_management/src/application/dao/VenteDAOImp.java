@@ -2,20 +2,24 @@ package application.dao;
 
 import application.dao.impl.VenteDAO;
 import application.exception.DAOException;
-import application.model.DetailVente;
-import application.model.Vente;
+import application.model.*;
 import application.util.DatabaseConnection;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 public class VenteDAOImp implements VenteDAO {
 
     private final StockDAOImp stockDAOImp = new StockDAOImp();
+    private final ReservationDAOImp reservationDAO = new ReservationDAOImp();
+    private final ClientDAOImpl clientDAO = new ClientDAOImpl();
+    private final PharmacienDAOImp pharmacienDAO = new PharmacienDAOImp();
+    private final MedicamentDAOImp medicamentDAO = new MedicamentDAOImp();
 
     @Override
-    public void enregistrerVente(Vente vente, List<DetailVente> lignes) {
+    public void enregistrerVente(Vente vente, List<DetailVente> lignes, List<Reservation> reservationsATraiter) {
         if (lignes == null || lignes.isEmpty()) {
             throw new DAOException("Une vente doit contenir au moins un médicament.");
         }
@@ -23,24 +27,42 @@ public class VenteDAOImp implements VenteDAO {
         String sqlVente = "INSERT INTO VENTE (IDCL, IDUTIL, DATEVENTE, MONTANTTOTAL) VALUES (?, ?, ?, ?)";
         String sqlDetail = "INSERT INTO DETAILVENTE (IDMED, IDVENT, QUANTITE, PRIXUNITAIRE, MONTANT) VALUES (?, ?, ?, ?, ?)";
 
-        // Recalcul systématique du montant : on ne fait jamais confiance
-        // à une valeur transmise depuis l'écran de vente.
-        double montantTotal = 0;
-        for (DetailVente ligne : lignes) {
-            double montant = ligne.getQuantite() * ligne.getPrixUnitaire();
-            ligne.setMontant(montant);
-            montantTotal += montant;
-        }
-        vente.setMontantTotal(montantTotal);
-
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
+                // Section 10 : "Un médicament expiré ne doit pas être vendu."
+                // Défense en profondeur : VenteService fait déjà ce contrôle ; ici il est
+                // réappliqué dans la transaction, avant la moindre écriture.
+                for (DetailVente ligne : lignes) {
+                    String nom = ligne.getMedicament() != null
+                            ? ligne.getMedicament().getNomMedicament() : "inconnu";
+                    java.util.Date expiration = ligne.getMedicament() != null
+                            ? ligne.getMedicament().getDateDExpirationMedicament() : null;
+                    if (expiration == null
+                            || expiration.getTime() < System.currentTimeMillis()) {
+                        throw new DAOException("Le médicament " + nom
+                                + " est expiré : vente refusée.");
+                    }
+                }
+
+                // "Montant = Quantité × Prix unitaire" (section 4.6), recalculé ici.
+                double montantTotal = 0;
+                for (DetailVente ligne : lignes) {
+                    double montant = ligne.getQuantiteDetailVente() * ligne.getPrixUnitaire();
+                    ligne.setMontantDetailVente(montant);
+                    ligne.verifierCoherenceMontant();
+                    montantTotal += montant;
+                }
+                vente.setMontantTotalVente(montantTotal);
+                if (vente.getDateVente() == null) {
+                    vente.setDateVente(new Date());
+                }
+
                 try (PreparedStatement ps = conn.prepareStatement(sqlVente, Statement.RETURN_GENERATED_KEYS)) {
-                    ps.setInt(1, vente.getIdClient());
-                    ps.setInt(2, vente.getIdUtilisateur());
-                    ps.setTimestamp(3, vente.getDateVente());
-                    ps.setDouble(4, vente.getMontantTotal());
+                    ps.setInt(1, vente.getClient().getIdClient());
+                    ps.setInt(2, vente.getPharmacien().getIdUser());
+                    ps.setTimestamp(3, new Timestamp(vente.getDateVente().getTime()));
+                    ps.setDouble(4, vente.getMontantTotalVente());
                     ps.executeUpdate();
                     try (ResultSet keys = ps.getGeneratedKeys()) {
                         if (keys.next()) vente.setIdVente(keys.getInt(1));
@@ -49,19 +71,27 @@ public class VenteDAOImp implements VenteDAO {
 
                 for (DetailVente ligne : lignes) {
                     try (PreparedStatement ps = conn.prepareStatement(sqlDetail, Statement.RETURN_GENERATED_KEYS)) {
-                        ps.setInt(1, ligne.getIdMedicament());
+                        ps.setInt(1, ligne.getMedicament().getIdMedicament());
                         ps.setInt(2, vente.getIdVente());
-                        ps.setInt(3, ligne.getQuantite());
+                        ps.setInt(3, ligne.getQuantiteDetailVente());
                         ps.setDouble(4, ligne.getPrixUnitaire());
-                        ps.setDouble(5, ligne.getMontant());
+                        ps.setDouble(5, ligne.getMontantDetailVente());
                         ps.executeUpdate();
                         try (ResultSet keys = ps.getGeneratedKeys()) {
-                            if (keys.next()) ligne.setIdDetail(keys.getInt(1));
+                            if (keys.next()) ligne.setIdDetailVente(keys.getInt(1));
                         }
                     }
-                    // Même connexion/transaction : si le stock est insuffisant,
-                    // TOUT est annulé (VENTE + DETAILVENTE déjà insérées comprises).
-                    stockDAOImp.enregistrerSortieAvecConnexion(conn, ligne.getIdMedicament(), ligne.getQuantite());
+                    // Sections 4.5/4.6 : le stock baisse ICI, à l'enregistrement de la vente,
+                    // avec trace dans MOUVEMENT. Stock insuffisant => exception => rollback total.
+                    stockDAOImp.enregistrerSortieAvecConnexion(
+                            conn, ligne.getMedicament().getIdMedicament(), ligne.getQuantiteDetailVente());
+                }
+
+                // Clôture des demandes (Vendue / Refusée) dans la même transaction.
+                if (reservationsATraiter != null) {
+                    for (Reservation reservation : reservationsATraiter) {
+                        reservationDAO.cloturerAvecConnexion(conn, reservation, Reservation.STATUT_CONFIRMEE);
+                    }
                 }
 
                 conn.commit();
@@ -103,9 +133,9 @@ public class VenteDAOImp implements VenteDAO {
     }
 
     @Override
-    public List<Vente> trouverParPeriode(java.sql.Date debut, java.sql.Date fin) {
-        String sql = "SELECT IDVENT, IDCL, IDUTIL, DATEVENTE, MONTANTTOTAL FROM VENTE " +
-                "WHERE DATEVENTE BETWEEN ? AND ? ORDER BY DATEVENTE DESC";
+    public List<Vente> trouverParPeriode(Date debut, Date fin) {
+        String sql = "SELECT IDVENT, IDCL, IDUTIL, DATEVENTE, MONTANTTOTAL FROM VENTE "
+                + "WHERE DATEVENTE BETWEEN ? AND ? ORDER BY DATEVENTE DESC";
         List<Vente> ventes = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -118,6 +148,30 @@ public class VenteDAOImp implements VenteDAO {
             throw new DAOException("Erreur lors de la recherche des ventes par période", e);
         }
         return ventes;
+    }
+
+    @Override
+    public List<DetailVente> trouverLignesParVente(Integer idVente) {
+        String sql = "SELECT IDDET, IDMED, QUANTITE, PRIXUNITAIRE, MONTANT FROM DETAILVENTE WHERE IDVENT = ?";
+        List<DetailVente> lignes = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idVente);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DetailVente ligne = new DetailVente();
+                    ligne.setIdDetailVente(rs.getInt("IDDET"));
+                    ligne.setMedicament(medicamentDAO.trouverParId(rs.getInt("IDMED")));
+                    ligne.setQuantiteDetailVente(rs.getInt("QUANTITE"));
+                    ligne.setPrixUnitaire(rs.getDouble("PRIXUNITAIRE"));
+                    ligne.setMontantDetailVente(rs.getDouble("MONTANT"));
+                    lignes.add(ligne);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la récupération des lignes de vente", e);
+        }
+        return lignes;
     }
 
     private List<Vente> executerRequeteVentes(String sql, Integer parametreId) {
@@ -135,12 +189,11 @@ public class VenteDAOImp implements VenteDAO {
     }
 
     private Vente mapResultSetToVente(ResultSet rs) throws SQLException {
-        Vente vente = new Vente();
+        Client client = clientDAO.trouverParId(rs.getInt("IDCL"));
+        Pharmacien pharmacien = pharmacienDAO.trouverParId(rs.getInt("IDUTIL"));
+        Vente vente = new Vente(client, rs.getTimestamp("DATEVENTE"), rs.getDouble("MONTANTTOTAL"));
         vente.setIdVente(rs.getInt("IDVENT"));
-        vente.setIdClient(rs.getInt("IDCL"));
-        vente.setIdUtilisateur(rs.getInt("IDUTIL"));
-        vente.setDateVente(rs.getTimestamp("DATEVENTE"));
-        vente.setMontantTotal(rs.getDouble("MONTANTTOTAL"));
+        vente.setPharmacien(pharmacien);
         return vente;
     }
 }

@@ -1,18 +1,22 @@
 package application.controller;
 
+import application.exception.DAOException;
 import application.model.Utilisateur;
+import application.service.JournalActiviteService;
+import application.util.AccessControl;
+import application.util.Permission;
+import application.util.AlertUtil;
+import application.util.Log;
+import application.util.SceneUtil;
 import application.util.SessionManager;
 
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Stage;
 
 import java.net.URL;
 import java.util.List;
@@ -20,11 +24,10 @@ import java.util.ResourceBundle;
 
 public class MainLayoutController implements Initializable {
 
-    private static final String BASE = "/ressources/com/pharmacy/fxml/";
+    private static final String BASE = SceneUtil.BASE_FXML;
 
     @FXML private StackPane contentArea;
     @FXML private Label labelUtilisateurConnecte;
-    @FXML private Label labelStatut;
 
     @FXML private Hyperlink linkDashboard;
     @FXML private Hyperlink linkMedicaments;
@@ -38,32 +41,43 @@ public class MainLayoutController implements Initializable {
     @FXML private Hyperlink linkUtilisateurs;
 
     private static MainLayoutController instance;
+    private final JournalActiviteService journalActiviteService = new JournalActiviteService();
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-//        instance = this;
-//
-//        Utilisateur utilisateur = SessionManager.getUtilisateurConnecte();
-//        labelUtilisateurConnecte.setText(utilisateur.getPrenom() + " " + utilisateur.getNom());
-//
-//        // Contrôle d'accès par rôle (cahier des charges Interface 11 : "réservée au
-//        // DISI / administrateur"). Note : contrairement à ta proposition initiale,
-//        // "Statistiques" n'est PAS réservé à l'admin — la section 4.1.1 précise que
-//        // le pharmacien peut aussi "consulter... les rapports et les statistiques".
-//        boolean estAdministrateur = "Administrateur".equals(utilisateur.getRole());
-//        linkUtilisateurs.setVisible(estAdministrateur);
-//        linkUtilisateurs.setManaged(estAdministrateur); // évite l'espace vide dans la sidebar si masqué
-//
-//        chargerVue(BASE + "dashboard.fxml", linkDashboard);
+        instance = this;
+
+        Utilisateur utilisateur = SessionManager.getUtilisateurConnecte();
+        labelUtilisateurConnecte.setText(utilisateur.getPrenom() + " " + utilisateur.getNom());
+
+        appliquerVisibiliteParRole(utilisateur);
+        chargerVue(BASE + "dashboard.fxml", linkDashboard);
+    }
+
+    private void appliquerVisibiliteParRole(Utilisateur utilisateur) {
+        afficherSi(linkMedicaments, AccessControl.possede(utilisateur, Permission.GERER_CATALOGUE));
+        afficherSi(linkCategories, AccessControl.possede(utilisateur, Permission.GERER_CATALOGUE));
+        afficherSi(linkFournisseurs, AccessControl.possede(utilisateur, Permission.GERER_FOURNISSEUR));
+        afficherSi(linkStock, AccessControl.possede(utilisateur, Permission.GERER_STOCK));
+        afficherSi(linkClients, AccessControl.possede(utilisateur, Permission.GERER_CLIENTS));
+        afficherSi(linkVente, AccessControl.possede(utilisateur, Permission.ENREGISTRER_VENTE));
+        afficherSi(linkFactures, AccessControl.possede(utilisateur, Permission.ENREGISTRER_VENTE));
+        afficherSi(linkStatistiques, AccessControl.possede(utilisateur, Permission.CONSULTER_STATISTIQUES));
+        afficherSi(linkUtilisateurs, AccessControl.possede(utilisateur, Permission.GERER_UTILISATEURS));
+        afficherSi(linkDashboard, AccessControl.possede(utilisateur, Permission.CONSULTER_DASHBOARD));
+    }
+
+    private void afficherSi(Hyperlink box, boolean visible) {
+        box.setVisible(visible);
+        box.setManaged(visible);
     }
 
     public static MainLayoutController getInstance() {
         return instance;
     }
 
-    // Point d'entrée générique : n'importe quelle vue déjà affichée dans contentArea
-    // peut appeler LayoutController.getInstance().naviguerVers(...) pour changer d'écran
-    // sans connaître la structure interne de la coque.
+
+
     public void naviguerVers(String nomVue) {
         switch (nomVue) {
             case "dashboard" -> loadDashboard();
@@ -92,39 +106,41 @@ public class MainLayoutController implements Initializable {
 
     @FXML
     private void loadUtilisateurs() {
-        // Double vérification côté code, pas seulement via setVisible() dans initialize() :
-        // un lien masqué côté UI n'empêche pas un appel programmatique détourné.
-//        if (!"Administrateur".equals(SessionManager.getUtilisateurConnecte().getRole())) {
-//            new Alert(Alert.AlertType.ERROR, "Accès réservé au DISI / administrateur.").showAndWait();
-//            return;
-//        }
-//        chargerVue(BASE + "utilisateur.fxml", linkUtilisateurs);
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_UTILISATEURS);
+        chargerVue(BASE + "utilisateur.fxml", linkUtilisateurs);
     }
 
     @FXML
     private void seDeconnecter() {
-//        SessionManager.deconnecter();
-//        try {
-//            Parent root = FXMLLoader.load(getClass().getResource(BASE + "login.fxml"));
-//            Stage stage = (Stage) contentArea.getScene().getWindow();
-//            stage.setScene(new Scene(root, 1280, 900));
-//            stage.setTitle("Connexion");
-//        } catch (Exception e) {
-//            new Alert(Alert.AlertType.ERROR, "Erreur lors de la déconnexion : " + e.getMessage()).showAndWait();
-//        }
+        Utilisateur connecte = SessionManager.getUtilisateurConnecte();
+        Log.info("Déconnexion : " + (connecte != null ? connecte.getPrenom() + " " + connecte.getNom() : "?"));
+        journalActiviteService.enregistrer("Déconnexion");
+        SessionManager.deconnecter();
+        try {
+            SceneUtil.afficher(SceneUtil.stageDe(contentArea), BASE + "login.fxml", "Connexion");
+        } catch (Exception e) {
+            AlertUtil.erreur("Erreur lors de la déconnexion : " + e.getMessage());
+        }
     }
 
-    // Coeur du "templating" : on ne touche jamais rootPane/BorderPane, seulement
-    // le contenu de contentArea. C'est ça qui évite le rechargement de fenêtre.
+
+    private void chargerVueProtegee(String cheminFxml, Hyperlink lienActif, Permission permission) {
+        try {
+            AccessControl.exiger(SessionManager.getUtilisateurConnecte(), permission);
+            chargerVue(cheminFxml, lienActif);
+        } catch (DAOException e) {
+            AlertUtil.erreur(e.getMessage());
+        }
+    }
+
     private void chargerVue(String cheminFxml, Hyperlink lienActif) {
         try {
-            Parent vue = FXMLLoader.load(getClass().getResource(cheminFxml));
+            Parent vue = SceneUtil.charger(cheminFxml);
             contentArea.getChildren().setAll(vue);
             marquerLienActif(lienActif);
-            labelStatut.setText("Prêt.");
+//            labelStatut.setText("Prêt.");
         } catch (Exception e) {
-            labelStatut.setText("Erreur de chargement de la vue.");
-            new Alert(Alert.AlertType.ERROR, "Impossible de charger " + cheminFxml + " : " + e.getMessage()).showAndWait();
+            AlertUtil.erreur("Impossible de charger " + cheminFxml + " : " + e.getMessage());
         }
     }
 
@@ -134,12 +150,12 @@ public class MainLayoutController implements Initializable {
                 linkStock, linkClients, linkVente, linkFactures, linkStatistiques, linkUtilisateurs);
 
         for (Hyperlink lien : tousLesLiens) {
-            lien.getStyleClass().remove("nav-item-active");
-            if (!lien.getStyleClass().contains("nav-item")) {
-                lien.getStyleClass().add("nav-item");
+            lien.getStyleClass().remove("hl-item-active");
+            if (!lien.getStyleClass().contains("hl-item")) {
+                lien.getStyleClass().add("hl-item");
             }
         }
-        lienActif.getStyleClass().remove("nav-item");
-        lienActif.getStyleClass().add("nav-item-active");
+        lienActif.getStyleClass().remove("hl-item");
+        lienActif.getStyleClass().add("hl-item-active");
     }
 }

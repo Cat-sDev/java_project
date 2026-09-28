@@ -1,0 +1,294 @@
+package application.controller;
+
+import application.model.DetailVente;
+import application.model.Vente;
+import application.service.FactureDetailService;
+import application.service.FactureService;
+import application.util.AlertUtil;
+import application.util.FacturePdfUtil;
+import application.util.PharmacyConfig;
+
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.print.PrinterJob;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.layout.VBox;
+import javafx.scene.transform.Scale;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+
+public class FactureController implements Initializable {
+
+    // Sélection de la vente
+    @FXML private TableView<Vente> tableVentes;
+    @FXML private TableColumn<Vente, String> colVenteNumero;
+    @FXML private TableColumn<Vente, String> colVenteDate;
+    @FXML private TableColumn<Vente, String> colVenteClient;
+    @FXML private TableColumn<Vente, String> colVenteMontant;
+
+    // Aperçu de la facture
+    @FXML private VBox factureZone;
+    @FXML private Label lblNumeroVente;
+    @FXML private Label lblNumeroFacture;
+    @FXML private Label lblFacture;
+    @FXML private Label lblDate;
+    @FXML private Label lblClient;
+    @FXML private Label lblPharmacien;
+    @FXML private Label lblMontantTotal;
+    @FXML private Label lblNomPharmacie;
+    @FXML private Label lblAdressePharmacie;
+    @FXML private Label lblTelephonePharmacie;
+    @FXML private TableView<LigneFacture> tableFacture;
+    @FXML private TableColumn<LigneFacture, String> colMedicament;
+    @FXML private TableColumn<LigneFacture, String> colQuantite;
+    @FXML private TableColumn<LigneFacture, String> colPrixUnitaire;
+    @FXML private TableColumn<LigneFacture, String> colTotal;
+    @FXML private Button btnImprimer;
+    @FXML private Button btnExporter;
+
+    private static final String FORMAT_DATE = "dd/MM/yyyy HH:mm";
+
+    private final FactureService factureService = new FactureService();
+    private final ObservableList<Vente> ventes = FXCollections.observableArrayList();
+
+    private FactureDetailService factureAffichee;
+
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        configurerTableVentes();
+        configurerTableFacture();
+        chargerInformationsPharmacie();
+        viderApercu();
+        chargerVentes();
+    }
+
+    // ---------- Sélection ----------
+
+    private void configurerTableVentes() {
+        colVenteNumero.setCellValueFactory(data ->
+                new SimpleStringProperty("VT-" + data.getValue().getIdVente()));
+        colVenteDate.setCellValueFactory(data ->
+                new SimpleStringProperty(formaterDate(data.getValue().getDateVente())));
+        colVenteClient.setCellValueFactory(data -> new SimpleStringProperty(
+                data.getValue().getClient() != null ? data.getValue().getClient().getNomComplet() : ""));
+        colVenteMontant.setCellValueFactory(data ->
+                new SimpleStringProperty(formaterMontant(data.getValue().getMontantTotalVente())));
+
+        tableVentes.setItems(ventes);
+        tableVentes.setPlaceholder(new Label("Aucune vente enregistrée."));
+        tableVentes.getSelectionModel().selectedItemProperty()
+                .addListener((obs, ancienne, selectionnee) -> {
+                    if (selectionnee != null) afficherFacture(selectionnee.getIdVente());
+                });
+    }
+
+    private void chargerVentes() {
+        try {
+            ventes.setAll(factureService.trouverToutesLesVentes());
+        } catch (Exception e) {
+            AlertUtil.erreur("Erreur lors du chargement des ventes : " + e.getMessage());
+        }
+    }
+
+    // ---------- Aperçu ----------
+
+    private void configurerTableFacture() {
+        colMedicament.setCellValueFactory(data -> data.getValue().medicamentProperty());
+        colQuantite.setCellValueFactory(data -> data.getValue().quantiteProperty());
+        colPrixUnitaire.setCellValueFactory(data -> data.getValue().prixUnitaireProperty());
+        colTotal.setCellValueFactory(data -> data.getValue().totalProperty());
+    }
+
+    private void chargerInformationsPharmacie() {
+        lblNomPharmacie.setText(PharmacyConfig.getNom());
+        lblAdressePharmacie.setText(PharmacyConfig.getAdresse());
+        String telephone = PharmacyConfig.getTelephone();
+        lblTelephonePharmacie.setText(telephone.isBlank() ? "" : "Tel : " + telephone);
+    }
+
+    private void afficherFacture(Integer idVente) {
+        try {
+            factureAffichee = factureService.obtenirFacturePourVente(idVente);
+            Vente vente = factureAffichee.getVente();
+
+            lblNumeroVente.setText("VT-" + vente.getIdVente());
+            lblNumeroFacture.setText(factureAffichee.getFacture().getNumero());
+            lblFacture.setText(factureAffichee.getFacture().getNumero());
+            lblDate.setText(formaterDate(factureAffichee.getFacture().getDateFacture()));
+            lblClient.setText(vente.getClient() != null ? vente.getClient().getNomComplet() : "");
+            lblPharmacien.setText(vente.getPharmacien() != null
+                    ? vente.getPharmacien().getPrenom() + " " + vente.getPharmacien().getNom() : "");
+            lblMontantTotal.setText(formaterMontant(vente.getMontantTotalVente()));
+
+            ObservableList<LigneFacture> lignes = FXCollections.observableArrayList();
+            for (DetailVente detail : factureAffichee.getLignes()) {
+                lignes.add(new LigneFacture(
+                        detail.getMedicament().getNomMedicament(),
+                        detail.getQuantiteDetailVente(),
+                        detail.getPrixUnitaire(),
+                        detail.getMontantDetailVente()));
+            }
+            tableFacture.setItems(lignes);
+
+            btnImprimer.setDisable(false);
+            btnExporter.setDisable(false);
+
+        } catch (Exception e) {
+            AlertUtil.erreur("Impossible de charger la facture : " + e.getMessage());
+        }
+    }
+
+    private void viderApercu() {
+        factureAffichee = null;
+        lblNumeroVente.setText("");
+        lblNumeroFacture.setText("");
+        lblFacture.setText("");
+        lblDate.setText("");
+        lblClient.setText("");
+        lblPharmacien.setText("");
+        lblMontantTotal.setText("0 F");
+        tableFacture.getItems().clear();
+        btnImprimer.setDisable(true);
+        btnExporter.setDisable(true);
+    }
+
+    // ---------- Impression ----------
+
+    @FXML
+    private void imprimerFacture(ActionEvent event) {
+        if (factureAffichee == null) {
+            AlertUtil.erreur("Sélectionnez d'abord une vente.");
+            return;
+        }
+
+        PrinterJob travail = PrinterJob.createPrinterJob();
+        if (travail == null) {
+            AlertUtil.erreur("Aucune imprimante disponible.");
+            return;
+        }
+
+        Stage fenetre = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        if (!travail.showPrintDialog(fenetre)) return;
+
+        double largeurImprimable = travail.getJobSettings().getPageLayout().getPrintableWidth();
+        double largeurZone = factureZone.getBoundsInParent().getWidth();
+        if (largeurZone <= 0) largeurZone = factureZone.prefWidth(-1);
+
+        Scale miseAEchelle = new Scale(1, 1);
+        if (largeurZone > 0 && largeurZone > largeurImprimable) {
+            double facteur = largeurImprimable / largeurZone;
+            miseAEchelle = new Scale(facteur, facteur);
+        }
+
+        factureZone.getTransforms().add(miseAEchelle);
+        try {
+            if (travail.printPage(factureZone)) travail.endJob();
+            else travail.cancelJob();
+        } finally {
+            factureZone.getTransforms().remove(miseAEchelle);
+        }
+    }
+
+    // ---------- Export PDF ----------
+
+    @FXML
+    private void exporterPdf(ActionEvent event) {
+        if (factureAffichee == null) {
+            AlertUtil.erreur("Sélectionnez d'abord une vente.");
+            return;
+        }
+
+        String reference = lblNumeroFacture.getText();
+        if (reference == null || reference.isBlank()) reference = "facture";
+
+        FileChooser choix = new FileChooser();
+        choix.setTitle("Exporter la facture en PDF");
+        choix.setInitialFileName(reference.replaceAll("[^a-zA-Z0-9._-]", "_") + ".pdf");
+        choix.getExtensionFilters().add(new FileChooser.ExtensionFilter("Document PDF (*.pdf)", "*.pdf"));
+
+        Stage fenetre = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        File fichier = choix.showSaveDialog(fenetre);
+        if (fichier == null) return;
+
+        List<FacturePdfUtil.Ligne> lignes = new ArrayList<>();
+        for (LigneFacture ligne : tableFacture.getItems()) {
+            lignes.add(new FacturePdfUtil.Ligne(
+                    ligne.medicamentProperty().get(),
+                    ligne.quantiteProperty().get(),
+                    ligne.prixUnitaireProperty().get(),
+                    ligne.totalProperty().get()));
+        }
+
+        try {
+            FacturePdfUtil.exporter(
+                    fichier,
+                    lblNomPharmacie.getText(),
+                    lblAdressePharmacie.getText(),
+                    lblTelephonePharmacie.getText(),
+                    lblNumeroFacture.getText(),
+                    lblNumeroVente.getText(),
+                    lblDate.getText(),
+                    lblClient.getText(),
+                    lblPharmacien.getText(),
+                    lblMontantTotal.getText(),
+                    lignes);
+
+            AlertUtil.info("Facture exportée avec succès :\n" + fichier.getAbsolutePath());
+
+        } catch (IOException e) {
+            AlertUtil.erreur("Impossible d'écrire le fichier PDF.\n\n" + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void retourDashboard(ActionEvent event) {
+        MainLayoutController.getInstance().naviguerVers("dashboard");
+    }
+
+    // ---------- Formatage ----------
+
+    private String formaterDate(java.util.Date date) {
+        return date == null ? "-" : new SimpleDateFormat(FORMAT_DATE).format(date);
+    }
+
+    private String formaterMontant(double montant) {
+        return String.format("%.0f F", montant);
+    }
+
+    // ---------- Ligne du tableau d'aperçu ----------
+
+    public static class LigneFacture {
+        private final SimpleStringProperty medicament;
+        private final SimpleStringProperty quantite;
+        private final SimpleStringProperty prixUnitaire;
+        private final SimpleStringProperty total;
+
+        public LigneFacture(String medicament, int quantite, double prixUnitaire, double total) {
+            this.medicament = new SimpleStringProperty(medicament);
+            this.quantite = new SimpleStringProperty(String.valueOf(quantite));
+            this.prixUnitaire = new SimpleStringProperty(String.format("%.0f F", prixUnitaire));
+            this.total = new SimpleStringProperty(String.format("%.0f F", total));
+        }
+
+        public SimpleStringProperty medicamentProperty() { return medicament; }
+        public SimpleStringProperty quantiteProperty() { return quantite; }
+        public SimpleStringProperty prixUnitaireProperty() { return prixUnitaire; }
+        public SimpleStringProperty totalProperty() { return total; }
+    }
+}

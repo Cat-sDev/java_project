@@ -4,6 +4,9 @@ import application.dao.CategorieDAOImp;
 import application.dao.impl.CategorieDAO;
 import application.exception.DAOException;
 import application.model.Categorie;
+import application.util.AccessControl;
+import application.util.Permission;
+import application.util.SessionManager;
 
 import java.util.List;
 
@@ -12,11 +15,13 @@ public class CategorieService {
     private final CategorieDAO categorieDAO = new CategorieDAOImp();
 
     public void ajouter(Categorie categorie) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CATALOGUE);
         validerCategorie(categorie);
         categorieDAO.ajouter(categorie);
     }
 
     public void modifier(Categorie categorie) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CATALOGUE);
         validerCategorie(categorie);
         if (categorie.getIdCategorie() == null) {
             throw new DAOException("Impossible de modifier une catégorie sans id.");
@@ -25,6 +30,7 @@ public class CategorieService {
     }
 
     public void supprimer(Integer idCategorie) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CATALOGUE);
         categorieDAO.supprimer(idCategorie);
     }
 

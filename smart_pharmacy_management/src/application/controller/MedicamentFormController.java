@@ -7,6 +7,8 @@ import application.model.Fournisseur;
 import application.model.Medicament;
 import application.service.CategorieService;
 import application.service.MedicamentService;
+import application.service.StockService;
+import application.util.Log;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -27,6 +29,7 @@ public class MedicamentFormController implements Initializable {
     @FXML private TextField champPrixAchat;
     @FXML private TextField champPrixVente;
     @FXML private TextField champSeuilMinimal;
+    @FXML private TextField champQuantiteInitiale;
     @FXML private DatePicker datePickerFabrication;
     @FXML private DatePicker datePickerExpiration;
     @FXML private ComboBox<String> comboTypeVente;
@@ -34,6 +37,7 @@ public class MedicamentFormController implements Initializable {
 
     private final MedicamentService medicamentService = new MedicamentService();
     private final CategorieService categorieService = new CategorieService();
+    private final StockService stockService = new StockService();
     private final FournisseurDAO fournisseurDAO = new FournisseurDAOImp();
 
     private Medicament medicamentEnCours;
@@ -41,6 +45,7 @@ public class MedicamentFormController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        Log.page("Ouverture du formulaire : Médicament");
         comboCategorie.getItems().setAll(categorieService.trouverTous());
         comboFournisseur.getItems().setAll(fournisseurDAO.trouverTous());
         comboTypeVente.getItems().setAll("Libre", "Ordonnance");
@@ -83,6 +88,8 @@ public class MedicamentFormController implements Initializable {
 
             if (medicamentEnCours == null) {
                 medicamentService.ajouter(medicament);
+                // Crée la ligne correspondante dans STOCK avec la quantité initiale saisie
+                stockService.creerStockInitial(medicament, Integer.parseInt(champQuantiteInitiale.getText()));
             } else {
                 medicamentService.modifier(medicament);
             }

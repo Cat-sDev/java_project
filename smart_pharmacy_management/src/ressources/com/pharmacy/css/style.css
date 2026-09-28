@@ -29,22 +29,15 @@
     -fx-text-fill: #1f2937;
 }
 
-.nav-item {
-    -fx-background-color: transparent;
-    -fx-background-radius: 8;
-    -fx-padding: 10 20 10 20;
-    -fx-max-width: 999;
-    -fx-border-bottom:2px;
-    fx-border-color: #4c4c4c
-}
-.hl-item{
+.hl-item {
     -fx-font-size: 14px;
-    -fx-font-weigth:bold;
+    -fx-font-weight: bold;
     -fx-text-fill: #4b5563;
-    -fx-alignment: CENTER;
+    -fx-alignment: CENTER_LEFT;
     -fx-cursor: hand;
-    -fx-border-color: #cbd5e1;
-    -fx-border-radius: 5;
+    /*-fx-border-color: #cbd5e1;*/
+    /*-fx-border-radius: 5;*/
+    -fx-padding: 10 20 10 20;
 }
 
 .hl-item:hover {
@@ -52,13 +45,23 @@
     -fx-cursor: hand;
 }
 
+/* Harmonisé sur la même palette verte que .hl-item-active plutôt que le vert vif
+   d'origine (#67f63b) — le clic ("pressed") est maintenant une simple variante plus
+   soutenue du même vert, cohérente avec le reste de la sidebar. */
 .hl-item:pressed {
-    -fx-background-color: #67f63b;
-    -fx-text-fill: white;
-    -fx-border-color: #183c20;
- }
+    -fx-background-color: #c8f5da;
+    -fx-text-fill: #1b5e20;
+    -fx-border-color: #2e7d32;
+}
 
-.nav-item-active {
+.hl-item:focused{
+    -fx-border-color: #88ffb9;
+    -fx-background-color: #c8f5da;
+}
+
+/* Point manquant corrigé : ".hl-item-active" (et non "hl-item-active"), sinon
+   cette règle ne s'appliquait jamais. */
+.hl-item-active {
     -fx-background-color: #eafcf8;
     -fx-background-radius: 8;
     -fx-padding: 10 20 10 20;
@@ -67,26 +70,14 @@
     -fx-text-fill: #2e7d32;
     -fx-alignment: CENTER_LEFT;
     -fx-max-width: 999;
-}
-/* 1. Navigation Buttons (Dashboard, Medicine, etc.)
-/*
-.nav-btn {
-    -fx-background-color: white;
-    -fx-alignment: CENTER_LEFT;
-    -fx-text-fill: #334155;
-    -fx-font-size: 14px;
+    -fx-border-color: #2e7d32;
+    -fx-border-radius: 5;
 }
 
-.nav-btn:hover {
-    -fx-background-color: #eff6ff;
-    -fx-border-color: #3b82f6;
-    -fx-text-fill: #3b82f6;
+Hyperlink{
+    -fx-underline: false;
 }
 
-.nav-btn:pressed {
-
-}
-*/
 .sidebar-user-box {
     -fx-background-color: #D6FFDF;
     -fx-padding: 10 20 10 20;
@@ -120,6 +111,31 @@
     -fx-text-fill: #9ca3af;
 }
 
+.form-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.form-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #9ca3af;
+}
+
+.input-control {
+    -fx-background-color: #f9fafb;
+    -fx-background-radius: 8;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-size: 14px;
+    -fx-pref-height: 40px;
+}
+
+.input-control:focused {
+    -fx-border-color: #4CAF50;
+}
+
 .btn-primary {
     -fx-background-color: #03B000;
     -fx-background-radius: 8;
@@ -132,6 +148,23 @@
 
 .btn-primary:hover {
     -fx-background-color: #256427;
+}
+
+.btn-secondary {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-text-fill: #374151;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 18 10 18;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #d3efe0;
 }
 
 .btn-icon {
@@ -213,8 +246,80 @@
     -fx-padding: 8 10 8 10;
 }
 
+/* ============================================================
+   Onglets (TabPane / Tab) — page Utilisateurs
+   Même logique que la sidebar : un conteneur (.utilisateur-tabs)
+   + un style d'onglet (.onglet-item) + un état actif (:selected).
+   Les onglets portaient auparavant la classe de bouton
+   ".btn-secondary", qui leur imposait un padding et une bordure de
+   bouton : remplacée par un vrai style d'onglet.
+   ============================================================ */
+
+.tab-pane {
+    -fx-background-color: transparent;
+}
+
+.tab-pane > .tab-header-area {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 4 0;
+}
+
+/* Le .tab-header-background par défaut peint un dégradé sur toute la
+   largeur de la barre d'onglets : on le neutralise au profit d'un simple
+   filet de séparation. */
+.tab-pane > .tab-header-area > .tab-header-background,
+.tab-pane > .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent transparent #e5e7eb transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.utilisateur-tabs .tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 10 22 10 22;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6b7280;
+    -fx-alignment: center;
+    -fx-cursor: hand;
+}
+
+.utilisateur-tabs .tab:hover {
+    -fx-background-color: #e3f9ee;
+    -fx-text-fill: #2e7d32;
+}
+
+.utilisateur-tabs .tab:selected {
+    -fx-background-color: white;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: #2e7d32 transparent transparent transparent;
+    -fx-border-width: 2 0 0 0;
+    -fx-text-fill: #2e7d32;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 10, 0, 0, 2);
+}
+
+.utilisateur-tabs .tab:focused {
+    -fx-border-color: #2e7d32 transparent transparent transparent;
+    -fx-border-width: 2 0 0 0;
+}
+
+/* Le contenu de l'onglet est déjà posé sur ".main-content" : on évite
+   d'ajouter une seconde surface blanche. */
+.tab-content-area {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-top-inset: 0;
+}
+
 .badge {
     -fx-padding: 4 10 4 10;
+
     -fx-background-radius: 12;
     -fx-font-size: 11px;
     -fx-font-weight: bold;

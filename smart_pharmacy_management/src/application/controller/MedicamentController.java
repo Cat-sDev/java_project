@@ -2,6 +2,8 @@ package application.controller;
 
 import application.model.Medicament;
 import application.service.MedicamentService;
+import application.service.StockService;
+import application.util.SceneUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,12 +19,18 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class MedicamentController implements Initializable {
 
 
     @FXML private TextField champRecherche;
+    @FXML private ComboBox<String> comboFiltre;
     @FXML private Label alerteLabel;
     @FXML private TableView<Medicament> tableMedicaments;
     @FXML private TableColumn<Medicament, String> colNom;
@@ -35,11 +43,18 @@ public class MedicamentController implements Initializable {
     @FXML private TableColumn<Medicament, Void> colActions;
 
     private final MedicamentService medicamentService = new MedicamentService();
+    private final StockService stockService = new StockService();
     private final ObservableList<Medicament> donnees = FXCollections.observableArrayList();
+    private List<Medicament> tousLesMedicaments = new ArrayList<>();
+    private String motCle;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         configurerColonnes();
+        comboFiltre.setItems(FXCollections.observableArrayList(
+                "Tous", "Disponibles", "En rupture", "Bientôt expirés", "Expirés"));
+        comboFiltre.getSelectionModel().selectFirst();
+        comboFiltre.valueProperty().addListener((obs, ancien, nouveau) -> appliquerFiltre());
         chargerDonnees();
     }
 
@@ -88,23 +103,59 @@ public class MedicamentController implements Initializable {
     }
 
     private void chargerDonnees() {
-        donnees.setAll(medicamentService.trouverTous());
+        tousLesMedicaments = medicamentService.trouverTous();
+        appliquerFiltre();
         mettreAJourAlerte();
+    }
+
+    // Source de vérité : tousLesMedicaments (chargés une seule fois). Le filtre de la
+    // ComboBox puis le mot-clé de recherche ne font qu'y appliquer une rétention.
+    private void appliquerFiltre() {
+        List<Medicament> resultat = new ArrayList<>(tousLesMedicaments);
+        String filtre = comboFiltre.getValue();
+        if (filtre != null) {
+            switch (filtre) {
+                case "Expirés" -> resultat.retainAll(new HashSet<>(medicamentService.trouverExpires()));
+                case "Bientôt expirés" -> resultat.retainAll(new HashSet<>(medicamentService.trouverExpirationProche()));
+                case "En rupture" -> {
+                    Set<Integer> ids = stockService.trouverEnRupture().stream()
+                            .map(s -> s.getMedicament().getIdMedicament()).collect(Collectors.toSet());
+                    resultat.removeIf(m -> !ids.contains(m.getIdMedicament()));
+                }
+                case "Disponibles" -> {
+                    Set<Integer> ids = stockService.trouverTous().stream()
+                            .filter(s -> s.getQuantiteStockDisponible() > 0)
+                            .map(s -> s.getMedicament().getIdMedicament()).collect(Collectors.toSet());
+                    resultat.removeIf(m -> !ids.contains(m.getIdMedicament()));
+                }
+            }
+        }
+        if (motCle != null && !motCle.isBlank()) {
+            resultat.removeIf(m -> m.getNomMedicament() == null
+                    || !m.getNomMedicament().toLowerCase().contains(motCle.toLowerCase()));
+        }
+        donnees.setAll(resultat);
     }
 
     private void mettreAJourAlerte() {
         int nb = medicamentService.trouverExpirationProche().size();
-        alerteLabel.setText(nb > 0
-                ? nb + " médicament(s) proche(s) de l'expiration (moins de 30 jours)."
-                : "Aucune alerte d'expiration pour le moment.");
+        int expires = medicamentService.trouverExpires().size();
+        if (nb == 0 && expires == 0) {
+            alerteLabel.setText("Aucune alerte d'expiration pour le moment.");
+        } else if (nb == 0) {
+            alerteLabel.setText(expires + " médicament(s) expiré(s) à retirer du stock.");
+        } else if (expires == 0) {
+            alerteLabel.setText(nb + " médicament(s) proche(s) de l'expiration (moins de 30 jours).");
+        } else {
+            alerteLabel.setText(expires + " expiré(s), " + nb + " proche(s) de l'expiration.");
+        }
     }
 
     @FXML
     private void rechercher() {
-        String motCle = champRecherche.getText();
-        donnees.setAll(motCle == null || motCle.isBlank()
-                ? medicamentService.trouverTous()
-                : medicamentService.rechercherParNom(motCle));
+        motCle = champRecherche.getText();
+        appliquerFiltre();
+        mettreAJourAlerte();
     }
 
     @FXML
@@ -114,9 +165,10 @@ public class MedicamentController implements Initializable {
 
     private void ouvrirFormulaire(Medicament medicamentAModifier) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/ressources/com/pharmacy/fxml/medicamentForm.fxml"));
+            String cheminFxml = SceneUtil.BASE_FXML + "medicamentForm.fxml";
+            FXMLLoader loader = new FXMLLoader(SceneUtil.class.getResource(cheminFxml));
             Parent root = loader.load();
+            SceneUtil.appliquerCss(root, cheminFxml);
 
             MedicamentFormController formController = loader.getController();
             formController.initialiser(medicamentAModifier, this::chargerDonnees);

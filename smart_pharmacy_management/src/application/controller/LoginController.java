@@ -2,90 +2,97 @@ package application.controller;
 
 import application.model.Utilisateur;
 import application.service.AuthService;
+import application.service.JournalActiviteService;
+import application.util.Log;
+import application.util.SceneUtil;
 import application.util.SessionManager;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import javafx.stage.Stage;
+import javafx.scene.control.*;
+import javafx.scene.layout.Pane;
 
 import java.net.URL;
 import java.util.ResourceBundle;
 
+
 public class LoginController implements Initializable {
 
-    @FXML private TextField usernameField;
+    @FXML private TextField emailField;
     @FXML private PasswordField passwordField;
     @FXML private Button loginButton;
     @FXML private Label labelErreur;
+    @FXML private Pane rootPane;
+    @FXML private Hyperlink signUpButton;
 
     private final AuthService authService = new AuthService();
+    private final JournalActiviteService journalActiviteService = new JournalActiviteService();
 
-//    @Override
-//    public void initialize(URL url, ResourceBundle resourceBundle) {
-//        loginButton.setOnAction(event -> {
-//            String email = usernameField.getText();
-//            String motDePasse = passwordField.getText();
-//
-////            try {
-////                Utilisateur utilisateur = authService.seConnecter(email, motDePasse);
-////
-////                if (utilisateur == null) {
-////                    afficherErreur("Identifiants incorrects.");
-////                    return;
-////                }
-////
-////                SessionManager.connecter(utilisateur);
-////                // TODO: charger main_layout.fxml et fermer la fenêtre de login
-////            } catch (Exception e) {
-////                afficherErreur(e.getMessage() != null ? e.getMessage() : "Une erreur est survenue.");
-////            }
-//        });
-//    }
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         AuthService authService = new AuthService();
 
         loginButton.setOnAction(event -> {
-            String email = usernameField.getText();
-            String motDePasse = passwordField.getText();
-
-            Utilisateur utilisateur = authService.seConnecter(email, motDePasse);
-
-            if (utilisateur == null) {
-                // TODO: afficher un message d'erreur dans l'interface (ex. un Label caché
-                // rendu visible, plutôt qu'une simple exception).
-                System.out.println("Identifiants incorrects");
-                return;
-            }
-
-            SessionManager.connecter(utilisateur);
-            System.out.println("Connecté en tant que : " + utilisateur.getRole());
-
-            try {
-                Parent root = FXMLLoader.load(getClass().getResource("/ressources/com/pharmacy/fxml/main_layout.fxml"));
-                Scene scene = new Scene(root, 1400, 900);
-                var css = getClass().getResource("/ressources/com/pharmacy/css/style.css");
-                if (css != null) scene.getStylesheets().add(css.toString());
-                Stage stage = (Stage) loginButton.getScene().getWindow();
-                stage.setScene(scene);
-                stage.setTitle("Smart Pharmacy");
-                stage.show();
-            } catch (Exception e) {
-                afficherErreur("Erreur de chargement de l'application : " + e.getMessage());
-            }
-
+        tenterConnexion();
         });
+    }
+
+    private void tenterConnexion() {
+        String email = emailField.getText();
+        String motDePasse = passwordField.getText();
+
+        if (email == null || email.isBlank() || motDePasse == null || motDePasse.isBlank()) {
+            afficherErreur("Veuillez renseigner votre nom d'utilisateur et votre mot de passe.");
+            return;
+        }
+
+        Utilisateur utilisateur = authService.seConnecter(email, motDePasse);
+
+        if (utilisateur == null) {
+            Log.alerte("Échec de connexion (identifiant ou mot de passe incorrect) : \"" + email + "\"");
+            afficherErreur("Identifiant ou mot de passe incorrect.");
+            return;
+        }
+
+        SessionManager.connecter(utilisateur);
+        Log.info("Connexion : " + utilisateur.getPrenom() + " " + utilisateur.getNom()
+                + " (" + utilisateur.getRole() + ")");
+        journalActiviteService.enregistrer("Connexion (" + utilisateur.getRole() + ")");
+        rediriger(utilisateur);
+    }
+    private void rediriger(Utilisateur utilisateur) {
+        if ("Client".equals(utilisateur.getRole())) {
+            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Espace public");
+        } else {
+            chargerScene("/ressources/com/pharmacy/fxml/main_layout.fxml", "Smart Pharmacy Management");
+        }
+    }
+
+    @FXML
+    private void ouvrirInscription() {
+        try {
+            SceneUtil.afficher(SceneUtil.stageDe(signUpButton),
+                    SceneUtil.BASE_FXML + "register.fxml", "Créer un compte");
+        } catch (Exception e) {
+            afficherErreur("Erreur lors du chargement de l'inscription : " + e.getMessage());
+        }
+    }
+
+    private void chargerScene(String cheminFxml, String titre) {
+        try {
+            SceneUtil.afficher(SceneUtil.stageDe(rootPane), cheminFxml, titre);
+        } catch (Exception e) {
+            afficherErreur("Erreur lors du chargement de l'espace : " + e.getMessage());
+        }
     }
     private void afficherErreur(String message) {
         labelErreur.setText(message);
         labelErreur.setVisible(true);
         labelErreur.setManaged(true);
+        System.out.println("Erreur: " + message);
     }
+
+
+
+
 }
