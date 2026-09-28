@@ -2,6 +2,7 @@ package application.controller;
 
 import application.model.Fournisseur;
 import application.service.FournisseurService;
+import application.util.Log;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -29,6 +30,7 @@ public class FournisseurFormController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        Log.page("Ouverture du formulaire : Fournisseur");
         // rien à préremplir ici : tout se passe dans initialiser(), appelé après le chargement du FXML
     }
 

@@ -61,4 +61,9 @@ public class Fournisseur {
     public void setAdresseFournisseur(String adresseFournisseur) {
         this.adresseFournisseur = adresseFournisseur;
     }
+
+    @Override
+    public String toString() {
+        return nomEntrepriseFournisseur;
+    }
 }

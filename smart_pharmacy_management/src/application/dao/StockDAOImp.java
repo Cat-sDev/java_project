@@ -41,6 +41,27 @@ public class StockDAOImp implements StockDAO {
                 enregistrerMouvementAvecConnexion(conn, idMedicament, -quantite, "SORTIE"));
     }
 
+    @Override
+    public void enregistrerSortiePourPeremption(Integer idMedicament) {
+        executerDansUneTransaction(conn -> {
+            int quantite = lireQuantiteDisponible(conn, idMedicament);
+            enregistrerMouvementAvecConnexion(conn, idMedicament, -quantite, "PEREMPTION");
+        });
+    }
+
+    private int lireQuantiteDisponible(Connection conn, Integer idMedicament) throws SQLException {
+        String selectStock = "SELECT QUANTIEDISPONIBLE FROM STOCK WHERE IDMED = ?";
+        try (PreparedStatement ps = conn.prepareStatement(selectStock)) {
+            ps.setInt(1, idMedicament);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new DAOException("Aucun stock trouvé pour le médicament id " + idMedicament);
+                }
+                return rs.getInt("QUANTIEDISPONIBLE");
+            }
+        }
+    }
+
     void enregistrerMouvementAvecConnexion(Connection conn, Integer idMedicament, int variation, String type) throws SQLException {
         String selectStock = "SELECT IDSTOC, QUANTIEDISPONIBLE FROM STOCK WHERE IDMED = ? FOR UPDATE";
         String updateStock = "UPDATE STOCK SET QUANTIEDISPONIBLE = ? WHERE IDSTOC = ?";

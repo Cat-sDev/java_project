@@ -10,10 +10,12 @@ public final class AlertUtil {
     private AlertUtil() {}
 
     public static void erreur(String message) {
+        Log.erreur(message);
         new Alert(Alert.AlertType.ERROR, message).showAndWait();
     }
 
     public static void info(String message) {
+        Log.info(message);
         new Alert(Alert.AlertType.INFORMATION, message).showAndWait();
     }
 

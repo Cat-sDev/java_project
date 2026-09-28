@@ -164,6 +164,13 @@ public class MedicamentDAOImp implements MedicamentDAO {
         return medicaments;
     }
 
+    // Section 7 : filtre "Expirés" — produits dont la date d'expiration est déjà passée.
+    @Override
+    public List<Medicament> trouverExpires() {
+        return executerRequeteListe(
+                SELECT_BASE + "WHERE m.DATEEXPIRATION < CURDATE() ORDER BY m.DATEEXPIRATION", null);
+    }
+
     @Override
     public List<Medicament> rechercheParFournisseur(Integer idFournisseur) {
         return executerRequeteListeInt(SELECT_BASE + "WHERE m.INFOUR = ?", idFournisseur);

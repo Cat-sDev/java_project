@@ -70,10 +70,14 @@
                 <TextField fx:id="champPrixVente" promptText="0 F" styleClass="input-control" />
             </VBox>
 
-            <!-- Ligne 4 : Seuil minimal -->
+            <!-- Ligne 4 : Seuil minimal | Quantité initiale -->
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="4">
                 <Label styleClass="field-label" text="Seuil minimal" />
                 <TextField fx:id="champSeuilMinimal" promptText="Ex : 10" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                <Label styleClass="field-label" text="Quantité initiale" />
+                <TextField fx:id="champQuantiteInitiale" promptText="Ex : 50" styleClass="input-control" />
             </VBox>
 
             <!-- Ligne 5 : Date de fabrication | Date d'expiration -->

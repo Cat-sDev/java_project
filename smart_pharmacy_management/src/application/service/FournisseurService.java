@@ -13,10 +13,12 @@ public class FournisseurService {
 
     private final FournisseurDAO fournisseurDAO = new FournisseurDAOImp();
     private final MedicamentDAO medicamentDAO = new MedicamentDAOImp();
+    private final JournalActiviteService journalActiviteService = new JournalActiviteService();
 
     public void ajouter(Fournisseur fournisseur) {
         valider(fournisseur);
         fournisseurDAO.ajouter(fournisseur);
+        journalActiviteService.enregistrer("Fournisseur ajouté : \"" + fournisseur.getNomEntrepriseFournisseur() + "\"");
     }
 
     public void modifier(Fournisseur fournisseur) {
@@ -25,10 +27,14 @@ public class FournisseurService {
             throw new DAOException("Impossible de modifier un fournisseur sans id.");
         }
         fournisseurDAO.modifier(fournisseur);
+        journalActiviteService.enregistrer("Fournisseur modifié : \"" + fournisseur.getNomEntrepriseFournisseur() + "\"");
     }
 
     public void supprimer(Integer idFournisseur) {
+        Fournisseur fournisseur = fournisseurDAO.trouverParId(idFournisseur);
         fournisseurDAO.supprimer(idFournisseur);
+        journalActiviteService.enregistrer("Fournisseur supprimé : \""
+                + (fournisseur != null ? fournisseur.getNomEntrepriseFournisseur() : "#" + idFournisseur) + "\"");
     }
 
     public Fournisseur trouverParId(Integer idFournisseur) {
@@ -43,7 +49,6 @@ public class FournisseurService {
         return fournisseurDAO.RechercheParNom(motCle);
     }
 
-    // Pour la colonne "Produits fournis" — nombre de médicaments liés à ce fournisseur.
     public int compterProduitsFournis(Integer idFournisseur) {
         return medicamentDAO.rechercheParFournisseur(idFournisseur).size();
     }

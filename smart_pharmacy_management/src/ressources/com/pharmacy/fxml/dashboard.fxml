@@ -1,14 +1,86 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.DashboardController">
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+    <HBox alignment="CENTER_LEFT">
+        <VBox spacing="4">
+            <Label styleClass="page-title" text="Dashboard" />
+            <Label fx:id="labelDate" styleClass="dashboard-date" text="..." />
+        </VBox>
+    </HBox>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="CONTROLLER_NAME"
-            prefHeight="400.0" prefWidth="600.0">
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alert-banner">
+        <Label styleClass="alert-baner-badge" text="⚠️" />
+        <Label fx:id="labelAlertes" styleClass="alert-banner-text" text="Chargement des alertes..." />
+    </HBox>
 
-</AnchorPane>
+    <HBox spacing="18">
+        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
+            <Label styleClass="page-title" text="Ventes du jour" />
+            <Label fx:id="labelVentesJour" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
+        </VBox>
+        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
+            <Label styleClass="page-title" text="Chiffre d'affaires (jour)" />
+            <Label fx:id="labelChiffreAffaires" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
+        </VBox>
+        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
+            <Label styleClass="page-title" text="Médicaments" />
+            <Label fx:id="labelNombreMedicaments" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
+        </VBox>
+        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
+            <Label styleClass="page-title" text="Clients actifs" />
+            <Label fx:id="labelNombreClients" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
+        </VBox>
+    </HBox>
+
+    <HBox spacing="20" VBox.vgrow="ALWAYS">
+        <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
+            <Label styleClass="page-title" text="Évolution des ventes (7 jours)" />
+            <BarChart fx:id="chartVentes" VBox.vgrow="ALWAYS" legendVisible="false">
+                <xAxis>
+                    <CategoryAxis label="Jour" />
+                </xAxis>
+                <yAxis>
+                    <NumberAxis label="Ventes" />
+                </yAxis>
+            </BarChart>
+        </VBox>
+
+        <VBox prefWidth="340" spacing="15" styleClass="panel-card">
+            <Label styleClass="page-title" text="Alertes de stock" />
+            <VBox fx:id="conteneurAlertesStock" spacing="10" />
+        </VBox>
+    </HBox>
+
+    <HBox spacing="20" VBox.vgrow="ALWAYS">
+        <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
+            <Label styleClass="page-title" text="Produits les plus vendus (5)" />
+            <BarChart fx:id="chartTopVendus" VBox.vgrow="ALWAYS" legendVisible="false">
+                <xAxis>
+                    <CategoryAxis label="Produits" />
+                </xAxis>
+                <yAxis>
+                    <NumberAxis label="Quantité vendue" />
+                </yAxis>
+            </BarChart>
+        </VBox>
+
+        <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
+            <Label styleClass="page-title" text="Chiffre d'affaires par catégorie" />
+            <BarChart fx:id="chartVentesCategorie" VBox.vgrow="ALWAYS" legendVisible="false">
+                <xAxis>
+                    <CategoryAxis label="Catégorie" />
+                </xAxis>
+                <yAxis>
+                    <NumberAxis label="CA" />
+                </yAxis>
+            </BarChart>
+        </VBox>
+    </HBox>
+</VBox>

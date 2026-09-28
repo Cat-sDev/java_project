@@ -2,80 +2,66 @@ package application.model;
 
 public class DetailVente {
 
-    private Integer idDetail;
-    private Integer idMedicament;
-    private Integer idVente;
-    private int quantite;
+    private Integer idDetailVente;
+    private Medicament medicament;
+    private Vente vente;
+    private int quantiteDetailVente;
     private double prixUnitaire;
-    private double montant;
-    private String nomMedicament;
+    private double montantDetailVente;
     private boolean ordonnanceVerifiee = false;
+    private Reservation reservationOrigine;
 
-    public DetailVente() {
-    }
+    public DetailVente() {}
 
-    public DetailVente(Integer idMedicament, int quantite, double prixUnitaire) {
-        if (quantite <= 0) {
-            throw new IllegalArgumentException("La quantité doit être supérieure à 0.");
-        }
-        if (prixUnitaire < 0) {
-            throw new IllegalArgumentException("Le prix unitaire ne peut pas être négatif.");
-        }
-        this.idMedicament = idMedicament;
-        this.quantite = quantite;
+    public DetailVente(Medicament medicament, int quantiteDetailVente, double prixUnitaire) {
+        this.medicament = medicament;
+        this.quantiteDetailVente = quantiteDetailVente;
         this.prixUnitaire = prixUnitaire;
-        this.montant = quantite * prixUnitaire;
+        this.montantDetailVente = quantiteDetailVente * prixUnitaire;
     }
 
-    public Integer getIdDetail() { return idDetail; }
-    public void setIdDetail(Integer idDetail) { this.idDetail = idDetail; }
-    public Integer getIdMedicament() { return idMedicament; }
-    public void setIdMedicament(Integer idMedicament) { this.idMedicament = idMedicament; }
-    public Integer getIdVente() { return idVente; }
-    public void setIdVente(int idVente) { this.idVente = idVente; }
-    public int getQuantite() { return quantite; }
+    public Integer getIdDetailVente() { return idDetailVente; }
+    public void setIdDetailVente(Integer idDetailVente) { this.idDetailVente = idDetailVente; }
 
-    public void setQuantite(Integer quantite) {
-        if (quantite <= 0) {
-            throw new IllegalArgumentException("La quantité doit être supérieure à 0.");
-        }
-        this.quantite = quantite;
-        this.montant = this.quantite * this.prixUnitaire;
+    public Medicament getMedicament() { return medicament; }
+    public void setMedicament(Medicament medicament) { this.medicament = medicament; }
+
+    public Vente getVente() { return vente; }
+    public void setVente(Vente vente) { this.vente = vente; }
+
+    public int getQuantiteDetailVente() { return quantiteDetailVente; }
+    public void setQuantiteDetailVente(int quantiteDetailVente) {
+        this.quantiteDetailVente = quantiteDetailVente;
+        this.montantDetailVente = quantiteDetailVente * prixUnitaire;
     }
 
     public double getPrixUnitaire() { return prixUnitaire; }
-
     public void setPrixUnitaire(double prixUnitaire) {
-        if (prixUnitaire < 0) {
-            throw new IllegalArgumentException("Le prix unitaire ne peut pas être négatif.");
-        }
         this.prixUnitaire = prixUnitaire;
-        this.montant = this.quantite * this.prixUnitaire;
+        this.montantDetailVente = quantiteDetailVente * prixUnitaire;
     }
+
+    public double getMontantDetailVente() { return montantDetailVente; }
+    public void setMontantDetailVente(double montantDetailVente) { this.montantDetailVente = montantDetailVente; }
 
     public boolean isOrdonnanceVerifiee() { return ordonnanceVerifiee; }
     public void setOrdonnanceVerifiee(boolean ordonnanceVerifiee) { this.ordonnanceVerifiee = ordonnanceVerifiee; }
 
-    // Recode la contraIntegere CHECK CHK_PRIX de DETAILVENTE (MONTANT <= QUANTITE * PRIXUNITAIRE)
     public void verifierCoherenceMontant() {
-        double montantMaximal = quantite * prixUnitaire;
-        if (montant > montantMaximal + 0.01) {
+        double montantMaximal = quantiteDetailVente * prixUnitaire;
+        if (montantDetailVente > montantMaximal + 0.01) {
             throw new IllegalStateException(
-                    "Incohérence détectée : le montant (" + montant + ") dépasse quantité × prix unitaire (" + montantMaximal + ").");
+                    "Incohérence détectée : le montant (" + montantDetailVente +
+                            ") dépasse quantité × prix unitaire (" + montantMaximal + ").");
         }
     }
 
-    public double getMontant() { return montant; }
-    public void setMontant(double montant) { this.montant = montant; }
-    public String getNomMedicament() { return nomMedicament; }
-    public void setNomMedicament(String nomMedicament) { this.nomMedicament = nomMedicament; }
+    public Reservation getReservationOrigine() { return reservationOrigine; }
+    public void setReservationOrigine(Reservation reservationOrigine) { this.reservationOrigine = reservationOrigine; }
 
     @Override
     public String toString() {
-        return "DetailVente{idMedicament=" + idMedicament + ", quantite=" + quantite
-                + ", prixUnitaire=" + prixUnitaire + ", montant=" + montant + "}";
+        return "DetailVente{medicament=" + (medicament != null ? medicament.getNomMedicament() : null) +
+                ", quantite=" + quantiteDetailVente + ", montant=" + montantDetailVente + "}";
     }
-
-//    public Medicament getMedicament() {
-//    }
 }

@@ -10,8 +10,8 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<StackPane fx:id="rootPane" prefHeight="1080.0" prefWidth="1280.0" styleClass="root-background" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.LoginController">
-    <VBox fx:id="loginCard" alignment="TOP_CENTER" maxHeight="620.0" maxWidth="460.0" spacing="0" styleClass="login-card">
+<StackPane fx:id="rootPane" prefHeight="1080.0" prefWidth="1480.0" styleClass="root-background" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.LoginController">
+    <VBox fx:id="loginCard" alignment="TOP_CENTER" maxHeight="620.0" maxWidth="460.0"  styleClass="login-card">
         <padding>
             <Insets bottom="45.0" left="45.0" right="45.0" top="45.0"/>
         </padding>
@@ -35,7 +35,7 @@
                 <ImageView fitHeight="28.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
                     <Image url="@../../../../pictures/user_1.png"/>
                 </ImageView>
-                <TextField fx:id="usernameField" promptText="Pharmacien01" styleClass="input-field"/>
+                <TextField fx:id="emailField" promptText="Pharmacien01" styleClass="input-field"/>
             </HBox>
         </VBox>
         <VBox spacing="6" styleClass="field-block">
@@ -50,11 +50,6 @@
                 <PasswordField fx:id="passwordField" promptText="••••••••••••" styleClass="input-field"/>
             </HBox>
         </VBox>
-        <Hyperlink fx:id="forgotPasswordLink" styleClass="forgot-link" text="Mot de passe oublié ?">
-            <VBox.margin>
-                <Insets top="10.0"/>
-            </VBox.margin>
-        </Hyperlink>
         <Label fx:id="labelErreur" styleClass="error-label" text="" wrapText="true" visible="false" managed="false">
             <VBox.margin>
                 <Insets top="15.0"/>
@@ -66,7 +61,7 @@
                 <Insets top="30.0"/>
             </VBox.margin>
         </Button>
-        <Hyperlink fx:id="signUpButton"  styleClass="back-link" text="&#8592; Créer un compte">
+        <Hyperlink fx:id="signUpButton" onAction="#ouvrirInscription" styleClass="back-link" text="&#8592; Créer un compte">
             <VBox.margin>
                 <Insets top="12.0"/>
             </VBox.margin>
