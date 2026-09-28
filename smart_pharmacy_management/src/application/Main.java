@@ -1,32 +1,26 @@
 package application;
 
+import application.util.Log;
+import application.util.SceneUtil;
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
-import javafx.scene.Scene;
-
 
 
 public class Main extends Application {
+
     @Override
     public void start(Stage stage) throws Exception {
-        try {
-            Parent root = FXMLLoader.load(getClass().getResource("/ressources/com/pharmacy/fxml/login.fxml"));
-            Scene scene = new Scene(root, 1400, 900);
-            var css = getClass().getResource("/ressources/com/pharmacy/css/style.css");
-            if (css != null) scene.getStylesheets().add(css.toString());
-            stage.setScene(scene);
-            stage.setTitle("Connexion");
-            stage.show();
-        }catch (Exception e){
-            e.printStackTrace();
-        }
-
+        stage.getIcons().add(new Image(getClass().getResourceAsStream("/pictures/logo.png")));
+        SceneUtil.afficher(stage, SceneUtil.BASE_FXML + "public_home.fxml", "Smart Pharmacy - Espace public");
+        stage.show();
     }
-	public static void main(String[] args) {
+
+    public static void main(String[] args) {
+        Thread.setDefaultUncaughtExceptionHandler((thread, erreur) ->
+                Log.erreur("Exception non capturée sur le thread \"" + thread.getName() + "\"", erreur));
 		launch(args);
-//        System.out.println(application.util.PasswordUtil.hacher("admin@3")); sortie hash mot de pass
+//        System.out.println(application.util.PasswordUtil.hacher("pharmacien"));
 //        System.out.println("\uD83D\uDFE1 ");
 	}
 }

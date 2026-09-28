@@ -1,0 +1,150 @@
+package application.dao;
+
+import application.dao.impl.ReservationDAO;
+import application.exception.DAOException;
+import application.model.Client;
+import application.model.Medicament;
+import application.model.Reservation;
+import application.util.DatabaseConnection;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class ReservationDAOImp implements ReservationDAO {
+
+    private static final String COLONNES = "IDRES, IDMED, IDCL, DATERES, QUANTITE, STATUT";
+
+    private final ClientDAOImpl clientDAO = new ClientDAOImpl();
+    private final MedicamentDAOImp medicamentDAO = new MedicamentDAOImp();
+
+    // Un panier client = plusieurs lignes insérées dans UNE transaction (tout ou rien).
+    @Override
+    public void ajouter(List<Reservation> reservations) {
+        String sql = "INSERT INTO RESERVATION (IDMED, IDCL, DATERES, QUANTITE, STATUT) VALUES (?, ?, ?, ?, ?)";
+        Timestamp maintenant = new Timestamp(System.currentTimeMillis());
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                for (Reservation reservation : reservations) {
+                    if (reservation.getDateReservation() == null) {
+                        reservation.setDateReservation(maintenant);
+                    }
+                    try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                        ps.setInt(1, reservation.getMedicament().getIdMedicament());
+                        ps.setInt(2, reservation.getClient().getIdClient());
+                        ps.setTimestamp(3, reservation.getDateReservation());
+                        ps.setInt(4, reservation.getQuantite());
+                        ps.setString(5, reservation.getStatut());
+                        ps.executeUpdate();
+                        try (ResultSet keys = ps.getGeneratedKeys()) {
+                            if (keys.next()) reservation.setIdReservation(keys.getInt(1));
+                        }
+                    }
+                }
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw new DAOException("Erreur lors de l'enregistrement des demandes", e);
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur de connexion lors de l'enregistrement des demandes", e);
+        }
+    }
+
+    @Override
+    public void modifierStatut(List<Integer> idReservations, String nouveauStatut) {
+        if (idReservations == null || idReservations.isEmpty()) return;
+
+        // Seuls des "?" sont concaténés, jamais une valeur saisie.
+        String marqueurs = String.join(",", Collections.nCopies(idReservations.size(), "?"));
+        String sql = "UPDATE RESERVATION SET STATUT = ? WHERE IDRES IN (" + marqueurs + ")";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nouveauStatut);
+            for (int i = 0; i < idReservations.size(); i++) {
+                ps.setInt(i + 2, idReservations.get(i));
+            }
+            if (ps.executeUpdate() != idReservations.size()) {
+                throw new DAOException("Une ou plusieurs demandes sont introuvables.");
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la mise à jour du statut", e);
+        }
+    }
+
+    // Appelée par VenteDAOImp dans SA transaction (même schéma que
+    // StockDAOImp.enregistrerSortieAvecConnexion) : la vente et la clôture des demandes
+    // réussissent ou échouent ensemble. Le "AND STATUT = ?" empêche de vendre deux fois
+    // la même demande si elle a été traitée entre-temps depuis un autre poste.
+    void cloturerAvecConnexion(Connection conn, Reservation reservation, String statutAttendu) throws SQLException {
+        String sql = "UPDATE RESERVATION SET QUANTITE = ?, STATUT = ? WHERE IDRES = ? AND STATUT = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, reservation.getQuantite());
+            ps.setString(2, reservation.getStatut());
+            ps.setInt(3, reservation.getIdReservation());
+            ps.setString(4, statutAttendu);
+            if (ps.executeUpdate() == 0) {
+                throw new DAOException("La demande n°" + reservation.getIdReservation()
+                        + " n'est plus « " + statutAttendu + " » : elle a déjà été traitée.");
+            }
+        }
+    }
+
+    @Override
+    public Reservation trouverParId(Integer idReservation) {
+        String sql = "SELECT " + COLONNES + " FROM RESERVATION WHERE IDRES = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idReservation);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapResultSetToReservation(rs) : null;
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la recherche de la demande", e);
+        }
+    }
+
+    @Override
+    public List<Reservation> trouverParClient(Integer idClient) {
+        return executerRequete(
+                "SELECT " + COLONNES + " FROM RESERVATION WHERE IDCL = ? ORDER BY DATERES DESC",
+                idClient, null);
+    }
+
+    @Override
+    public List<Reservation> trouverParClientEtStatut(Integer idClient, String statut) {
+        return executerRequete(
+                "SELECT " + COLONNES + " FROM RESERVATION WHERE IDCL = ? AND STATUT = ? ORDER BY DATERES",
+                idClient, statut);
+    }
+
+    private List<Reservation> executerRequete(String sql, Integer idClient, String statut) {
+        List<Reservation> reservations = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idClient);
+            if (statut != null) ps.setString(2, statut);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) reservations.add(mapResultSetToReservation(rs));
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la récupération des demandes", e);
+        }
+        return reservations;
+    }
+
+    private Reservation mapResultSetToReservation(ResultSet rs) throws SQLException {
+        Medicament medicament = medicamentDAO.trouverParId(rs.getInt("IDMED"));
+        Client client = clientDAO.trouverParId(rs.getInt("IDCL"));
+
+        Reservation reservation = new Reservation(medicament, client, rs.getInt("QUANTITE"));
+        reservation.setIdReservation(rs.getInt("IDRES"));
+        reservation.setDateReservation(rs.getTimestamp("DATERES"));
+        reservation.setStatut(rs.getString("STATUT"));
+        return reservation;
+    }
+}

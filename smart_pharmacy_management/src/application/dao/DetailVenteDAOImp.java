@@ -2,6 +2,8 @@ package application.dao;
 
 import application.dao.impl.DetailVenteDAO;
 import application.model.DetailVente;
+import application.model.Medicament;
+import application.model.Vente;
 import application.util.DatabaseConnection;
 
 import java.sql.Connection;
@@ -17,16 +19,16 @@ public class DetailVenteDAOImp implements DetailVenteDAO {
     public void ajouter(Connection cn, DetailVente detail) throws Exception {
         String sql = "INSERT INTO DETAILVENTE (IDMED, IDVENT, QUANTITE, PRIXUNITAIRE, MONTANT) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setInt(1, detail.getIdMedicament());
-            ps.setInt(2, detail.getIdVente());
-            ps.setInt(3, detail.getQuantite());
+            ps.setInt(1, detail.getMedicament().getIdMedicament());
+            ps.setInt(2, detail.getVente().getIdVente());
+            ps.setInt(3, detail.getQuantiteDetailVente());
             ps.setDouble(4, detail.getPrixUnitaire());
-            ps.setDouble(5, detail.getMontant());
+            ps.setDouble(5, detail.getMontantDetailVente());
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
-                    detail.setIdDetail(rs.getInt(1));
+                    detail.setIdDetailVente(rs.getInt(1));
                 }
             }
         }
@@ -43,13 +45,20 @@ public class DetailVenteDAOImp implements DetailVenteDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     DetailVente d = new DetailVente();
-                    d.setIdDetail(rs.getInt("IDDET"));
-                    d.setIdMedicament(rs.getInt("IDMED"));
-                    d.setIdVente(rs.getInt("IDVENT"));
-                    d.setQuantite(rs.getInt("QUANTITE"));
+                    d.setIdDetailVente(rs.getInt("IDDET"));
+
+                    Medicament medicament = new Medicament();
+                    medicament.setIdMedicament(rs.getInt("IDMED"));
+                    medicament.setNomMedicament(rs.getString("NOMMED"));
+                    d.setMedicament(medicament);
+
+                    Vente vente = new Vente();
+                    vente.setIdVente(rs.getInt("IDVENT"));
+                    d.setVente(vente);
+
+                    d.setQuantiteDetailVente(rs.getInt("QUANTITE"));
                     d.setPrixUnitaire(rs.getDouble("PRIXUNITAIRE"));
-                    d.setMontant(rs.getDouble("MONTANT"));
-                    d.setNomMedicament(rs.getString("NOMMED"));
+                    d.setMontantDetailVente(rs.getDouble("MONTANT"));
                     resultats.add(d);
                 }
             }

@@ -25,87 +25,95 @@
             </HBox>
 
             <VBox spacing="4">
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                <Hyperlink fx:id="linkDashboard" styleClass="hl-item"  text="Dashboard" onAction="#loadDashboard"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/dashboard.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <Hyperlink fx:id="linkDashboard" styleClass="hl-item" text="Dashboard" onAction="#loadDashboard" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkMedicaments" styleClass="hl-item" text="Médicaments" onAction="#loadMedicaments"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/drugs.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <Hyperlink fx:id="linkMedicaments" styleClass="nav-item" text="Médicaments" onAction="#loadMedicaments" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkCategories" styleClass="hl-item" text="Catégories" onAction="#loadCategories"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/category.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <Hyperlink fx:id="linkCategories" styleClass="nav-item" text="Catégories" onAction="#loadCategories" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkFournisseurs" styleClass="hl-item" text="Fournisseurs" onAction="#loadFournisseurs"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/truck.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <Hyperlink fx:id="linkFournisseurs" styleClass="nav-item" text="Fournisseurs" onAction="#loadFournisseurs" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkStock" styleClass="hl-item" text="Stock" onAction="#loadStock"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/container.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <Hyperlink fx:id="linkStock" styleClass="nav-item" text="Stock" onAction="#loadStock" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkClients" styleClass="hl-item" text="Clients" onAction="#loadClients"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/clients.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <Hyperlink fx:id="linkClients" styleClass="nav-item" text="Clients" onAction="#loadClients" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkVente" styleClass="hl-item" text="Vente" onAction="#loadVente"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/sell-stock.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <Hyperlink fx:id="linkVente" styleClass="nav-item" text="Vente" onAction="#loadVente" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkFactures" styleClass="hl-item" text="Factures" onAction="#loadFactures"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/invoice.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <Hyperlink fx:id="linkFactures" styleClass="nav-item" text="Factures" onAction="#loadFactures" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkStatistiques" styleClass="hl-item" text="Statistiques" onAction="#loadStatistiques"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/statistic.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <Hyperlink fx:id="linkStatistiques" styleClass="nav-item" text="Statistiques" onAction="#loadStatistiques" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="nav-item">
-                    <StackPane><children>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkUtilisateurs" styleClass="hl-item" text="Utilisateurs" onAction="#loadUtilisateurs"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image><Image url="@../../../../pictures/user_3.png" /></image>
                         </ImageView>
-                    </children></StackPane>
-                    <!-- Réservé au DISI (cahier des charges Interface 11 + section 4.1.1) -->
-                    <Hyperlink fx:id="linkUtilisateurs" styleClass="nav-item" text="Utilisateurs" onAction="#loadUtilisateurs" />
-                </HBox>
+                    </graphic>
+                </Hyperlink>
             </VBox>
 
             <Region VBox.vgrow="ALWAYS" />
@@ -128,10 +136,4 @@
         <!-- SEULE zone dynamique : LayoutController y injecte chaque vue -->
         <StackPane fx:id="contentArea" />
     </center>
-
-    <bottom>
-        <HBox alignment="CENTER_LEFT" spacing="20" style="-fx-padding: 6 20; -fx-background-color: #f4f4f4; -fx-border-color: #ddd; -fx-border-width: 1 0 0 0;">
-            <Label fx:id="labelStatut" text="Prêt." />
-        </HBox>
-    </bottom>
 </BorderPane>

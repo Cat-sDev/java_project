@@ -4,6 +4,9 @@ import application.dao.MedicamentDAOImp;
 import application.dao.impl.MedicamentDAO;
 import application.exception.DAOException;
 import application.model.Medicament;
+import application.util.AccessControl;
+import application.util.Permission;
+import application.util.SessionManager;
 
 import java.sql.Date;
 import java.util.List;
@@ -12,25 +15,33 @@ import java.util.concurrent.TimeUnit;
 public class MedicamentService {
 
     private final MedicamentDAO medicamentDAO = new MedicamentDAOImp();
-
+    private final JournalActiviteService journalActiviteService = new JournalActiviteService();
 
     private static final int JOURS_ALERTE_EXPIRATION = 30;
 
     public void ajouter(Medicament medicament) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CATALOGUE);
         validerMedicament(medicament);
         medicamentDAO.ajouter(medicament);
+        journalActiviteService.enregistrer("Médicament ajouté : \"" + medicament.getNomMedicament() + "\"");
     }
 
     public void modifier(Medicament medicament) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CATALOGUE);
         validerMedicament(medicament);
         if (medicament.getIdMedicament() == null) {
             throw new DAOException("Impossible de modifier un médicament sans id.");
         }
         medicamentDAO.modifier(medicament);
+        journalActiviteService.enregistrer("Médicament modifié : \"" + medicament.getNomMedicament() + "\"");
     }
 
     public void supprimer(Integer idMedicament) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CATALOGUE);
+        Medicament medicament = medicamentDAO.trouverParId(idMedicament);
         medicamentDAO.supprimer(idMedicament);
+        journalActiviteService.enregistrer("Médicament supprimé : \""
+                + (medicament != null ? medicament.getNomMedicament() : "#" + idMedicament) + "\"");
     }
 
     public Medicament trouverParId(Integer idMedicament) {
@@ -54,6 +65,21 @@ public class MedicamentService {
         return medicamentDAO.trouverAvantExpiration(new Date(alert));
     }
 
+    // Section 7 : filtre "Expirés". Complète trouverExpirationProche() par son
+    // symétrique : pas de limite basse, seuls les produits déjà périmés.
+    public List<Medicament> trouverExpires() {
+        return medicamentDAO.trouverExpires();
+    }
+
+    // Null-safe : le DAO garantit une date non nulle (NOT NULL en base) ; le garde
+    // évite uniquement un NPE sur des objets construits en mémoire.
+    public boolean estExpire(Medicament medicament) {
+        java.util.Date expiration = medicament == null ? null
+                : medicament.getDateDExpirationMedicament();
+        return expiration != null
+                && expiration.getTime() < System.currentTimeMillis();
+    }
+
 
     public String niveauExpiration(Medicament medicament) {
         long aujourdHui = System.currentTimeMillis();
@@ -70,9 +96,9 @@ public class MedicamentService {
     }
 
 
-    // c'est pour le ventServicepa
+    // Utilisé par VenteService pour refuser un produit périmé (section 10).
     public boolean peutEtreVendu(Medicament medicament) {
-        return medicament.getDateDExpirationMedicament().getTime() >= System.currentTimeMillis();
+        return !estExpire(medicament);
     }
 
     private void validerMedicament(Medicament medicament) {

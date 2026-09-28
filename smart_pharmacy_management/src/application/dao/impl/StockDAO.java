@@ -14,6 +14,10 @@ public interface StockDAO {
 
     void enregistrerSortie(Integer idMedicament, int quantite);
 
+    // Sortie totale pour destruction de produits périmés : ramène la quantité à 0
+    // et trace un mouvement de type PEREMPTION (section 4.5, 5.1).
+    void enregistrerSortiePourPeremption(Integer idMedicament);
+
     Stock trouverParMedicament(Integer idMedicament);
 
     List<Stock> trouverTous();

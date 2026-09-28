@@ -1,0 +1,165 @@
+@import "style.css";
+
+.public-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.public-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.public-scroll .scroll-bar:vertical {
+    -fx-pref-width: 10px;
+    -fx-background-color: transparent;
+}
+
+.public-page {
+    -fx-background-color: #f4faf7;
+}
+
+.public-header {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #e5e7eb transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.public-logo-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.public-logo-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #6b7280;
+}
+
+.professional-button {
+    -fx-background-color: #03B000;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.professional-button:hover {
+    -fx-background-color: #256427;
+}
+
+.public-main-title {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.public-description {
+    -fx-font-size: 15px;
+    -fx-text-fill: #6b7280;
+}
+
+.search-container {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 6;
+}
+
+.public-search-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 14px;
+    -fx-prompt-text-fill: #9ca3af;
+}
+
+.search-button {
+    -fx-background-color: #03B000;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 22 0 22;
+    -fx-cursor: hand;
+}
+
+.search-button:hover {
+    -fx-background-color: #256427;
+}
+
+.public-section-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.public-info-section {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 15, 0, 0, 4);
+    -fx-padding: 20;
+}
+
+.schedule-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #4b5563;
+}
+
+.reservation-section {
+    -fx-background-color: #e3f9ee;
+    -fx-background-radius: 14;
+    -fx-padding: 20;
+}
+
+.medicine-card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 15, 0, 0, 4);
+    -fx-padding: 20 24 20 24;
+    -fx-pref-width: 240;
+}
+
+.medicine-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.available {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16a34a;
+}
+
+.unavailable {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #dc2626;
+}
+
+.reserve-button {
+    -fx-background-color: #03B000;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.reserve-button:hover {
+    -fx-background-color: #256427;
+}
+
+.disabled-button {
+    -fx-background-color: #e5e7eb;
+    -fx-background-radius: 8;
+    -fx-text-fill: #9ca3af;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+}

@@ -20,10 +20,11 @@
         <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="fournisseursTable" styleClass="data-table" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="colMedicament" prefWidth="200.0" text="Médicament" />
-                    <TableColumn fx:id="colContact" prefWidth="160.0" text="Contact" />
-                    <TableColumn fx:id="colVille" prefWidth="120.0" text="Ville" />
-                    <TableColumn fx:id="colProduitsFournis" prefWidth="150.0" text="Produits fournis" />
+                    <TableColumn fx:id="colNomEntreprise" prefWidth="200.0" text="Nom Entreprise" />
+                    <TableColumn fx:id="colNomResponsable" prefWidth="160.0" text="Nom Responsable" />
+                    <TableColumn fx:id="colTelephone" prefWidth="120.0" text="Telephone" />
+                    <TableColumn fx:id="colAdresse" prefWidth="150.0" text="Adresse" />
+                    <TableColumn fx:id="colEmail" prefWidth="150.0" text="Email" />
                     <TableColumn fx:id="colActions" prefWidth="120.0" text="Actions" />
                 </columns>
                 <columnResizePolicy>
