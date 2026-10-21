@@ -5,38 +5,61 @@ import application.model.Client;
 import application.model.DetailVente;
 import application.model.Medicament;
 import application.model.Reservation;
+import application.model.ResumeDemandesClient;
 import application.model.Stock;
 import application.model.Vente;
 import application.service.ClientService;
 import application.service.MedicamentService;
 import application.service.ReservationService;
 import application.service.StockService;
+import application.service.SuiviDemandes;
 import application.service.VenteService;
 
+import application.util.AlertUtil;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import javafx.util.converter.IntegerStringConverter;
 
 import java.net.URL;
+import java.text.SimpleDateFormat;
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class VenteController implements Initializable {
 
+    private static final String FILTRE_TOUTES = "Toutes";
+    private static final String FILTRE_A_CONFIRMER = "À confirmer";
+    private static final String FILTRE_A_VENDRE = "À vendre";
+
     @FXML private Label labelNumeroVente;
+    @FXML private Label labelClientCourant;
     @FXML private ComboBox<Client> comboClient;
 
+    // NOUVEAU : la file des demandes
+    @FXML private ComboBox<String> comboFiltre;
+    @FXML private TableView<ResumeDemandesClient> tableFile;
+    @FXML private TableColumn<ResumeDemandesClient, String> colFileClient;
+    @FXML private TableColumn<ResumeDemandesClient, Number> colFileEnAttente;
+    @FXML private TableColumn<ResumeDemandesClient, Number> colFileConfirmees;
+    @FXML private TableColumn<ResumeDemandesClient, String> colFileDepuis;
+    @FXML private Button boutonTraiter;
+
+    @FXML private VBox panneauDemandes;
     @FXML private TableView<Reservation> tableDemandes;
     @FXML private TableColumn<Reservation, String> colDemandeMedicament;
     @FXML private TableColumn<Reservation, String> colDemandeType;
@@ -53,7 +76,6 @@ public class VenteController implements Initializable {
     @FXML private TableColumn<LignePanier, Number> colPrixUnitaire;
     @FXML private TableColumn<LignePanier, Integer> colQuantite;
     @FXML private TableColumn<LignePanier, Number> colSousTotal;
-    @FXML private TableColumn<LignePanier, String> colEtat;
     @FXML private TableColumn<LignePanier, Void> colOrdonnance;
     @FXML private TableColumn<LignePanier, Void> colSupprimer;
     @FXML private Label labelTotal;
@@ -66,26 +88,87 @@ public class VenteController implements Initializable {
 
     private final ObservableList<Reservation> demandesEnAttente = FXCollections.observableArrayList();
     private final ObservableList<LignePanier> panier = FXCollections.observableArrayList();
-    // Toutes les demandes "Confirmée" déjà affichées : sert à ne jamais ré-ajouter
-    // une ligne que le pharmacien a retirée, et à savoir lesquelles refuser à la validation.
     private final List<Reservation> demandesConfirmeesChargees = new ArrayList<>();
+
+    // NOUVEAU : vue filtrée de la liste partagée alimentée par SuiviDemandes.
+    private final FilteredList<ResumeDemandesClient> fileFiltree =
+            new FilteredList<>(SuiviDemandes.getResumes());
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         comboClient.setItems(FXCollections.observableArrayList(clientService.trouverTous()));
         comboClient.setConverter(new StringConverter<>() {
-            @Override public String toString(Client c) { return c == null ? "" : c.getPrenom() + " " + c.getNom(); }
+            @Override public String toString(Client c) { return c == null ? "" : nomComplet(c); }
             @Override public Client fromString(String s) { return null; }
         });
         comboClient.valueProperty().addListener((obs, ancien, nouveau) -> changerDeClient());
 
+        configurerFile();
         configurerTableDemandes();
         configurerColonnesPanier();
         tableDemandes.setItems(demandesEnAttente);
         tablePanier.setItems(panier);
+
+        // NOUVEAU : le panneau des demandes n'apparaît que s'il y a quelque chose à traiter.
+        panneauDemandes.visibleProperty().bind(Bindings.isNotEmpty(demandesEnAttente));
+        panneauDemandes.managedProperty().bind(panneauDemandes.visibleProperty());
     }
 
-    // ------------------------------------------------------------------ demandes
+
+    private void configurerFile() {
+        comboFiltre.setItems(FXCollections.observableArrayList(FILTRE_TOUTES, FILTRE_A_CONFIRMER, FILTRE_A_VENDRE));
+        comboFiltre.setValue(FILTRE_TOUTES);
+        comboFiltre.valueProperty().addListener((obs, ancien, nouveau) -> appliquerFiltre());
+        appliquerFiltre();
+
+        colFileClient.setCellValueFactory(d -> new SimpleStringProperty(nomComplet(d.getValue().getClient())));
+        colFileEnAttente.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getEnAttente()));
+        colFileConfirmees.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getConfirmees()));
+        colFileDepuis.setCellValueFactory(d -> new SimpleStringProperty(formaterDate(d.getValue().getPlusAncienne())));
+
+        tableFile.setItems(fileFiltree);
+        tableFile.setPlaceholder(new Label("Aucune demande à traiter."));
+        tableFile.getSelectionModel().selectedItemProperty().addListener(
+                (obs, ancien, nouveau) -> boutonTraiter.setDisable(nouveau == null));
+        tableFile.setOnMouseClicked(e -> { if (e.getClickCount() == 2) traiterSelection(); });
+    }
+
+    private void appliquerFiltre() {
+        String filtre = comboFiltre.getValue();
+        fileFiltree.setPredicate(resume -> {
+            if (FILTRE_A_CONFIRMER.equals(filtre)) return resume.getEnAttente() > 0;
+            if (FILTRE_A_VENDRE.equals(filtre)) return resume.getConfirmees() > 0;
+            return true;
+        });
+    }
+
+    @FXML
+    private void traiterSelection() {
+        ResumeDemandesClient selection = tableFile.getSelectionModel().getSelectedItem();
+        if (selection == null) return;
+
+        Integer idCible = selection.getClient().getIdClient();
+        Client actuel = comboClient.getValue();
+
+        // Déjà sur ce client : on recharge simplement ses demandes.
+        if (actuel != null && actuel.getIdClient().equals(idCible)) {
+            rechargerDemandes();
+            return;
+        }
+        // Un panier est en cours pour quelqu'un d'autre : on demande avant de l'abandonner.
+        if (!panier.isEmpty() && !confirmerAbandon()) return;
+
+        Client aSelectionner = comboClient.getItems().stream()
+                .filter(c -> c.getIdClient().equals(idCible))
+                .findFirst().orElse(selection.getClient());
+        // Le listener de comboClient (changerDeClient) charge ses demandes et son panier.
+        comboClient.setValue(aSelectionner);
+    }
+
+    private boolean confirmerAbandon() {
+        return AlertUtil.confirmer("Une vente est en cours. L'abandonner pour traiter un autre client ?");
+    }
+
 
     private void configurerTableDemandes() {
         colDemandeMedicament.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMedicament().getNomMedicament()));
@@ -100,14 +183,17 @@ public class VenteController implements Initializable {
         });
     }
 
-    // Changer de client repart d'un écran propre : le panier d'un client ne doit
-    // jamais se mélanger avec celui du suivant.
     private void changerDeClient() {
         panier.clear();
         demandesEnAttente.clear();
         demandesConfirmeesChargees.clear();
         recalculerTotal();
-        if (comboClient.getValue() != null) {
+
+        Client client = comboClient.getValue();
+        labelClientCourant.setText(client == null
+                ? "Aucun client sélectionné"
+                : "Vente pour : " + nomComplet(client));
+        if (client != null) {
             rechargerDemandes();
         }
     }
@@ -131,7 +217,7 @@ public class VenteController implements Initializable {
             }
             recalculerTotal();
         } catch (DAOException e) {
-            new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+            AlertUtil.erreur(e.getMessage());
         }
     }
 
@@ -141,25 +227,20 @@ public class VenteController implements Initializable {
         if (selection == null) return;
 
         boolean ordonnanceVerifiee = false;
-        if (medicamentService.estExpire(selection.getMedicament())) {
-            new Alert(Alert.AlertType.WARNING,
-                    "Ce médicament est expiré : la demande ne peut pas être confirmée.").showAndWait();
-            return;
-        }
         if ("Ordonnance".equals(selection.getMedicament().getTypeVente())) {
-            Alert question = new Alert(Alert.AlertType.CONFIRMATION,
-                    "\"" + selection.getMedicament().getNomMedicament() + "\" nécessite une ordonnance.\n"
-                            + "Avez-vous vérifié l'ordonnance du client ?", ButtonType.YES, ButtonType.NO);
-            Optional<ButtonType> reponse = question.showAndWait();
-            if (reponse.isEmpty() || reponse.get() != ButtonType.YES) return;
+            if (!AlertUtil.confirmer("\"" + selection.getMedicament().getNomMedicament()
+                    + "\" nécessite une ordonnance.\nAvez-vous vérifié l'ordonnance du client ?")) {
+                return;
+            }
             ordonnanceVerifiee = true;
         }
 
         try {
             reservationService.confirmer(selection.getIdReservation(), ordonnanceVerifiee);
-            rechargerDemandes(); // la demande passe dans le panier de vente
+            rechargerDemandes();
+            SuiviDemandes.rafraichir();
         } catch (DAOException e) {
-            new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+            AlertUtil.erreur(e.getMessage());
         }
     }
 
@@ -168,46 +249,28 @@ public class VenteController implements Initializable {
         Reservation selection = tableDemandes.getSelectionModel().getSelectedItem();
         if (selection == null) return;
 
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
-                "Refuser la demande de \"" + selection.getMedicament().getNomMedicament() + "\" ?");
-        Optional<ButtonType> reponse = confirmation.showAndWait();
-        if (reponse.isEmpty() || reponse.get() != ButtonType.OK) return;
+        if (!AlertUtil.confirmer("Refuser la demande de \""
+                + selection.getMedicament().getNomMedicament() + "\" ?")) {
+            return;
+        }
 
         try {
             reservationService.refuser(selection.getIdReservation());
             rechargerDemandes();
+            SuiviDemandes.rafraichir();
         } catch (DAOException e) {
-            new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+            AlertUtil.erreur(e.getMessage());
         }
     }
 
-    // ------------------------------------------------------------------ panier
 
     private void configurerColonnesPanier() {
-        // Nom du médicament teinté en rouge si le produit est expiré : le pharmacien
-        // le voit avant même de valider la vente (le refus doit aussi venir du service).
-        colMedicament.setCellFactory(colonne -> new TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || getIndex() < 0 || getIndex() >= getTableView().getItems().size()) {
-                    setText(null);
-                    return;
-                }
-                LignePanier ligne = getTableView().getItems().get(getIndex());
-                setText(ligne.getMedicament().getNomMedicament());
-                setTextFill(medicamentService.estExpire(ligne.getMedicament())
-                        ? javafx.scene.paint.Color.RED : javafx.scene.paint.Color.BLACK);
-            }
-        });
+        colMedicament.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMedicament().getNomMedicament()));
         colOrigine.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getSource() != null ? "Demande" : "Comptoir"));
         colStockDisponible.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getStockDisponible()));
         colPrixUnitaire.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getPrixUnitaire()));
         colSousTotal.setCellValueFactory(d -> d.getValue().sousTotalProperty());
-        colEtat.setCellValueFactory(d -> new SimpleStringProperty(
-                medicamentService.niveauExpiration(d.getValue().getMedicament())));
 
-        // Quantité éditable (double-clic, Entrée pour valider).
         colQuantite.setCellValueFactory(d -> d.getValue().quantiteProperty().asObject());
         colQuantite.setCellFactory(TextFieldTableCell.forTableColumn(new IntegerStringConverter()));
         colQuantite.setOnEditCommit(evenement -> {
@@ -215,14 +278,12 @@ public class VenteController implements Initializable {
             Integer nouvelleQuantite = evenement.getNewValue();
 
             if (nouvelleQuantite == null || nouvelleQuantite <= 0) {
-                new Alert(Alert.AlertType.WARNING, "La quantité doit être supérieure à 0. Pour retirer la ligne, utilisez la corbeille.").showAndWait();
+                AlertUtil.avertissement("La quantité doit être supérieure à 0. Pour retirer la ligne, utilisez la corbeille.");
                 tablePanier.refresh();
                 return;
             }
-            // Vérification de confort : la vraie limite est réappliquée à la validation
-            // (VenteService pour la quantité demandée, StockDAOImp pour le stock).
             if (nouvelleQuantite > ligne.getQuantiteMax()) {
-                new Alert(Alert.AlertType.WARNING, "Quantité maximale pour cette ligne : " + ligne.getQuantiteMax() + ".").showAndWait();
+                AlertUtil.avertissement("Quantité maximale pour cette ligne : " + ligne.getQuantiteMax() + ".");
                 tablePanier.refresh();
                 return;
             }
@@ -230,8 +291,6 @@ public class VenteController implements Initializable {
             recalculerTotal();
         });
 
-        // Case "Ordonnance vérifiée" : uniquement pour un médicament sur ordonnance.
-        // Cochée et verrouillée pour une ligne venue d'une demande (vérifiée à la confirmation).
         colOrdonnance.setCellFactory(colonne -> new TableCell<>() {
             private final CheckBox caseVerification = new CheckBox();
             {
@@ -257,7 +316,10 @@ public class VenteController implements Initializable {
 
         colSupprimer.setCellFactory(colonne -> new TableCell<>() {
             private final Button bouton = new Button("🗑");
-            { bouton.setOnAction(e -> retirerDuPanier(getTableView().getItems().get(getIndex()))); }
+            {
+                bouton.getStyleClass().addAll("btn-danger", "btn-small");
+                bouton.setOnAction(e -> retirerDuPanier(getTableView().getItems().get(getIndex())));
+            }
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
@@ -267,12 +329,10 @@ public class VenteController implements Initializable {
     }
 
     private void retirerDuPanier(LignePanier ligne) {
-        if (ligne.getSource() != null) {
-            Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
-                    "Cette ligne vient d'une demande du client.\n"
-                            + "Si vous la retirez, la demande sera marquée « Refusée » à la validation de la vente.");
-            Optional<ButtonType> reponse = confirmation.showAndWait();
-            if (reponse.isEmpty() || reponse.get() != ButtonType.OK) return;
+        if (ligne.getSource() != null
+                && !AlertUtil.confirmer("Cette ligne vient d'une demande du client.\n"
+                + "Si vous la retirez, la demande sera marquée « Refusée » à la validation de la vente.")) {
+            return;
         }
         panier.remove(ligne);
         recalculerTotal();
@@ -285,33 +345,24 @@ public class VenteController implements Initializable {
 
         List<Medicament> resultats = medicamentService.rechercherParNom(recherche);
         if (resultats.isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, "Aucun médicament trouvé.").showAndWait();
+            AlertUtil.avertissement("Aucun médicament trouvé.");
             return;
         }
         Medicament medicament = resultats.get(0);
 
-        if (medicamentService.estExpire(medicament)) {
-            new Alert(Alert.AlertType.WARNING,
-                    "\"" + medicament.getNomMedicament() + "\" est expiré et ne peut pas être vendu.").showAndWait();
-            champRechercheMedicament.clear();
-            return;
-        }
-
         Stock stock = stockService.trouverParMedicament(medicament.getIdMedicament());
         int disponible = stock != null ? stock.getQuantiteStockDisponible() : 0;
         if (disponible <= 0) {
-            new Alert(Alert.AlertType.WARNING, "Ce médicament est en rupture de stock.").showAndWait();
+            AlertUtil.avertissement("Ce médicament est en rupture de stock.");
             return;
         }
 
         // Pas de limite de médicaments par vente (sections 4.6 / 10).
-        // On ne fusionne qu'avec une ligne de comptoir : une ligne venue d'une demande
-        // garde sa propre quantité, liée à cette demande.
         for (LignePanier ligne : panier) {
             if (ligne.getSource() == null
                     && ligne.getMedicament().getIdMedicament().equals(medicament.getIdMedicament())) {
                 if (ligne.getQuantite() + 1 > ligne.getQuantiteMax()) {
-                    new Alert(Alert.AlertType.WARNING, "Stock disponible insuffisant.").showAndWait();
+                    AlertUtil.avertissement("Stock disponible insuffisant.");
                     return;
                 }
                 ligne.setQuantite(ligne.getQuantite() + 1);
@@ -331,7 +382,6 @@ public class VenteController implements Initializable {
         labelTotal.setText(String.format("%.0f FCFA", total));
     }
 
-    // ------------------------------------------------------------------ validation
 
     @FXML
     private void validerVente() {
@@ -341,16 +391,24 @@ public class VenteController implements Initializable {
                     comboClient.getValue(), lignes, new ArrayList<>(demandesConfirmeesChargees));
 
             labelNumeroVente.setText("VT-" + Year.now().getValue() + "-" + String.format("%04d", vente.getIdVente()));
-            new Alert(Alert.AlertType.INFORMATION, "Vente enregistrée avec succès.").showAndWait();
-            comboClient.setValue(null); // déclenche changerDeClient() : écran remis à zéro
+            AlertUtil.info("Vente enregistrée avec succès.");
+            comboClient.setValue(null); // remet l'écran à zéro via changerDeClient()
+            SuiviDemandes.rafraichir();
         } catch (DAOException e) {
-            // Ex. "Stock insuffisant...", "Le médicament X est expiré", "Veuillez sélectionner un client."
             // Tout est annulé côté base : les demandes restent "Confirmée".
-            new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+            AlertUtil.erreur(e.getMessage());
         }
     }
 
-    // ------------------------------------------------------------------ ligne de panier
+
+    private String nomComplet(Client client) {
+        return client.getPrenom() + " " + client.getNom();
+    }
+
+    private String formaterDate(Date date) {
+        return date == null ? "-" : new SimpleDateFormat("dd/MM HH:mm").format(date);
+    }
+
 
     public static class LignePanier {
         private final Medicament medicament;
@@ -377,7 +435,6 @@ public class VenteController implements Initializable {
         public double getPrixUnitaire() { return prixUnitaire; }
         public Reservation getSource() { return source; }
 
-        // Ligne de demande : jamais plus que demandé, ni plus que le stock.
         public int getQuantiteMax() {
             return source == null ? stockDisponible : Math.min(stockDisponible, source.getQuantite());
         }

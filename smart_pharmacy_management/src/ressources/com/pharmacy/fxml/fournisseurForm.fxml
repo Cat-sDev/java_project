@@ -19,7 +19,6 @@
             <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
         </padding>
 
-        <!-- En-tête -->
         <VBox alignment="CENTER" prefHeight="68.0" prefWidth="532.0" spacing="4">
             <Label fx:id="titreFormulaire" styleClass="form-title" text="Ajouter un fournisseur">
                 <font>
@@ -29,10 +28,8 @@
             <Label alignment="CENTER" styleClass="form-subtitle" text="Renseignez les informations du fournisseur" textAlignment="CENTER" />
         </VBox>
 
-        <!-- Champs du formulaire -->
         <GridPane hgap="20" vgap="18">
 
-            <!-- Ligne 0 : Nom entreprise | Nom responsable -->
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="0">
                 <Label styleClass="field-label" text="Nom de l'entreprise" />
                 <TextField fx:id="champNomEntreprise" promptText="Ex : PharmaSupply SARL" styleClass="input-control" />
@@ -42,7 +39,6 @@
                 <TextField fx:id="champNomResponsable" promptText="Ex : Moussa Diop" styleClass="input-control" />
             </VBox>
 
-            <!-- Ligne 1 : Téléphone | Email -->
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="1">
                 <Label styleClass="field-label" text="Téléphone" />
                 <TextField fx:id="champTelephone" promptText="Ex : 77 123 45 67" styleClass="input-control" />
@@ -69,10 +65,8 @@
             </rowConstraints>
         </GridPane>
 
-        <!-- Message d'erreur -->
         <Label fx:id="labelErreur" styleClass="error-label" wrapText="true" />
 
-        <!-- Boutons -->
         <HBox alignment="CENTER_RIGHT" spacing="12">
             <Button onAction="#annuler" styleClass="btn-secondary" text="Annuler" />
             <Button onAction="#enregistrer" styleClass="btn-primary" text="Enregistrer" />

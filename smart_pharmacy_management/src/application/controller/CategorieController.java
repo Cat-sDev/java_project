@@ -3,6 +3,7 @@ package application.controller;
 import application.exception.DAOException;
 import application.model.Categorie;
 import application.service.CategorieService;
+import application.util.AlertUtil;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -12,7 +13,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 
 import java.net.URL;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class CategorieController implements Initializable {
@@ -40,6 +40,8 @@ public class CategorieController implements Initializable {
             private final HBox conteneur = new HBox(8, btnModifier, btnSupprimer);
 
             {
+                btnModifier.getStyleClass().addAll("btn-secondary", "btn-small");
+                btnSupprimer.getStyleClass().addAll("btn-danger", "btn-small");
                 btnModifier.setOnAction(e -> ouvrirModification(getTableView().getItems().get(getIndex())));
                 btnSupprimer.setOnAction(e -> supprimer(getTableView().getItems().get(getIndex())));
             }
@@ -58,58 +60,45 @@ public class CategorieController implements Initializable {
 
     @FXML
     private void ouvrirAjout() {
-        TextInputDialog dialog = new TextInputDialog();
-        dialog.setTitle("Ajouter une catégorie");
-        dialog.setHeaderText(null);
-        dialog.setContentText("Nom de la catégorie :");
-
-        Optional<String> resultat = dialog.showAndWait();
-        resultat.ifPresent(nom -> {
-            try {
-                Categorie categorie = new Categorie();
-                categorie.setNomCategorie(nom);
-                categorieService.ajouter(categorie);
-                chargerDonnees();
-            } catch (DAOException e) {
-                afficherErreur(e.getMessage());
-            }
-        });
+        AlertUtil.saisieTexte("Ajouter une catégorie", "Nom de la catégorie :", null)
+                .ifPresent(nom -> {
+                    try {
+                        Categorie categorie = new Categorie();
+                        categorie.setNomCategorie(nom.trim());
+                        categorieService.ajouter(categorie);
+                        chargerDonnees();
+                    } catch (DAOException e) {
+                        afficherErreur(e.getMessage());
+                    }
+                });
     }
 
     private void ouvrirModification(Categorie categorie) {
-        TextInputDialog dialog = new TextInputDialog(categorie.getNomCategorie());
-        dialog.setTitle("Modifier la catégorie");
-        dialog.setHeaderText(null);
-        dialog.setContentText("Nouveau nom :");
-
-        Optional<String> resultat = dialog.showAndWait();
-        resultat.ifPresent(nouveauNom -> {
-            try {
-                categorie.setNomCategorie(nouveauNom);
-                categorieService.modifier(categorie);
-                chargerDonnees();
-            } catch (DAOException e) {
-                afficherErreur(e.getMessage());
-            }
-        });
+        AlertUtil.saisieTexte("Modifier la catégorie", "Nouveau nom :", categorie.getNomCategorie())
+                .ifPresent(nouveauNom -> {
+                    try {
+                        categorie.setNomCategorie(nouveauNom.trim());
+                        categorieService.modifier(categorie);
+                        chargerDonnees();
+                    } catch (DAOException e) {
+                        afficherErreur(e.getMessage());
+                    }
+                });
     }
 
     private void supprimer(Categorie categorie) {
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
-                "Supprimer la catégorie \"" + categorie.getNomCategorie() + "\" ?");
-        confirmation.showAndWait().filter(reponse -> reponse == ButtonType.OK).ifPresent(reponse -> {
-            try {
+        boolean confirme = AlertUtil.confirmer("Supprimer la catégorie \"" + categorie.getNomCategorie() + "\" ?");
+            if(confirme){
+                try {
                 categorieService.supprimer(categorie.getIdCategorie());
                 chargerDonnees();
             } catch (DAOException e) {
-                // Message venant de CategorieDAOImp.supprimer() : intercepte le cas où
-                // FK_CLASSE (database.sql) bloque la suppression (médicaments rattachés).
                 afficherErreur(e.getMessage());
             }
-        });
+        };
     }
 
     private void afficherErreur(String message) {
-        new Alert(Alert.AlertType.ERROR, message).showAndWait();
+        AlertUtil.erreur(message);
     }
 }

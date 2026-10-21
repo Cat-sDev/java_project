@@ -6,6 +6,7 @@ import application.service.MedicamentService;
 import application.service.JournalActiviteService;
 import application.service.ReservationService;
 import application.service.StockService;
+import application.util.AlertUtil;
 import application.util.Log;
 import application.util.SceneUtil;
 import application.util.SessionManager;
@@ -58,7 +59,7 @@ public class PublicHomeController implements Initializable {
             SceneUtil.afficher(SceneUtil.stageDe(zoneNonConnecte),
                     SceneUtil.BASE_FXML + "login.fxml", "Connexion - Espace professionnel");
         } catch (Exception e) {
-            new Alert(Alert.AlertType.ERROR, "Erreur lors du chargement de la connexion : " + e.getMessage()).showAndWait();
+            AlertUtil.erreur("Erreur lors du chargement de la connexion : " + e.getMessage());
         }
     }
 
@@ -112,7 +113,7 @@ public class PublicHomeController implements Initializable {
         boolean estClientConnecte = SessionManager.estConnecte()
                 && "Client".equals(SessionManager.getUtilisateurConnecte().getRole());
         if (!estClientConnecte) {
-            new Alert(Alert.AlertType.INFORMATION, "Vous devez être connecté pour commander.").showAndWait();
+            AlertUtil.info("Vous devez être connecté pour commander.");
             ouvrirConnexion();
             return;
         }
@@ -173,12 +174,12 @@ public class PublicHomeController implements Initializable {
         boutonValider.setOnAction(e -> {
             try {
                 reservationService.creerDemande(new ArrayList<>(panier));
-                new Alert(Alert.AlertType.INFORMATION, "Votre demande a été envoyée au pharmacien.").showAndWait();
+                AlertUtil.info("Votre demande a été envoyée au pharmacien.");
                 panier.clear();
                 mettreAJourBoutonPanier();
                 fenetre.close();
             } catch (DAOException ex) {
-                new Alert(Alert.AlertType.ERROR, ex.getMessage()).showAndWait();
+                AlertUtil.erreur(ex.getMessage());
             }
         });
 
@@ -227,7 +228,7 @@ public class PublicHomeController implements Initializable {
         boolean estClientConnecte = SessionManager.estConnecte()
                 && "Client".equals(SessionManager.getUtilisateurConnecte().getRole());
         if (!estClientConnecte) {
-            new Alert(Alert.AlertType.INFORMATION, "Vous devez être connecté pour consulter votre historique.").showAndWait();
+            AlertUtil.info("Vous devez être connecté pour consulter votre historique.");
             return;
         }
         try {
@@ -239,7 +240,7 @@ public class PublicHomeController implements Initializable {
             fenetre.setScene(new Scene(root, 900, 620));
             fenetre.showAndWait();
         } catch (Exception e) {
-            new Alert(Alert.AlertType.ERROR, "Impossible d'ouvrir l'historique : " + e.getMessage()).showAndWait();
+            AlertUtil.erreur("Impossible d'ouvrir l'historique : " + e.getMessage());
         }
     }
 }

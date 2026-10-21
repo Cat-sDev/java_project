@@ -61,6 +61,8 @@ public class FournisseurController implements Initializable {
             private final HBox conteneur = new HBox(8, btnModifier, btnSupprimer);
 
             {
+                btnModifier.getStyleClass().addAll("btn-secondary", "btn-small");
+                btnSupprimer.getStyleClass().addAll("btn-danger", "btn-small");
                 btnModifier.setOnAction(e -> ouvrirFormulaire(getTableView().getItems().get(getIndex())));
                 btnSupprimer.setOnAction(e -> supprimer(getTableView().getItems().get(getIndex())));
             }

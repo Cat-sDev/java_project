@@ -1,0 +1,125 @@
+/* La feuille de base du design system est importée : un dialogue
+   doit disposer des mêmes classes que les écrans (champs, boutons,
+   tableaux) sans avoir à charger deux feuilles. */
+@import "style.css";
+
+.dialog-pane {
+    -fx-background-color: white;
+    -fx-font-size: 14px;
+}
+
+/* Texte du message */
+.dialog-pane > *.label.content {
+    -fx-text-fill: #1f2937;
+    -fx-padding: 26 26 22 12;
+}
+
+.dialog-pane:no-header .graphic-container {
+    -fx-padding: 22 4 22 24;
+    -fx-alignment: center;
+}
+
+/* Barre de boutons */
+.dialog-pane .button-bar .container {
+    -fx-background-color: #f9fafb;
+    -fx-padding: 12 20 12 20;
+    -fx-border-color: #e5e7eb transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.dialog-pane .button-bar .button {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-text-fill: #374151;
+    -fx-font-weight: bold;
+    -fx-padding: 8 20 8 20;
+    -fx-min-width: 84;
+    -fx-cursor: hand;
+}
+
+.dialog-pane .button-bar .button:hover {
+    -fx-background-color: #f3f4f6;
+}
+
+/* Bouton qui réagit à la touche Entrée : repéré par une bordure verte discrète */
+.dialog-pane .button-bar .button:default {
+    -fx-border-color: #4CAF50;
+}
+
+.dialog-pane .button-bar .button.bouton-principal {
+    -fx-background-color: #03B000;
+    -fx-border-color: #03B000;
+    -fx-text-fill: white;
+}
+.dialog-pane .button-bar .button.bouton-principal:hover {
+    -fx-background-color: #256427;
+    -fx-border-color: #256427;
+}
+
+.dialog-pane .button-bar .button.bouton-danger {
+    -fx-background-color: #d32f2f;
+    -fx-border-color: #d32f2f;
+    -fx-text-fill: white;
+}
+.dialog-pane .button-bar .button.bouton-danger:hover {
+    -fx-background-color: #b71c1c;
+    -fx-border-color: #b71c1c;
+}
+
+/* Icônes rondes colorées selon le type de message */
+.dialog-icone {
+    -fx-min-width: 44;
+    -fx-min-height: 44;
+    -fx-max-width: 44;
+    -fx-max-height: 44;
+    -fx-background-radius: 22;
+    -fx-alignment: center;
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+.dialog-icone-info          { -fx-background-color: #0e7490; }
+.dialog-icone-erreur        { -fx-background-color: #d32f2f; }
+.dialog-icone-avertissement { -fx-background-color: #d97706; }
+.dialog-icone-question      { -fx-background-color: #03B000; }
+
+/* ================= Contenu d'un dialogue ================= */
+
+/* Corps d'un dialogue de saisie (consigne + champ) */
+.dialog-contenu {
+    -fx-background-color: white;
+    -fx-padding: 4 4 4 4;
+    -fx-spacing: 8;
+}
+
+.dialog-champ-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #374151;
+}
+
+/* Titre mis en avant dans un dialogue (ex. nom d'un médicament) */
+.dialog-soustitre {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+/* ================= Notification légère (toast) ================= */
+.toast {
+    -fx-background-color: #1f2937;
+    -fx-background-radius: 8;
+    -fx-border-color: #03B000;
+    -fx-border-width: 0 0 0 4;
+    -fx-border-radius: 8;
+    -fx-padding: 12 20 12 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 12, 0, 0, 4);
+}
+.toast-texte {
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}

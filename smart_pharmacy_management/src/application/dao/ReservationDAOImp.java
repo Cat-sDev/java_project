@@ -5,6 +5,7 @@ import application.exception.DAOException;
 import application.model.Client;
 import application.model.Medicament;
 import application.model.Reservation;
+import application.model.ResumeDemandesClient;
 import application.util.DatabaseConnection;
 
 import java.sql.*;
@@ -135,6 +136,39 @@ public class ReservationDAOImp implements ReservationDAO {
             throw new DAOException("Erreur lors de la récupération des demandes", e);
         }
         return reservations;
+    }
+
+    // Une seule requête GROUP BY : aucun changement de schéma. Les statuts sont passés en
+// paramètres (jamais écrits en dur), comme partout ailleurs dans le DAO.
+    @Override
+    public List<ResumeDemandesClient> resumerDemandesParClient() {
+        String sql = "SELECT IDCL, " +
+                "SUM(CASE WHEN STATUT = ? THEN 1 ELSE 0 END) AS NB_ATTENTE, " +
+                "SUM(CASE WHEN STATUT = ? THEN 1 ELSE 0 END) AS NB_CONFIRMEES, " +
+                "MIN(DATERES) AS PLUS_ANCIENNE " +
+                "FROM RESERVATION WHERE STATUT IN (?, ?) " +
+                "GROUP BY IDCL ORDER BY PLUS_ANCIENNE";
+
+        List<ResumeDemandesClient> resumes = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, Reservation.STATUT_EN_ATTENTE);
+            ps.setString(2, Reservation.STATUT_CONFIRMEE);
+            ps.setString(3, Reservation.STATUT_EN_ATTENTE);
+            ps.setString(4, Reservation.STATUT_CONFIRMEE);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Client client = clientDAO.trouverParId(rs.getInt("IDCL"));
+                    if (client == null) continue;
+                    resumes.add(new ResumeDemandesClient(client,
+                            rs.getInt("NB_ATTENTE"), rs.getInt("NB_CONFIRMEES"),
+                            rs.getTimestamp("PLUS_ANCIENNE")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors du résumé des demandes", e);
+        }
+        return resumes;
     }
 
     private Reservation mapResultSetToReservation(ResultSet rs) throws SQLException {

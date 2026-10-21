@@ -76,9 +76,9 @@
         <Label styleClass="page-title" text="Produits les moins vendus" />
         <TableView fx:id="tableMoinsVendus" styleClass="data-table" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colNomProduit" prefWidth="300.0" text="Médicament" />
-                <TableColumn fx:id="colQuantiteVendue" prefWidth="150.0" text="Quantité vendue" />
-                <TableColumn fx:id="colMontantVendu" prefWidth="150.0" text="Chiffre d'affaires" />
+                <TableColumn fx:id="colNomProduit" prefWidth="300.0" text="Médicament" styleClass="col-texte" />
+                <TableColumn fx:id="colQuantiteVendue" prefWidth="150.0" text="Quantité vendue" styleClass="col-nombre" />
+                <TableColumn fx:id="colMontantVendu" prefWidth="150.0" text="Chiffre d'affaires" styleClass="col-nombre" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

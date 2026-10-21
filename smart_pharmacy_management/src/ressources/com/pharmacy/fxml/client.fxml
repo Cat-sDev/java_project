@@ -16,17 +16,17 @@
 
     <HBox alignment="CENTER_LEFT" spacing="10">
         <TextField fx:id="champRecherche" promptText="Rechercher un client par nom ou prénom..." HBox.hgrow="ALWAYS" />
-        <Button fx:id="boutonHistorique" disable="true" text="Historique d'achats" onAction="#ouvrirHistorique" />
+        <Button fx:id="boutonHistorique" disable="true" styleClass="btn-secondary" text="Historique d'achats" onAction="#ouvrirHistorique" />
     </HBox>
 
     <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
         <TableView fx:id="tableClients" styleClass="data-table" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colNom" prefWidth="150.0" text="Nom" />
-                <TableColumn fx:id="colPrenom" prefWidth="150.0" text="Prénom" />
-                <TableColumn fx:id="colTelephone" prefWidth="130.0" text="Téléphone" />
-                <TableColumn fx:id="colAdresse" prefWidth="200.0" text="Adresse" />
-                <TableColumn fx:id="colEmail" prefWidth="200.0" text="Email" />
+                <TableColumn fx:id="colNom" prefWidth="150.0" text="Nom" styleClass="col-texte" />
+                <TableColumn fx:id="colPrenom" prefWidth="150.0" text="Prénom" styleClass="col-texte" />
+                <TableColumn fx:id="colTelephone" prefWidth="130.0" text="Téléphone" styleClass="col-texte" />
+                <TableColumn fx:id="colAdresse" prefWidth="200.0" text="Adresse" styleClass="col-texte" />
+                <TableColumn fx:id="colEmail" prefWidth="200.0" text="Email" styleClass="col-texte" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

@@ -4,6 +4,8 @@ import application.dao.impl.FactureDAO;
 import application.exception.DAOException;
 import application.model.Facture;
 import application.util.DatabaseConnection;
+import java.util.HashSet;
+import java.util.Set;
 
 import java.sql.*;
 import java.time.Year;
@@ -12,7 +14,8 @@ public class FactureDAOImp implements FactureDAO {
 
     @Override
     public Facture trouverParVente(Integer idVente) {
-        String sql = "SELECT IDFAC, IDVENT, NUMERO, DATEFACTURE, MONNTANTTOTAL FROM FACTURE WHERE IDVENT = ?";
+        String sql = "SELECT IDFAC, IDVENT, NUMERO, DATEFACTURE, MONNTANTTOTAL, EDITEE, DATEEDITION "
+                + "FROM FACTURE WHERE IDVENT = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, idVente);
@@ -24,8 +27,6 @@ public class FactureDAOImp implements FactureDAO {
         }
     }
 
-    // Une vente = au plus une facture (contrainte UNQ_FACTURE_VENTE sur IDVENT).
-    // Le numéro est dérivé de l'IDFAC généré : garanti unique, sans requête de vérification.
     @Override
     public Facture trouverOuCreerPourVente(Integer idVente, double montantTotal) {
         Facture existante = trouverParVente(idVente);
@@ -78,6 +79,33 @@ public class FactureDAOImp implements FactureDAO {
         }
     }
 
+    @Override
+    public Set<Integer> trouverIdsVentesEditees() {
+        String sql = "SELECT IDVENT FROM FACTURE WHERE EDITEE = 1";
+        Set<Integer> ids = new HashSet<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) ids.add(rs.getInt("IDVENT"));
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la récupération des factures éditées", e);
+        }
+        return ids;
+    }
+
+    @Override
+    public void marquerEditee(Integer idFacture) {
+        String sql = "UPDATE FACTURE SET EDITEE = 1, DATEEDITION = ? WHERE IDFAC = ? AND EDITEE = 0";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
+            ps.setInt(2, idFacture);
+            ps.executeUpdate(); // 0 ligne modifiée = déjà éditée : rien à faire
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors du marquage de la facture comme éditée", e);
+        }
+    }
+
     private Facture mapResultSetToFacture(ResultSet rs) throws SQLException {
         Facture facture = new Facture();
         facture.setIdFacture(rs.getInt("IDFAC"));
@@ -85,6 +113,8 @@ public class FactureDAOImp implements FactureDAO {
         facture.setNumero(rs.getString("NUMERO"));
         facture.setDateFacture(rs.getTimestamp("DATEFACTURE"));
         facture.setMontantTotal(rs.getDouble("MONNTANTTOTAL"));
+        facture.setEditee(rs.getBoolean("EDITEE"));
+        facture.setDateEdition(rs.getTimestamp("DATEEDITION"));
         return facture;
     }
 }

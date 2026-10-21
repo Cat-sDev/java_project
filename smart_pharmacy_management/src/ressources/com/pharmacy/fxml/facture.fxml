@@ -8,6 +8,8 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 
 
 
@@ -20,29 +22,43 @@
     <HBox alignment="CENTER_LEFT">
         <Label styleClass="page-title" text="Factures" />
         <Region HBox.hgrow="ALWAYS" />
-        <Button text="Retour" onAction="#retourDashboard" styleClass="secondary-button" />
     </HBox>
 
 
 
-    <VBox styleClass="panel-card">
-        <TableView fx:id="tableVentes" prefHeight="180" styleClass="data-table">
-            <columns>
-                <TableColumn fx:id="colVenteNumero" prefWidth="150.0" text="Vente" />
-                <TableColumn fx:id="colVenteDate" prefWidth="180.0" text="Date" />
-                <TableColumn fx:id="colVenteClient" prefWidth="220.0" text="Client" />
-                <TableColumn fx:id="colVenteMontant" prefWidth="150.0" text="Montant" />
-            </columns>
-            <columnResizePolicy>
-                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-            </columnResizePolicy>
-        </TableView>
-    </VBox>
+    <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" prefHeight="230" minHeight="230" maxHeight="230">
 
-    <!-- =================================================
-         APERCU DE LA FACTURE SELECTIONNEE (zone imprimée / exportée)
-         ================================================= -->
+        <Tab fx:id="tabNouvelles" text="Nouvelles">
+            <TableView fx:id="tableNouvelles" styleClass="data-table">
+                <columns>
+                    <TableColumn fx:id="colNouvNumero" prefWidth="150.0" text="Vente" styleClass="col-texte" />
+                    <TableColumn fx:id="colNouvDate" prefWidth="180.0" text="Date" styleClass="col-texte" />
+                    <TableColumn fx:id="colNouvClient" prefWidth="220.0" text="Client" styleClass="col-texte" />
+                    <TableColumn fx:id="colNouvMontant" prefWidth="150.0" text="Montant" styleClass="col-nombre" />
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                </columnResizePolicy>
+            </TableView>
+        </Tab>
 
+        <Tab fx:id="tabAnciennes" text="Anciennes">
+            <TableView fx:id="tableAnciennes" styleClass="data-table">
+                <columns>
+                    <TableColumn fx:id="colAncNumero" prefWidth="150.0" text="Vente" styleClass="col-texte" />
+                    <TableColumn fx:id="colAncDate" prefWidth="180.0" text="Date" styleClass="col-texte" />
+                    <TableColumn fx:id="colAncClient" prefWidth="220.0" text="Client" styleClass="col-texte" />
+                    <TableColumn fx:id="colAncMontant" prefWidth="150.0" text="Montant" styleClass="col-nombre" />
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                </columnResizePolicy>
+            </TableView>
+        </Tab>
+    </TabPane>
+
+
+    <Label fx:id="lblStatutEdition" text="" styleClass="field-label" />
     <VBox fx:id="factureZone"
           spacing="10"
           styleClass="facture-container"
@@ -85,12 +101,12 @@
             <Label fx:id="lblPharmacien" text="" styleClass="client-name"/>
         </VBox>
 
-        <TableView fx:id="tableFacture" prefHeight="180" minHeight="180" maxHeight="180" styleClass="facture-table">
+        <TableView fx:id="tableFacture" prefHeight="180" minHeight="180" maxHeight="180" styleClass="data-table">
             <columns>
-                <TableColumn fx:id="colMedicament" text="Médicament" prefWidth="430"/>
-                <TableColumn fx:id="colQuantite" text="Qté" prefWidth="90"/>
-                <TableColumn fx:id="colPrixUnitaire" text="P.U" prefWidth="140"/>
-                <TableColumn fx:id="colTotal" text="Total" prefWidth="150"/>
+                <TableColumn fx:id="colMedicament" text="Médicament" prefWidth="430" styleClass="col-texte"/>
+                <TableColumn fx:id="colQuantite" text="Qté" prefWidth="90" styleClass="col-nombre"/>
+                <TableColumn fx:id="colPrixUnitaire" text="P.U" prefWidth="140" styleClass="col-nombre"/>
+                <TableColumn fx:id="colTotal" text="Total" prefWidth="150" styleClass="col-nombre"/>
             </columns>
         </TableView>
 
@@ -101,9 +117,6 @@
 
     </VBox>
 
-    <!-- =================================================
-         ACTIONS (hors zone imprimée/exportée)
-         ================================================= -->
 
     <HBox alignment="CENTER_RIGHT" spacing="12">
         <Button fx:id="btnImprimer" text="Imprimer" onAction="#imprimerFacture" prefWidth="110" prefHeight="36" styleClass="primary-button"/>

@@ -9,6 +9,8 @@ public class Facture {
     private String numero;
     private Timestamp dateFacture;
     private double montantTotal;
+    private boolean editee;
+    private Timestamp dateEdition;
 
     public Facture() {}
 
@@ -29,6 +31,10 @@ public class Facture {
     public void setDateFacture(Timestamp dateFacture) { this.dateFacture = dateFacture; }
     public double getMontantTotal() { return montantTotal; }
     public void setMontantTotal(double montantTotal) { this.montantTotal = montantTotal; }
+    public boolean isEditee() { return editee; }
+    public void setEditee(boolean editee) { this.editee = editee; }
+    public Timestamp getDateEdition() { return dateEdition; }
+    public void setDateEdition(Timestamp dateEdition) { this.dateEdition = dateEdition; }
 
     @Override
     public String toString() {

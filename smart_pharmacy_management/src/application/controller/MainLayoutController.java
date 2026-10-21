@@ -3,6 +3,7 @@ package application.controller;
 import application.exception.DAOException;
 import application.model.Utilisateur;
 import application.service.JournalActiviteService;
+import application.service.SuiviDemandes;
 import application.util.AccessControl;
 import application.util.Permission;
 import application.util.AlertUtil;
@@ -10,6 +11,7 @@ import application.util.Log;
 import application.util.SceneUtil;
 import application.util.SessionManager;
 
+import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
@@ -25,6 +27,7 @@ import java.util.ResourceBundle;
 public class MainLayoutController implements Initializable {
 
     private static final String BASE = SceneUtil.BASE_FXML;
+    private ChangeListener<Number> ecouteurCompteurVente;
 
     @FXML private StackPane contentArea;
     @FXML private Label labelUtilisateurConnecte;
@@ -51,6 +54,13 @@ public class MainLayoutController implements Initializable {
         labelUtilisateurConnecte.setText(utilisateur.getPrenom() + " " + utilisateur.getNom());
 
         appliquerVisibiliteParRole(utilisateur);
+
+        if (AccessControl.possede(utilisateur, Permission.ENREGISTRER_VENTE)) {
+            ecouteurCompteurVente = (obs, ancien, nouveau) -> mettreAJourCompteurVente(nouveau.intValue());
+            SuiviDemandes.clientsEnAttenteProperty().addListener(ecouteurCompteurVente);
+            SuiviDemandes.demarrer();
+        }
+
         chargerVue(BASE + "dashboard.fxml", linkDashboard);
     }
 
@@ -115,12 +125,23 @@ public class MainLayoutController implements Initializable {
         Utilisateur connecte = SessionManager.getUtilisateurConnecte();
         Log.info("Déconnexion : " + (connecte != null ? connecte.getPrenom() + " " + connecte.getNom() : "?"));
         journalActiviteService.enregistrer("Déconnexion");
+
+        if (ecouteurCompteurVente != null) {
+            SuiviDemandes.clientsEnAttenteProperty().removeListener(ecouteurCompteurVente);
+        }
+        SuiviDemandes.arreter();
+
+
         SessionManager.deconnecter();
         try {
             SceneUtil.afficher(SceneUtil.stageDe(contentArea), BASE + "login.fxml", "Connexion");
         } catch (Exception e) {
             AlertUtil.erreur("Erreur lors de la déconnexion : " + e.getMessage());
         }
+    }
+
+    private void mettreAJourCompteurVente(int nombre) {
+        linkVente.setText(nombre > 0 ? "Vente (" + nombre + ")" : "Vente");
     }
 
 

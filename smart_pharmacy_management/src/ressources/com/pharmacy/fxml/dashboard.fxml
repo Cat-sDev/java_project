@@ -4,45 +4,47 @@
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.DashboardController">
+<ScrollPane fitToWidth="true" pannable="true" styleClass="main-scroll" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.DashboardController">
+<VBox spacing="12" styleClass="main-content">
 
     <HBox alignment="CENTER_LEFT">
-        <VBox spacing="4">
+        <VBox spacing="2">
             <Label styleClass="page-title" text="Dashboard" />
             <Label fx:id="labelDate" styleClass="dashboard-date" text="..." />
         </VBox>
     </HBox>
 
-    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alert-banner">
+    <HBox alignment="CENTER_LEFT" spacing="8" styleClass="alert-banner">
         <Label styleClass="alert-baner-badge" text="⚠️" />
         <Label fx:id="labelAlertes" styleClass="alert-banner-text" text="Chargement des alertes..." />
     </HBox>
 
-    <HBox spacing="18">
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
+    <HBox spacing="8">
+        <VBox spacing="2" styleClass="panel-card" HBox.hgrow="ALWAYS">
             <Label styleClass="page-title" text="Ventes du jour" />
             <Label fx:id="labelVentesJour" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
         </VBox>
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
+        <VBox spacing="2" styleClass="panel-card" HBox.hgrow="ALWAYS">
             <Label styleClass="page-title" text="Chiffre d'affaires (jour)" />
             <Label fx:id="labelChiffreAffaires" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
         </VBox>
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
+        <VBox spacing="2" styleClass="panel-card" HBox.hgrow="ALWAYS">
             <Label styleClass="page-title" text="Médicaments" />
             <Label fx:id="labelNombreMedicaments" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
         </VBox>
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
+        <VBox spacing="2" styleClass="panel-card" HBox.hgrow="ALWAYS">
             <Label styleClass="page-title" text="Clients actifs" />
             <Label fx:id="labelNombreClients" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
         </VBox>
     </HBox>
 
-    <HBox spacing="20" VBox.vgrow="ALWAYS">
-        <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="6" styleClass="panel-card" HBox.hgrow="ALWAYS">
             <Label styleClass="page-title" text="Évolution des ventes (7 jours)" />
-            <BarChart fx:id="chartVentes" VBox.vgrow="ALWAYS" legendVisible="false">
+            <BarChart fx:id="chartVentes" prefHeight="260" VBox.vgrow="ALWAYS" legendVisible="false">
                 <xAxis>
                     <CategoryAxis label="Jour" />
                 </xAxis>
@@ -52,16 +54,16 @@
             </BarChart>
         </VBox>
 
-        <VBox prefWidth="340" spacing="15" styleClass="panel-card">
+        <VBox prefWidth="340" spacing="6" styleClass="panel-card">
             <Label styleClass="page-title" text="Alertes de stock" />
             <VBox fx:id="conteneurAlertesStock" spacing="10" />
         </VBox>
     </HBox>
 
-    <HBox spacing="20" VBox.vgrow="ALWAYS">
-        <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
+    <VBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="6" styleClass="panel-card" HBox.hgrow="ALWAYS">
             <Label styleClass="page-title" text="Produits les plus vendus (5)" />
-            <BarChart fx:id="chartTopVendus" VBox.vgrow="ALWAYS" legendVisible="false">
+            <BarChart fx:id="chartTopVendus" prefHeight="280" VBox.vgrow="ALWAYS" legendVisible="false">
                 <xAxis>
                     <CategoryAxis label="Produits" />
                 </xAxis>
@@ -71,9 +73,9 @@
             </BarChart>
         </VBox>
 
-        <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
+        <VBox spacing="6" styleClass="panel-card" HBox.hgrow="ALWAYS">
             <Label styleClass="page-title" text="Chiffre d'affaires par catégorie" />
-            <BarChart fx:id="chartVentesCategorie" VBox.vgrow="ALWAYS" legendVisible="false">
+            <BarChart fx:id="chartVentesCategorie" prefHeight="500" VBox.vgrow="ALWAYS" legendVisible="false">
                 <xAxis>
                     <CategoryAxis label="Catégorie" />
                 </xAxis>
@@ -82,5 +84,6 @@
                 </yAxis>
             </BarChart>
         </VBox>
-    </HBox>
+    </VBox>
 </VBox>
+</ScrollPane>

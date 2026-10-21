@@ -20,21 +20,21 @@
     <HBox alignment="CENTER_LEFT" spacing="10">
         <TextField fx:id="champRecherche" promptText="Rechercher un médicament par nom..." HBox.hgrow="ALWAYS" />
         <ComboBox fx:id="comboFiltre" prefWidth="170" promptText="Filtre..." />
-        <Button text="Rechercher" onAction="#rechercher" />
-        <Button style="-fx-background-color: #03B000; -fx-text-fill: white;" text=" Ajouter un médicament" onAction="#ouvrirFormulaireAjout" />
+        <Button styleClass="btn-secondary" text="Rechercher" onAction="#rechercher" />
+        <Button styleClass="btn-primary" text=" Ajouter un médicament" onAction="#ouvrirFormulaireAjout" />
     </HBox>
 
     <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
         <TableView fx:id="tableMedicaments" styleClass="data-table" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colNom" prefWidth="180.0" text="Nom" />
-                <TableColumn fx:id="colCategorie" prefWidth="130.0" text="Catégorie" />
-                <TableColumn fx:id="colFournisseur" prefWidth="150.0" text="Fournisseur" />
-                <TableColumn fx:id="colPrixAchat" prefWidth="100.0" text="Prix achat" />
-                <TableColumn fx:id="colPrixVente" prefWidth="100.0" text="Prix vente" />
-                <TableColumn fx:id="colExpiration" prefWidth="110.0" text="Expiration" />
-                <TableColumn fx:id="colStatut" prefWidth="130.0" text="Statut" />
-                <TableColumn fx:id="colActions" prefWidth="180.0" text="Actions" />
+                <TableColumn fx:id="colNom" prefWidth="180.0" text="Nom" styleClass="col-texte" />
+                <TableColumn fx:id="colCategorie" prefWidth="130.0" text="Catégorie" styleClass="col-texte" />
+                <TableColumn fx:id="colFournisseur" prefWidth="150.0" text="Fournisseur" styleClass="col-texte" />
+                <TableColumn fx:id="colPrixAchat" prefWidth="100.0" text="Prix achat" styleClass="col-nombre" />
+                <TableColumn fx:id="colPrixVente" prefWidth="100.0" text="Prix vente" styleClass="col-nombre" />
+                <TableColumn fx:id="colExpiration" prefWidth="110.0" text="Expiration" styleClass="col-texte" />
+                <TableColumn fx:id="colStatut" prefWidth="130.0" text="Statut" styleClass="col-centrer" />
+                <TableColumn fx:id="colActions" prefWidth="180.0" text="Actions" styleClass="col-actions" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

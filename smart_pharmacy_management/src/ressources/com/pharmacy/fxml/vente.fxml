@@ -2,6 +2,8 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -9,55 +11,84 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox spacing="15" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.VenteController">
+<VBox spacing="12" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.VenteController">
     <HBox alignment="CENTER_LEFT">
-        <Label styleClass="page-title" text="Nouvelle vente" />
+        <Label styleClass="page-title" text="Vente" />
         <Region HBox.hgrow="ALWAYS" />
-        <Label fx:id="labelNumeroVente" style="-fx-font-weight: bold; -fx-text-fill: #6b7280;" text="Nouvelle vente" />
     </HBox>
 
-    <HBox alignment="CENTER_LEFT" spacing="10">
-        <Label text="Client :" />
-        <ComboBox fx:id="comboClient" prefWidth="300" promptText="Sélectionner un client" />
-    </HBox>
+    <TabPane prefHeight="260" minHeight="260" tabClosingPolicy="UNAVAILABLE">
+        <!-- Onglet par défaut : ce qui attend un traitement -->
+        <Tab text="Demandes clients">
+            <VBox spacing="8" styleClass="panel-card">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Afficher :" />
+                    <ComboBox fx:id="comboFiltre" prefWidth="160" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label style="-fx-text-fill: #6b7280;" text="Mise à jour automatique toutes les 10 s" />
+                    <Button fx:id="boutonTraiter" disable="true" style="-fx-background-color: #03B000; -fx-text-fill: white;" text="Traiter" onAction="#traiterSelection" />
+                </HBox>
+                <TableView fx:id="tableFile" prefHeight="270" styleClass="data-table" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colFileClient" prefWidth="220.0" text="Client" styleClass="col-texte" />
+                        <TableColumn fx:id="colFileEnAttente" prefWidth="110.0" text="En attente" styleClass="col-nombre" />
+                        <TableColumn fx:id="colFileConfirmees" prefWidth="110.0" text="Confirmées" styleClass="col-nombre" />
+                        <TableColumn fx:id="colFileDepuis" prefWidth="140.0" text="Depuis" styleClass="col-texte" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+        </Tab>
 
-    <!-- Demandes envoyées par le client, à confirmer ou refuser -->
-    <VBox styleClass="panel-card" spacing="8">
+        <Tab text="Vente comptoir">
+            <VBox spacing="12" styleClass="panel-card">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Client :" />
+                    <ComboBox fx:id="comboClient" prefWidth="300" promptText="Sélectionner un client" />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <TextField fx:id="champRechercheMedicament" promptText="Ajouter un médicament..." HBox.hgrow="ALWAYS" />
+                    <Button style="-fx-background-color: #03B000; -fx-text-fill: white;" text="+ Ajouter" onAction="#ajouterAuPanier" />
+                </HBox>
+            </VBox>
+        </Tab>
+    </TabPane>
+
+    <Label fx:id="labelClientCourant" style="-fx-font-weight: bold; -fx-font-size: 15;" text="Aucun client sélectionné" />
+
+    <!-- Visible seulement si le client choisi a des demandes à confirmer ou refuser -->
+    <VBox fx:id="panneauDemandes" spacing="8" styleClass="panel-card">
         <Label style="-fx-font-weight: bold;" text="Demandes en attente de ce client" />
-        <TableView fx:id="tableDemandes" prefHeight="130" styleClass="data-table">
+        <TableView fx:id="tableDemandes" prefHeight="400" styleClass="data-table">
             <columns>
-                <TableColumn fx:id="colDemandeMedicament" prefWidth="220.0" text="Médicament" />
-                <TableColumn fx:id="colDemandeType" prefWidth="110.0" text="Type" />
-                <TableColumn fx:id="colDemandeQuantite" prefWidth="90.0" text="Quantité" />
-                <TableColumn fx:id="colDemandeDate" prefWidth="180.0" text="Demandée le" />
+                <TableColumn fx:id="colDemandeMedicament" prefWidth="220.0" text="Médicament" styleClass="col-texte" />
+                <TableColumn fx:id="colDemandeType" prefWidth="110.0" text="Type" styleClass="col-texte" />
+                <TableColumn fx:id="colDemandeQuantite" prefWidth="90.0" text="Quantité" styleClass="col-nombre" />
+                <TableColumn fx:id="colDemandeDate" prefWidth="180.0" text="Demandée le" styleClass="col-texte" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
             </columnResizePolicy>
         </TableView>
         <HBox alignment="CENTER_RIGHT" spacing="10">
-            <Button fx:id="boutonRefuser" disable="true" text="Refuser" onAction="#refuserDemande" />
-            <Button fx:id="boutonConfirmer" disable="true" style="-fx-background-color: #03B000; -fx-text-fill: white;" text="Confirmer" onAction="#confirmerDemande" />
+            <Button fx:id="boutonRefuser" disable="true" styleClass="btn-danger" text="Refuser" onAction="#refuserDemande" />
+            <Button fx:id="boutonConfirmer" disable="true" styleClass="btn-primary" text="Confirmer" onAction="#confirmerDemande" />
         </HBox>
     </VBox>
-
-    <HBox alignment="CENTER_LEFT" spacing="10">
-        <TextField fx:id="champRechercheMedicament" promptText="Ajouter un médicament (vente au comptoir)..." HBox.hgrow="ALWAYS" />
-        <Button style="-fx-background-color: #03B000; -fx-text-fill: white;" text="+ Ajouter" onAction="#ajouterAuPanier" />
-    </HBox>
 
     <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
         <TableView fx:id="tablePanier" editable="true" styleClass="data-table" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colMedicament" prefWidth="200.0" text="Médicament" />
-                <TableColumn fx:id="colOrigine" prefWidth="90.0" text="Origine" />
-                <TableColumn fx:id="colStockDisponible" prefWidth="70.0" text="Stock" />
-                <TableColumn fx:id="colPrixUnitaire" prefWidth="100.0" text="Prix unitaire" />
-                <TableColumn fx:id="colQuantite" prefWidth="90.0" text="Quantité" editable="true" />
-                <TableColumn fx:id="colSousTotal" prefWidth="110.0" text="Sous-total" />
-                <TableColumn fx:id="colEtat" prefWidth="115.0" text="État" />
-                <TableColumn fx:id="colOrdonnance" prefWidth="130.0" text="Ordonnance vérifiée" />
-                <TableColumn fx:id="colSupprimer" prefWidth="60.0" text="" />
+                <TableColumn fx:id="colMedicament" prefWidth="200.0" text="Médicament" styleClass="col-texte" />
+                <TableColumn fx:id="colOrigine" prefWidth="90.0" text="Origine" styleClass="col-texte" />
+                <TableColumn fx:id="colStockDisponible" prefWidth="70.0" text="Stock" styleClass="col-nombre" />
+                <TableColumn fx:id="colPrixUnitaire" prefWidth="100.0" text="Prix unitaire" styleClass="col-nombre" />
+                <TableColumn fx:id="colQuantite" prefWidth="90.0" text="Quantité" editable="true" styleClass="col-nombre" />
+                <TableColumn fx:id="colSousTotal" prefWidth="110.0" text="Sous-total" styleClass="col-nombre" />
+                <TableColumn fx:id="colOrdonnance" prefWidth="130.0" text="Ordonnance vérifiée" styleClass="col-centrer" />
+                <TableColumn fx:id="colSupprimer" prefWidth="60.0" text="" styleClass="col-actions" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

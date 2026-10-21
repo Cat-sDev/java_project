@@ -23,6 +23,7 @@ public class LoginController implements Initializable {
     @FXML private Label labelErreur;
     @FXML private Pane rootPane;
     @FXML private Hyperlink signUpButton;
+    @FXML private Hyperlink returnHome;
 
     private final AuthService authService = new AuthService();
     private final JournalActiviteService journalActiviteService = new JournalActiviteService();
@@ -75,6 +76,15 @@ public class LoginController implements Initializable {
                     SceneUtil.BASE_FXML + "register.fxml", "Créer un compte");
         } catch (Exception e) {
             afficherErreur("Erreur lors du chargement de l'inscription : " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void returnToHome() {
+        try{
+            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Espace public");
+        } catch (Exception e) {
+            afficherErreur("Erreur lors du chargement de la page d'accueil : "+e.getMessage());
         }
     }
 

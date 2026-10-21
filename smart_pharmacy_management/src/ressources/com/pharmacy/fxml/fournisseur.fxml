@@ -19,14 +19,14 @@
         </HBox>
         <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="fournisseursTable" styleClass="data-table" VBox.vgrow="ALWAYS">
-                <columns>
-                    <TableColumn fx:id="colNomEntreprise" prefWidth="200.0" text="Nom Entreprise" />
-                    <TableColumn fx:id="colNomResponsable" prefWidth="160.0" text="Nom Responsable" />
-                    <TableColumn fx:id="colTelephone" prefWidth="120.0" text="Telephone" />
-                    <TableColumn fx:id="colAdresse" prefWidth="150.0" text="Adresse" />
-                    <TableColumn fx:id="colEmail" prefWidth="150.0" text="Email" />
-                    <TableColumn fx:id="colActions" prefWidth="120.0" text="Actions" />
-                </columns>
+            <columns>
+                <TableColumn fx:id="colNomEntreprise" prefWidth="200.0" text="Nom Entreprise" styleClass="col-texte" />
+                <TableColumn fx:id="colNomResponsable" prefWidth="160.0" text="Nom Responsable" styleClass="col-texte" />
+                <TableColumn fx:id="colTelephone" prefWidth="120.0" text="Telephone" styleClass="col-texte" />
+                <TableColumn fx:id="colAdresse" prefWidth="150.0" text="Adresse" styleClass="col-texte" />
+                <TableColumn fx:id="colEmail" prefWidth="150.0" text="Email" styleClass="col-texte" />
+                <TableColumn fx:id="colActions" prefWidth="120.0" text="Actions" styleClass="col-actions" />
+            </columns>
                 <columnResizePolicy>
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                 </columnResizePolicy>

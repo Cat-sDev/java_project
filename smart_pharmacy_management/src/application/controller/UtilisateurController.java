@@ -7,6 +7,8 @@ import application.model.Pharmacien;
 import application.service.JournalActiviteService;
 import application.service.UtilisateurService;
 
+import application.util.AlertUtil;
+import application.util.SceneUtil;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -15,11 +17,9 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.net.URL;
@@ -76,6 +76,8 @@ public class UtilisateurController implements Initializable {
             private final Button btnSupprimer = new Button("Supprimer");
             private final HBox conteneur = new HBox(8, btnModifier, btnSupprimer);
             {
+                btnModifier.getStyleClass().addAll("btn-secondary", "btn-small");
+                btnSupprimer.getStyleClass().addAll("btn-danger", "btn-small");
                 btnModifier.setOnAction(e -> ouvrirModificationPharmacien(getTableView().getItems().get(getIndex())));
                 btnSupprimer.setOnAction(e -> supprimerPharmacien(getTableView().getItems().get(getIndex())));
             }
@@ -112,7 +114,7 @@ public class UtilisateurController implements Initializable {
             donneesAdministrateurs.setAll(utilisateurService.listerAdministrateurs());
             donneesJournal.setAll(journalActiviteService.lister(LIMITE_JOURNAL));
         } catch (DAOException e) {
-            new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+            AlertUtil.erreur(e.getMessage());
         }
     }
 
@@ -127,34 +129,34 @@ public class UtilisateurController implements Initializable {
 
     private void ouvrirFormulaire(Pharmacien pharmacienAModifier) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/ressources/com/pharmacy/fxml/pharmacien_form.fxml"));
+            String cheminFxml = SceneUtil.BASE_FXML + "pharmacien_form.fxml";
+            FXMLLoader loader = new FXMLLoader(SceneUtil.class.getResource(cheminFxml));
             Parent root = loader.load();
 
             PharmacienFormController formController = loader.getController();
             formController.initialiser(pharmacienAModifier, this::chargerDonnees);
 
-            Stage fenetre = new Stage();
-            fenetre.initModality(Modality.APPLICATION_MODAL);
-            fenetre.setTitle(pharmacienAModifier == null ? "Ajouter un pharmacien" : "Modifier le pharmacien");
-            fenetre.setScene(new Scene(root));
+            String titre = pharmacienAModifier == null ? "Ajouter un pharmacien" : "Modifier le pharmacien";
+            // Le CSS est appliqué au nœud ET à la scène : une fenêtre ouverte
+            // à part n'hérite pas des styles de la fenêtre appelante.
+            Stage fenetre = SceneUtil.fenetreModale(root, cheminFxml, titre,
+                    tablePharmaciens.getScene().getWindow(), 660, 640);
             fenetre.showAndWait();
         } catch (Exception e) {
-            new Alert(Alert.AlertType.ERROR, "Erreur lors de l'ouverture du formulaire : " + e.getMessage()).showAndWait();
+            AlertUtil.erreur("Erreur lors de l'ouverture du formulaire : " + e.getMessage());
         }
     }
 
     private void supprimerPharmacien(Pharmacien pharmacien) {
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
-                "Supprimer définitivement " + pharmacien.getPrenom() + " " + pharmacien.getNom() + " ?");
-        confirmation.showAndWait().filter(reponse -> reponse == ButtonType.OK).ifPresent(reponse -> {
+        boolean confirme = AlertUtil.confirmer("Supprimer définitivement " + pharmacien.getPrenom() + " " + pharmacien.getNom() + " ?");
+        if (confirme){
             try {
                 utilisateurService.supprimerComptePharmacien(pharmacien.getIdUser());
                 chargerDonnees();
             } catch (DAOException e) {
                 // Ex. "Impossible de supprimer ce pharmacien : il a déjà enregistré des ventes."
-                new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+                AlertUtil.erreur(e.getMessage());
             }
-        });
+        };
     }
 }

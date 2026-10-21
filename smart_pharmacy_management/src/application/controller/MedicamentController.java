@@ -3,6 +3,7 @@ package application.controller;
 import application.model.Medicament;
 import application.service.MedicamentService;
 import application.service.StockService;
+import application.util.AlertUtil;
 import application.util.SceneUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -90,6 +91,8 @@ public class MedicamentController implements Initializable {
             private final HBox conteneur = new HBox(8, btnModifier, btnSupprimer);
 
             {
+                btnModifier.getStyleClass().addAll("btn-secondary", "btn-small");
+                btnSupprimer.getStyleClass().addAll("btn-danger", "btn-small");
                 btnModifier.setOnAction(e -> ouvrirFormulaire(getTableView().getItems().get(getIndex())));
                 btnSupprimer.setOnAction(e -> supprimer(getTableView().getItems().get(getIndex())));
             }
@@ -184,15 +187,15 @@ public class MedicamentController implements Initializable {
     }
 
     private void supprimer(Medicament medicament) {
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
+        boolean confirme = AlertUtil.confirmer(
                 "Supprimer définitivement " + medicament.getNomMedicament() + " ?");
-        confirmation.showAndWait().filter(reponse -> reponse == ButtonType.OK).ifPresent(reponse -> {
+        if (confirme) {
             try {
                 medicamentService.supprimer(medicament.getIdMedicament());
                 chargerDonnees();
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+                AlertUtil.erreur(e.getMessage());
             }
-        });
+        }
     }
 }

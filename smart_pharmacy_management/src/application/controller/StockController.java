@@ -5,6 +5,7 @@ import application.model.Mouvement;
 import application.model.Stock;
 import application.service.StockService;
 import application.util.AlertUtil;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,8 +15,8 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.net.URL;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class StockController implements Initializable {
@@ -144,15 +145,11 @@ public class StockController implements Initializable {
         Stock stockSelectionne = stockTable.getSelectionModel().getSelectedItem();
         if (stockSelectionne == null) return; // ne devrait pas arriver, bouton désactivé sinon
 
-        TextInputDialog dialog = new TextInputDialog();
-        dialog.setTitle(titre);
-        dialog.setHeaderText(null);
-        dialog.setContentText("Quantité pour \"" + stockSelectionne.getMedicament().getNomMedicament() + "\" :");
-
-        Optional<String> resultat = dialog.showAndWait();
-        resultat.ifPresent(texteQuantite -> {
+        String nomMedicament = stockSelectionne.getMedicament().getNomMedicament();
+        AlertUtil.saisieTexte(titre, "Quantité pour \"" + nomMedicament + "\" :", null)
+                .ifPresent(texteQuantite -> {
             try {
-                int quantite = Integer.parseInt(texteQuantite);
+                int quantite = Integer.parseInt(texteQuantite.trim());
                 Integer idMedicament = stockSelectionne.getMedicament().getIdMedicament();
 
                 if (estEntree) {
@@ -179,24 +176,33 @@ public class StockController implements Initializable {
 
         List<Mouvement> historique = stockService.trouverHistoriqueMouvements(stockSelectionne.getIdStock());
 
-        StringBuilder contenu = new StringBuilder();
-        if (historique.isEmpty()) {
-            contenu.append("Aucun mouvement enregistré pour ce médicament.");
-        } else {
-            for (Mouvement mouvement : historique) {
-                contenu.append(mouvement.getDateMouvement())
-                        .append(" — ")
-                        .append(mouvement.getTypeMouvement())
-                        .append(" : ")
-                        .append(mouvement.getQuantiteMouvement())
-                        .append("\n");
-            }
-        }
+        TableView<Mouvement> table = new TableView<>(FXCollections.observableArrayList(historique));
+        table.getStyleClass().add("data-table");
+        table.setPrefHeight(320);
+        table.setPlaceholder(new Label("Aucun mouvement enregistré pour ce médicament."));
 
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Historique des mouvements");
-        alert.setHeaderText(stockSelectionne.getMedicament().getNomMedicament());
-        alert.setContentText(contenu.toString());
-        alert.showAndWait();
+        TableColumn<Mouvement, String> colDate = new TableColumn<>("Date");
+        colDate.setPrefWidth(140);
+        colDate.setCellValueFactory(d -> new SimpleStringProperty(formaterDate(d.getValue().getDateMouvement())));
+        colDate.getStyleClass().add("col-texte");
+
+        TableColumn<Mouvement, String> colType = new TableColumn<>("Type de mouvement");
+        colType.setPrefWidth(180);
+        colType.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTypeMouvement()));
+        colType.getStyleClass().add("col-texte");
+
+        TableColumn<Mouvement, Number> colQuantite = new TableColumn<>("Quantité");
+        colQuantite.setPrefWidth(110);
+        colQuantite.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getQuantiteMouvement()));
+        colQuantite.getStyleClass().add("col-nombre");
+
+        table.getColumns().addAll(colDate, colType, colQuantite);
+
+        AlertUtil.information("Historique des mouvements",
+                stockSelectionne.getMedicament().getNomMedicament(), table);
+    }
+
+    private String formaterDate(java.sql.Date date) {
+        return date == null ? "-" : date.toLocalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 }

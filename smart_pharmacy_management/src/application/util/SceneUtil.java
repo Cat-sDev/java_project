@@ -4,7 +4,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.io.IOException;
 import java.net.URL;
@@ -59,13 +61,50 @@ public final class SceneUtil {
         }
     }
 
+    /**
+     * Même feuille de style, mais appliquée à la SCENE et non au nœud.
+     * Indispensable pour les fenêtres ouvertes à part : une scène créée
+     * avec un simple "new Scene(root)" ne reçoit pas les styles du nœud
+     * parent, et la liste de stylesheets de la scène appelante est
+     * souvent vide.
+     */
+    public static void appliquerCss(Scene scene, String cheminFxml) {
+        URL css = SceneUtil.class.getResource(BASE_CSS + cssPour(cheminFxml));
+        if (css != null) {
+            scene.getStylesheets().add(css.toExternalForm());
+        }
+    }
+
+    /**
+     * Prépare une fenêtre modale avec le même habillage que les écrans
+     * de l'application : le CSS est appliqué au nœud ET à la scène.
+     */
+    public static Stage fenetreModale(Parent root, String cheminFxml, String titre,
+                                      Window proprietaire, double largeur, double hauteur) {
+        Scene scene = new Scene(root, largeur, hauteur);
+        appliquerCss(root, cheminFxml);
+        appliquerCss(scene, cheminFxml);
+
+        Stage fenetre = new Stage();
+        if (proprietaire != null) {
+            fenetre.initOwner(proprietaire);
+        }
+        fenetre.initModality(Modality.APPLICATION_MODAL);
+        fenetre.setTitle(titre);
+        fenetre.setScene(scene);
+        return fenetre;
+    }
+
     public static Scene scene(Parent root) {
         return new Scene(root, LARGEUR, HAUTEUR);
     }
 
     public static void afficher(Stage stage, String cheminFxml, String titre) throws IOException {
         Log.page("Ouverture de la fenêtre : \"" + titre + "\" (" + nomFichier(cheminFxml) + ")");
-        stage.setScene(scene(charger(cheminFxml)));
+        Parent root = charger(cheminFxml);
+        Scene scene = scene(root);
+        appliquerCss(scene, cheminFxml);
+        stage.setScene(scene);
         stage.setTitle(titre);
     }
 

@@ -3,10 +3,7 @@ package application.service;
 import application.dao.ReservationDAOImp;
 import application.dao.impl.ReservationDAO;
 import application.exception.DAOException;
-import application.model.Client;
-import application.model.Reservation;
-import application.model.Stock;
-import application.model.Utilisateur;
+import application.model.*;
 import application.util.AccessControl;
 import application.util.Permission;
 import application.util.SessionManager;
@@ -98,6 +95,12 @@ public class ReservationService {
         reservationDAO.modifierStatut(List.of(idReservation), Reservation.STATUT_REFUSEE);
         journalActiviteService.enregistrer("Demande n°" + idReservation
                 + " refusée (" + reservation.getMedicament().getNomMedicament() + ")");
+    }
+
+    // Réservé au pharmacien : la file des clients à traiter.
+    public List<ResumeDemandesClient> resumerDemandes() {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.ENREGISTRER_VENTE);
+        return reservationDAO.resumerDemandesParClient();
     }
 
     private Client clientConnecte() {

@@ -9,15 +9,29 @@ import application.util.Permission;
 import application.util.SessionManager;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class FactureService {
 
     private final FactureDAO factureDAO = new FactureDAOImp();
     private final VenteService venteService = new VenteService();
 
-    // venteService.trouverTous() vérifie déjà les droits.
-    public List<Vente> trouverToutesLesVentes() {
-        return venteService.trouverTous();
+    // Nouvelles : ventes dont la facture n'a jamais été imprimée ni exportée en PDF
+    // (y compris celles dont la facture n'a pas encore été créée).
+    public List<Vente> trouverVentesNouvelles() {
+        Set<Integer> editees = idsVentesEditees();
+        return venteService.trouverTous().stream()
+                .filter(v -> !editees.contains(v.getIdVente()))
+                .collect(Collectors.toList());
+    }
+
+    // Anciennes : ventes dont la facture a déjà été imprimée ou exportée en PDF.
+    public List<Vente> trouverVentesAnciennes() {
+        Set<Integer> editees = idsVentesEditees();
+        return venteService.trouverTous().stream()
+                .filter(v -> editees.contains(v.getIdVente()))
+                .collect(Collectors.toList());
     }
 
     public FactureDetailService obtenirFacturePourVente(Integer idVente) {
@@ -31,5 +45,16 @@ public class FactureService {
         var facture = factureDAO.trouverOuCreerPourVente(idVente, vente.getMontantTotalVente());
         var lignes = venteService.trouverLignes(idVente);
         return new FactureDetailService(facture, vente, lignes);
+    }
+
+    // À appeler uniquement après une impression ou un export PDF réussi.
+    public void marquerEditee(Integer idFacture) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.ENREGISTRER_VENTE);
+        factureDAO.marquerEditee(idFacture);
+    }
+
+    private Set<Integer> idsVentesEditees() {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.ENREGISTRER_VENTE);
+        return factureDAO.trouverIdsVentesEditees();
     }
 }

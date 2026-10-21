@@ -100,6 +100,35 @@ Hyperlink{
     -fx-padding: 25;
 }
 
+/* Zone défilante verticale du dashboard (ScrollPane) */
+.main-scroll {
+    -fx-background-color: #eafcf8;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.main-scroll > .viewport {
+    -fx-background-color: #eafcf8;
+}
+
+.main-scroll .scroll-bar:vertical {
+    -fx-pref-width: 10px;
+    -fx-background-color: transparent;
+}
+
+.main-scroll .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+.main-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #b7d9c8;
+    -fx-background-radius: 5;
+}
+
+.main-scroll .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #9cc9b4;
+}
+
 .page-title {
     -fx-font-size: 28px;
     -fx-font-weight: bold;
@@ -136,7 +165,53 @@ Hyperlink{
     -fx-border-color: #4CAF50;
 }
 
-.btn-primary {
+/* ============================================================
+   Formulaires (fenêtres modales) — classes partagées
+   Elles étaient définies uniquement dans login.css : les
+   formulaires hors connexion (pharmacien, médicament...) ne
+   pouvaient donc pas s'en servir.
+   ============================================================ */
+
+.field-block {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.field-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #374151;
+}
+
+.error-label {
+    -fx-text-fill: #d32f2f;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* Consigne ou texte d'aide au-dessus d'un tableau */
+.hint-label {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #6b7280;
+}
+
+/* Titre d'une section dans une fenêtre modale */
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+/* ============================================================
+   Boutons
+   Le sélecteur de type "Button" est volontairement abandonné :
+   modena.css définit ".button" (sélecteur de CLASSE), donc plus
+   spécifique — un bouton sans styleClass gardait l'habillage
+   JavaFX par défaut (d'où les boutons "grays" du Stock).
+   On passe par ".button" : même spécificité que modena, mais la
+   feuille utilisateur est analysée après la feuille par défaut,
+   elle l'emporte donc sur les égalités.
+   ============================================================ */
+
+.button, .btn-primary {
     -fx-background-color: #03B000;
     -fx-background-radius: 8;
     -fx-text-fill: white;
@@ -146,7 +221,13 @@ Hyperlink{
     -fx-cursor: hand;
 }
 
-.btn-primary:hover {
+.button:hover, .btn-primary:hover {
+    -fx-background-color: #256427;
+}
+
+/* modena.css dessine un anneau bleu au focus : on le remplace
+   par la teinte de survol pour rester dans la palette verte. */
+.button:focused, .btn-primary:focused {
     -fx-background-color: #256427;
 }
 
@@ -163,8 +244,31 @@ Hyperlink{
     -fx-cursor: hand;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover, .btn-secondary:focused {
     -fx-background-color: #d3efe0;
+}
+
+/* Action destructive : suppression, sortie pour péremption... */
+.btn-danger {
+    -fx-background-color: #d32f2f;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 18 10 18;
+    -fx-cursor: hand;
+}
+
+.btn-danger:hover, .btn-danger:focused {
+    -fx-background-color: #b71c1c;
+}
+
+/* Variante compacte pour les boutons d'action d'un tableau.
+   Définie après .btn-secondary/.btn-danger : elle n'en change
+   que le padding et la taille de police. */
+.btn-small {
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 12.5px;
 }
 
 .btn-icon {
@@ -197,7 +301,7 @@ Hyperlink{
 
 .panel-card {
     -fx-background-color: white;
-    -fx-background-radius: 14;
+    -fx-background-radius: 10;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 15, 0, 0, 4);
     -fx-padding: 20;
 }
@@ -222,6 +326,7 @@ Hyperlink{
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: #6b7280;
+    -fx-alignment: CENTER_LEFT;
 }
 
 .data-table .table-row-cell {
@@ -244,6 +349,27 @@ Hyperlink{
     -fx-text-fill: #374151;
     -fx-alignment: CENTER_LEFT;
     -fx-padding: 8 10 8 10;
+}
+
+/* Alignement cohérent colonnes (option B) */
+.data-table .column-header.col-texte .label,
+.data-table .table-cell.col-texte {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.data-table .column-header.col-nombre .label,
+.data-table .table-cell.col-nombre {
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.data-table .column-header.col-centrer .label,
+.data-table .table-cell.col-centrer {
+    -fx-alignment: CENTER;
+}
+
+.data-table .column-header.col-actions .label,
+.data-table .table-cell.col-actions {
+    -fx-alignment: CENTER;
 }
 
 /* ============================================================
