@@ -3,6 +3,7 @@ package application.controller;
 import application.model.CategorieVente;
 import application.model.ProduitVendu;
 import application.service.StatistiqueService;
+import application.util.Log;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
@@ -38,6 +39,9 @@ public class StatistiqueController implements Initializable {
     @FXML private TableColumn<ProduitVendu, String> colNomProduit;
     @FXML private TableColumn<ProduitVendu, Number> colQuantiteVendue;
     @FXML private TableColumn<ProduitVendu, Number> colMontantVendu;
+    @FXML private Label etatVideTopVendus;
+    @FXML private Label etatVideCategories;
+    @FXML private Label etatVideMoinsVendus;
 
     private final StatistiqueService statistiqueService = new StatistiqueService();
 
@@ -56,12 +60,44 @@ public class StatistiqueController implements Initializable {
     }
 
     private void chargerIndicateurs() {
-        labelCaJour.setText(formaterMontant(statistiqueService.chiffreAffairesDuJour()));
-        labelCaSemaine.setText(formaterMontant(statistiqueService.chiffreAffairesSemaine()));
-        labelCaMois.setText(formaterMontant(statistiqueService.chiffreAffairesMois()));
-        labelVentesJour.setText(String.valueOf(statistiqueService.nombreVentesDuJour()));
-        labelVentesSemaine.setText(String.valueOf(statistiqueService.nombreVentesSemaine()));
-        labelVentesMois.setText(String.valueOf(statistiqueService.nombreVentesMois()));
+        // Chaque indicateur est isolé : un échec sur l'un d'eux ne doit pas
+        // laisser les autres à « — » ni faire tomber toute la page.
+        try {
+            labelCaJour.setText(formaterMontant(statistiqueService.chiffreAffairesDuJour()));
+        } catch (Exception e) {
+            Log.erreur("Erreur lors du calcul du chiffre d'affaires du jour", e);
+            labelCaJour.setText("—");
+        }
+        try {
+            labelCaSemaine.setText(formaterMontant(statistiqueService.chiffreAffairesSemaine()));
+        } catch (Exception e) {
+            Log.erreur("Erreur lors du calcul du chiffre d'affaires de la semaine", e);
+            labelCaSemaine.setText("—");
+        }
+        try {
+            labelCaMois.setText(formaterMontant(statistiqueService.chiffreAffairesMois()));
+        } catch (Exception e) {
+            Log.erreur("Erreur lors du calcul du chiffre d'affaires du mois", e);
+            labelCaMois.setText("—");
+        }
+        try {
+            labelVentesJour.setText(String.valueOf(statistiqueService.nombreVentesDuJour()));
+        } catch (Exception e) {
+            Log.erreur("Erreur lors du comptage des ventes du jour", e);
+            labelVentesJour.setText("—");
+        }
+        try {
+            labelVentesSemaine.setText(String.valueOf(statistiqueService.nombreVentesSemaine()));
+        } catch (Exception e) {
+            Log.erreur("Erreur lors du comptage des ventes de la semaine", e);
+            labelVentesSemaine.setText("—");
+        }
+        try {
+            labelVentesMois.setText(String.valueOf(statistiqueService.nombreVentesMois()));
+        } catch (Exception e) {
+            Log.erreur("Erreur lors du comptage des ventes du mois", e);
+            labelVentesMois.setText("—");
+        }
     }
 
     private void configurerTableMoinsVendus() {
@@ -78,40 +114,68 @@ public class StatistiqueController implements Initializable {
     }
 
     private void rechargerTopVendus() {
-        List<ProduitVendu> produits = switch (comboPeriodeTop.getValue()) {
-            case "7 derniers jours" -> statistiqueService.topProduitsVendus(LIMITE_TOP, 7);
-            case "30 derniers jours" -> statistiqueService.topProduitsVendus(LIMITE_TOP, 30);
-            default -> statistiqueService.topProduitsVendus(LIMITE_TOP);
-        };
+        try {
+            List<ProduitVendu> produits = switch (comboPeriodeTop.getValue()) {
+                case "7 derniers jours" -> statistiqueService.topProduitsVendus(LIMITE_TOP, 7);
+                case "30 derniers jours" -> statistiqueService.topProduitsVendus(LIMITE_TOP, 30);
+                default -> statistiqueService.topProduitsVendus(LIMITE_TOP);
+            };
 
-        XYChart.Series<String, Number> serie = new XYChart.Series<>();
-        serie.setName("Quantité vendue");
-        for (ProduitVendu produit : produits) {
-            serie.getData().add(new XYChart.Data<>(produit.getNom(), produit.getQuantite()));
+            XYChart.Series<String, Number> serie = new XYChart.Series<>();
+            serie.setName("Quantité vendue");
+            for (ProduitVendu produit : produits) {
+                serie.getData().add(new XYChart.Data<>(produit.getNom(), produit.getQuantite()));
+            }
+            chartTopVendus.setAnimated(false);
+            chartTopVendus.getXAxis().setAnimated(false);
+            chartTopVendus.getYAxis().setAnimated(false);
+            chartTopVendus.getData().setAll(serie);
+            afficherEtatVide(etatVideTopVendus, produits.isEmpty());
+        } catch (Exception e) {
+            Log.erreur("Erreur lors du chargement des produits les plus vendus", e);
+            chartTopVendus.getData().clear();
+            afficherEtatVide(etatVideTopVendus, true);
         }
-        chartTopVendus.setAnimated(false);
-        chartTopVendus.getXAxis().setAnimated(false);
-        chartTopVendus.getYAxis().setAnimated(false);
-        chartTopVendus.getData().setAll(serie);
     }
 
     private void rechargerVentesParCategorie() {
-        XYChart.Series<String, Number> serie = new XYChart.Series<>();
-        serie.setName("CA");
-        for (CategorieVente categorie : statistiqueService.ventesParCategorie()) {
-            serie.getData().add(new XYChart.Data<>(categorie.getNom(), categorie.getMontant()));
+        try {
+            List<CategorieVente> categories = statistiqueService.ventesParCategorie();
+            XYChart.Series<String, Number> serie = new XYChart.Series<>();
+            serie.setName("CA");
+            for (CategorieVente categorie : categories) {
+                serie.getData().add(new XYChart.Data<>(categorie.getNom(), categorie.getMontant()));
+            }
+            chartVentesCategorie.setAnimated(false);
+            chartVentesCategorie.getXAxis().setAnimated(false);
+            chartVentesCategorie.getYAxis().setAnimated(false);
+            chartVentesCategorie.getData().setAll(serie);
+            afficherEtatVide(etatVideCategories, categories.isEmpty());
+        } catch (Exception e) {
+            Log.erreur("Erreur lors du chargement du chiffre d'affaires par catégorie", e);
+            chartVentesCategorie.getData().clear();
+            afficherEtatVide(etatVideCategories, true);
         }
-        chartVentesCategorie.setAnimated(false);
-        chartVentesCategorie.getXAxis().setAnimated(false);
-        chartVentesCategorie.getYAxis().setAnimated(false);
-        chartVentesCategorie.getData().setAll(serie);
     }
 
     private void rechargerMoinsVendus() {
-        tableMoinsVendus.getItems().setAll(statistiqueService.produitsLesMoinsVendus(LIMITE_MOINS));
+        try {
+            List<ProduitVendu> produits = statistiqueService.produitsLesMoinsVendus(LIMITE_MOINS);
+            tableMoinsVendus.getItems().setAll(produits);
+            afficherEtatVide(etatVideMoinsVendus, produits.isEmpty());
+        } catch (Exception e) {
+            Log.erreur("Erreur lors du chargement des produits les moins vendus", e);
+            tableMoinsVendus.getItems().clear();
+            afficherEtatVide(etatVideMoinsVendus, true);
+        }
+    }
+
+    private void afficherEtatVide(Label etiquette, boolean vide) {
+        etiquette.setVisible(vide);
+        etiquette.setManaged(vide);
     }
 
     private String formaterMontant(double montant) {
-        return String.format(Locale.FRENCH, "%,.0f €", montant);
+        return String.format(Locale.FRENCH, "%,.0f FCFA", montant);
     }
 }

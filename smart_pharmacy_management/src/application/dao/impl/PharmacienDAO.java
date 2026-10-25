@@ -12,6 +12,8 @@ public interface PharmacienDAO {
 
     void supprimer(Integer idUtilisateur);
 
+    void modifierSuspension(Integer idUtilisateur, boolean suspendu);
+
     Pharmacien trouverParId(Integer idUtilisateur);
 
     List<Pharmacien> trouverTous();

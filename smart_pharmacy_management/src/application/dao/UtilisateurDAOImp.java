@@ -71,7 +71,7 @@ public class UtilisateurDAOImp implements UtilisateurDAO {
             }
         }
 
-        try (PreparedStatement ps = conn.prepareStatement("SELECT NUMEROORDRE, DATEEMBAUCHE FROM PHARMACIEN WHERE IDUTIL = ?")) {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT NUMEROORDRE, DATEEMBAUCHE, SUSPENDU FROM PHARMACIEN WHERE IDUTIL = ?")) {
             ps.setInt(1, idUtil);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -79,6 +79,7 @@ public class UtilisateurDAOImp implements UtilisateurDAO {
                     remplirChampsCommuns(pharmacien, rsBase);
                     pharmacien.setNumeroOrdre(rs.getString("NUMEROORDRE"));
                     pharmacien.setDateDEmbauche(rs.getDate("DATEEMBAUCHE"));
+                    pharmacien.setSuspendu(rs.getBoolean("SUSPENDU"));
                     return pharmacien;
                 }
             }

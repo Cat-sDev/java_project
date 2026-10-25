@@ -20,8 +20,20 @@ public interface MedicamentDAO {
 
     List<Medicament> rechercheParCategorie (Integer idCategorie);
 
-    List<Medicament> trouverAvantExpiration (Date date);
+    /**
+     * Produits dont la date d'expiration tombe avant la date limite ET qui ne
+     * sont pas déjà expirés. Sert aux alertes : sans cette borne basse, un
+     * produit périmé serait compté deux fois (une fois comme périmé, une fois
+     * comme proche de l'expiration).
+     */
+    List<Medicament> trouverAvantExpirationNonExpiree (Date dateLimite);
 
     List<Medicament> trouverExpires ();
+
+    /**
+     * Nombre de médicaments au catalogue. Un COUNT évite de charger tout le
+     * catalogue (et ses jointures) en mémoire pour un simple affichage.
+     */
+    int compterMedicaments ();
 
     List<Medicament> rechercheParFournisseur(Integer idFournisseur);}

@@ -25,7 +25,7 @@
                 <Insets top="15.0"/>
             </VBox.margin>
         </Label>
-        <Label styleClass="app-subtitle" text="Espace professionnel"/>
+        <Label styleClass="app-subtitle" text="Connexion à votre compte"/>
         <VBox spacing="6" styleClass="field-block">
             <VBox.margin>
                 <Insets top="40.0"/>

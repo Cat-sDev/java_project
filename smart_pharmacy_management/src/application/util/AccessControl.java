@@ -16,16 +16,21 @@ public final class AccessControl {
                     Permission.SUPERVISER_SYSTEME,
                     Permission.CONSULTER_STATISTIQUES,
                     Permission.CONSULTER_DASHBOARD,
+                    Permission.GERER_STOCK,
+                    Permission.GERER_CATALOGUE,
+                    Permission.GERER_CLIENTS,
                     Permission.GERER_FOURNISSEUR),
             "Pharmacien", EnumSet.of(
                     Permission.GERER_CATALOGUE,
                     Permission.GERER_STOCK,
                     Permission.ENREGISTRER_VENTE,
                     Permission.GERER_CLIENTS,
-                    Permission.CONSULTER_STATISTIQUES,
                     Permission.CONSULTER_DASHBOARD,
                     Permission.GERER_RESERVATION
-                    )
+                    ),
+            "Client", EnumSet.of(
+                    Permission.CONSULTER_HISTORIQUE
+            )
     );
 
     private AccessControl() {}

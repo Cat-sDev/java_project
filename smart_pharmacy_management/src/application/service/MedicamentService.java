@@ -52,6 +52,14 @@ public class MedicamentService {
         return medicamentDAO.trouverTous();
     }
 
+    /**
+     * Effectif du catalogue, calculé en base : charger tout le catalogue pour
+     * en compter les lignes était inutile et coûteux sur un grand catalogue.
+     */
+    public int compter() {
+        return medicamentDAO.compterMedicaments();
+    }
+
     public List<Medicament> rechercherParNom(String motCle) {
         return medicamentDAO.rechercherParNom(motCle);
     }
@@ -60,15 +68,20 @@ public class MedicamentService {
         return medicamentDAO.rechercheParCategorie(idCategorie);
     }
 
-    public List<Medicament> trouverExpirationProche() {
-        long alert = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(JOURS_ALERTE_EXPIRATION);
-        return medicamentDAO.trouverAvantExpiration(new Date(alert));
-    }
-
-    // Section 7 : filtre "Expirés". Complète trouverExpirationProche() par son
-    // symétrique : pas de limite basse, seuls les produits déjà périmés.
+    // Section 7 : filtre "Expirés" — pas de limite basse, seuls les produits
+    // déjà périmés.
     public List<Medicament> trouverExpires() {
         return medicamentDAO.trouverExpires();
+    }
+
+    /**
+     * Expirations proches (< 30 jours) sans les produits déjà périmés : ces
+     * derniers sont comptés à part, sinon une même alerte serait comptée deux
+     * fois dans le tableau de bord.
+     */
+    public List<Medicament> trouverExpirationProcheValide() {
+        long alert = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(JOURS_ALERTE_EXPIRATION);
+        return medicamentDAO.trouverAvantExpirationNonExpiree(new Date(alert));
     }
 
     // Null-safe : le DAO garantit une date non nulle (NOT NULL en base) ; le garde

@@ -66,6 +66,13 @@ public class StatistiqueService {
     }
 
     /**
+     * Clients ayant déjà acheté : indicateur « clients actifs » du tableau de bord.
+     */
+    public int nombreClientsActifs() {
+        return statistiqueDAO.nombreClientsAcheteurs();
+    }
+
+    /**
      * Série continue des N derniers jours, jour sans vente compris.
      * Un GROUP BY ne renvoie que les jours qui ont des ventes : sans ce
      * complément, le graphique sauterait les journées vides au lieu de

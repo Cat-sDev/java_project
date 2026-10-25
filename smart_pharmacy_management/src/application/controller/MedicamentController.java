@@ -4,6 +4,7 @@ import application.model.Medicament;
 import application.service.MedicamentService;
 import application.service.StockService;
 import application.util.AlertUtil;
+import application.util.ImageStorage;
 import application.util.SceneUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -15,6 +16,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -34,6 +36,7 @@ public class MedicamentController implements Initializable {
     @FXML private ComboBox<String> comboFiltre;
     @FXML private Label alerteLabel;
     @FXML private TableView<Medicament> tableMedicaments;
+    @FXML private TableColumn<Medicament, String> colImage;
     @FXML private TableColumn<Medicament, String> colNom;
     @FXML private TableColumn<Medicament, String> colCategorie;
     @FXML private TableColumn<Medicament, String> colFournisseur;
@@ -60,6 +63,29 @@ public class MedicamentController implements Initializable {
     }
 
     private void configurerColonnes() {
+        colImage.setCellValueFactory(new PropertyValueFactory<>("image"));
+        colImage.setCellFactory(colonne -> new TableCell<Medicament, String>() {
+            private final ImageView vignette = new ImageView();
+
+            {
+                vignette.setFitWidth(42);
+                vignette.setFitHeight(42);
+                vignette.setPreserveRatio(true);
+                vignette.setSmooth(true);
+            }
+
+            @Override
+            protected void updateItem(String image, boolean empty) {
+                super.updateItem(image, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    vignette.setImage(ImageStorage.charger(image));
+                    setGraphic(vignette);
+                }
+            }
+        });
+
         colNom.setCellValueFactory(new PropertyValueFactory<>("nomMedicament"));
         colPrixAchat.setCellValueFactory(new PropertyValueFactory<>("prixDAchatMedicament"));
         colPrixVente.setCellValueFactory(new PropertyValueFactory<>("prixDeVenteMedicament"));
@@ -119,7 +145,7 @@ public class MedicamentController implements Initializable {
         if (filtre != null) {
             switch (filtre) {
                 case "Expirés" -> resultat.retainAll(new HashSet<>(medicamentService.trouverExpires()));
-                case "Bientôt expirés" -> resultat.retainAll(new HashSet<>(medicamentService.trouverExpirationProche()));
+                case "Bientôt expirés" -> resultat.retainAll(new HashSet<>(medicamentService.trouverExpirationProcheValide()));
                 case "En rupture" -> {
                     Set<Integer> ids = stockService.trouverEnRupture().stream()
                             .map(s -> s.getMedicament().getIdMedicament()).collect(Collectors.toSet());
@@ -141,7 +167,9 @@ public class MedicamentController implements Initializable {
     }
 
     private void mettreAJourAlerte() {
-        int nb = medicamentService.trouverExpirationProche().size();
+        // « proches de l'expiration » exclut les produits déjà périmés : sinon
+        // un même médicament était compté dans les deux totaux.
+        int nb = medicamentService.trouverExpirationProcheValide().size();
         int expires = medicamentService.trouverExpires().size();
         if (nb == 0 && expires == 0) {
             alerteLabel.setText("Aucune alerte d'expiration pour le moment.");
@@ -192,6 +220,7 @@ public class MedicamentController implements Initializable {
         if (confirme) {
             try {
                 medicamentService.supprimer(medicament.getIdMedicament());
+                ImageStorage.supprimer(medicament.getImage());
                 chargerDonnees();
             } catch (Exception e) {
                 AlertUtil.erreur(e.getMessage());

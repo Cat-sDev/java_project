@@ -1,88 +1,101 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.chart.BarChart?>
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.StatistiqueController">
+<ScrollPane fitToWidth="true" pannable="true" styleClass="main-scroll" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.StatistiqueController">
+    <VBox spacing="20" styleClass="main-content">
 
-    <VBox spacing="4">
-        <Label styleClass="page-title" text="Statistiques" />
-        <Label styleClass="page-subtitle" text="Chiffre d'affaires et ventes — jour, semaine et mois calendaires." />
+        <VBox spacing="4">
+            <Label styleClass="page-title" text="Statistiques" />
+            <Label styleClass="page-subtitle" text="Chiffre d'affaires et ventes — jour, semaine et mois calendaires." />
+        </VBox>
+
+        <HBox spacing="18">
+            <VBox spacing="4" styleClass="panel-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="kpi-caption" text="CA du jour" />
+                <Label fx:id="labelCaJour" styleClass="kpi-value" text="—" />
+            </VBox>
+            <VBox spacing="4" styleClass="panel-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="kpi-caption" text="CA de la semaine" />
+                <Label fx:id="labelCaSemaine" styleClass="kpi-value" text="—" />
+            </VBox>
+            <VBox spacing="4" styleClass="panel-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="kpi-caption" text="CA du mois" />
+                <Label fx:id="labelCaMois" styleClass="kpi-value" text="—" />
+            </VBox>
+            <VBox spacing="4" styleClass="panel-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="kpi-caption" text="Ventes du jour" />
+                <Label fx:id="labelVentesJour" styleClass="kpi-value" text="—" />
+            </VBox>
+            <VBox spacing="4" styleClass="panel-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="kpi-caption" text="Ventes de la semaine" />
+                <Label fx:id="labelVentesSemaine" styleClass="kpi-value" text="—" />
+            </VBox>
+            <VBox spacing="4" styleClass="panel-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="kpi-caption" text="Ventes du mois" />
+                <Label fx:id="labelVentesMois" styleClass="kpi-value" text="—" />
+            </VBox>
+        </HBox>
+
+        <HBox spacing="20" VBox.vgrow="ALWAYS">
+            <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label styleClass="panel-title" text="Produits les plus vendus" HBox.hgrow="ALWAYS" />
+                    <ComboBox fx:id="comboPeriodeTop" prefWidth="150" />
+                </HBox>
+                <StackPane VBox.vgrow="ALWAYS">
+                    <BarChart fx:id="chartTopVendus" legendVisible="false">
+                        <xAxis>
+                            <CategoryAxis label="Produits" />
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis label="Quantité vendue" />
+                        </yAxis>
+                    </BarChart>
+                    <Label fx:id="etatVideTopVendus" styleClass="empty-state" managed="false" visible="false"
+                           text="Aucune vente sur la période." />
+                </StackPane>
+            </VBox>
+
+            <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="panel-title" text="Chiffre d'affaires par catégorie" />
+                <StackPane VBox.vgrow="ALWAYS">
+                    <BarChart fx:id="chartVentesCategorie" legendVisible="false">
+                        <xAxis>
+                            <CategoryAxis label="Catégorie" />
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis label="CA" />
+                        </yAxis>
+                    </BarChart>
+                    <Label fx:id="etatVideCategories" styleClass="empty-state" managed="false" visible="false"
+                           text="Aucune vente par catégorie." />
+                </StackPane>
+            </VBox>
+        </HBox>
+
+        <VBox spacing="15" styleClass="panel-card" VBox.vgrow="ALWAYS">
+            <Label styleClass="panel-title" text="Produits les moins vendus" />
+            <TableView fx:id="tableMoinsVendus" styleClass="data-table" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colNomProduit" prefWidth="300.0" text="Médicament" styleClass="col-texte" />
+                    <TableColumn fx:id="colQuantiteVendue" prefWidth="150.0" text="Quantité vendue" styleClass="col-nombre" />
+                    <TableColumn fx:id="colMontantVendu" prefWidth="150.0" text="Chiffre d'affaires" styleClass="col-nombre" />
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                </columnResizePolicy>
+            </TableView>
+            <Label fx:id="etatVideMoinsVendus" styleClass="empty-state" managed="false" visible="false"
+                   text="Aucun médicament au catalogue." />
+        </VBox>
     </VBox>
-
-    <HBox spacing="18">
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
-            <Label styleClass="page-title" text="CA du jour" />
-            <Label fx:id="labelCaJour" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
-        </VBox>
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
-            <Label styleClass="page-title" text="CA de la semaine" />
-            <Label fx:id="labelCaSemaine" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
-        </VBox>
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
-            <Label styleClass="page-title" text="CA du mois" />
-            <Label fx:id="labelCaMois" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
-        </VBox>
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
-            <Label styleClass="page-title" text="Ventes du jour" />
-            <Label fx:id="labelVentesJour" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
-        </VBox>
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
-            <Label styleClass="page-title" text="Ventes de la semaine" />
-            <Label fx:id="labelVentesSemaine" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
-        </VBox>
-        <VBox spacing="8" styleClass="panel-card" HBox.hgrow="ALWAYS">
-            <Label styleClass="page-title" text="Ventes du mois" />
-            <Label fx:id="labelVentesMois" style="-fx-font-size: 28; -fx-font-weight: bold;" text="—" />
-        </VBox>
-    </HBox>
-
-    <HBox spacing="20" VBox.vgrow="ALWAYS">
-        <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
-            <HBox alignment="CENTER_LEFT" spacing="10">
-                <Label styleClass="page-title" text="Produits les plus vendus" HBox.hgrow="ALWAYS" />
-                <ComboBox fx:id="comboPeriodeTop" prefWidth="150" />
-            </HBox>
-            <BarChart fx:id="chartTopVendus" VBox.vgrow="ALWAYS" legendVisible="false">
-                <xAxis>
-                    <CategoryAxis label="Produits" />
-                </xAxis>
-                <yAxis>
-                    <NumberAxis label="Quantité vendue" />
-                </yAxis>
-            </BarChart>
-        </VBox>
-
-        <VBox spacing="15" styleClass="panel-card" HBox.hgrow="ALWAYS">
-            <Label styleClass="page-title" text="Chiffre d'affaires par catégorie" />
-            <BarChart fx:id="chartVentesCategorie" VBox.vgrow="ALWAYS" legendVisible="false">
-                <xAxis>
-                    <CategoryAxis label="Catégorie" />
-                </xAxis>
-                <yAxis>
-                    <NumberAxis label="CA" />
-                </yAxis>
-            </BarChart>
-        </VBox>
-    </HBox>
-
-    <VBox spacing="15" styleClass="panel-card" VBox.vgrow="ALWAYS">
-        <Label styleClass="page-title" text="Produits les moins vendus" />
-        <TableView fx:id="tableMoinsVendus" styleClass="data-table" VBox.vgrow="ALWAYS">
-            <columns>
-                <TableColumn fx:id="colNomProduit" prefWidth="300.0" text="Médicament" styleClass="col-texte" />
-                <TableColumn fx:id="colQuantiteVendue" prefWidth="150.0" text="Quantité vendue" styleClass="col-nombre" />
-                <TableColumn fx:id="colMontantVendu" prefWidth="150.0" text="Chiffre d'affaires" styleClass="col-nombre" />
-            </columns>
-            <columnResizePolicy>
-                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-            </columnResizePolicy>
-        </TableView>
-    </VBox>
-</VBox>
+</ScrollPane>

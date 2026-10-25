@@ -8,6 +8,7 @@ public class Reservation {
     public static final String STATUT_CONFIRMEE = "Confirmée";
     public static final String STATUT_REFUSEE = "Refusée";
     public static final String STATUT_VENDUE = "Vendue";
+    public static final String STATUT_ANNULEE = "Annulée";
 
     private Integer idReservation;
     private Medicament medicament;
@@ -15,6 +16,7 @@ public class Reservation {
     private Timestamp dateReservation;
     private int quantite;
     private String statut;
+    private Integer idOrdonnance;
 
     public Reservation() {}
 
@@ -37,4 +39,6 @@ public class Reservation {
     public void setQuantite(int quantite) { this.quantite = quantite; }
     public String getStatut() { return statut; }
     public void setStatut(String statut) { this.statut = statut; }
+    public Integer getIdOrdonnance() { return idOrdonnance; }
+    public void setIdOrdonnance(Integer idOrdonnance) { this.idOrdonnance = idOrdonnance; }
 }

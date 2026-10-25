@@ -116,9 +116,11 @@ public class VenteService {
 
 
 
-    // Utilisé par PublicHomeController ("Mon historique") : le client consulte ses propres ventes.
+    // Historique personnel : le client ne consulte que ses propres ventes.
     public List<Vente> trouverMesAchats() {
-        return venteDAO.trouverParClient(clientConnecte().getIdClient());
+        Client client = clientConnecte();
+        AccessControl.exiger(client, Permission.CONSULTER_HISTORIQUE);
+        return venteDAO.trouverParClient(client.getIdClient());
     }
 
     public List<Vente> trouverTous() {

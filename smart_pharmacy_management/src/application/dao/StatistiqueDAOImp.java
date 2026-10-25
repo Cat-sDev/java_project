@@ -68,6 +68,18 @@ public class StatistiqueDAOImp implements StatistiqueDAO {
     }
 
     @Override
+    public int nombreClientsAcheteurs() {
+        String sql = "SELECT COUNT(DISTINCT IDCL) FROM VENTE";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors du comptage des clients acheteurs", e);
+        }
+    }
+
+    @Override
     public List<VenteJournaliere> ventesParJour(int nombreJours) {
         String sql = "SELECT DATE(DATEVENTE) AS JOUR, COUNT(*) AS NBVENTES, " +
                 "COALESCE(SUM(MONTANTTOTAL), 0) AS CA " +

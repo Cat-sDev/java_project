@@ -35,6 +35,7 @@ public class UtilisateurController implements Initializable {
     @FXML private TableColumn<Pharmacien, String> colNomPharmacien;
     @FXML private TableColumn<Pharmacien, String> colPrenomPharmacien;
     @FXML private TableColumn<Pharmacien, String> colEmailPharmacien;
+    @FXML private TableColumn<Pharmacien, String> colStatutPharmacien;
     @FXML private TableColumn<Pharmacien, String> colNumeroOrdre;
     @FXML private TableColumn<Pharmacien, String> colDateEmbauche;
     @FXML private TableColumn<Pharmacien, Void> colActionsPharmacien;
@@ -67,24 +68,49 @@ public class UtilisateurController implements Initializable {
         colNomPharmacien.setCellValueFactory(new PropertyValueFactory<>("nom"));
         colPrenomPharmacien.setCellValueFactory(new PropertyValueFactory<>("prenom"));
         colEmailPharmacien.setCellValueFactory(new PropertyValueFactory<>("email"));
+        colStatutPharmacien.setCellValueFactory(data -> new SimpleStringProperty(
+                data.getValue().isSuspendu() ? "Suspendu" : "Actif"));
+        colStatutPharmacien.setCellFactory(colonne -> new TableCell<>() {
+            @Override
+            protected void updateItem(String statut, boolean empty) {
+                super.updateItem(statut, empty);
+                if (empty || statut == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(statut);
+                    setStyle("-fx-font-weight: bold; -fx-text-fill: "
+                            + ("Suspendu".equals(statut) ? "#dc2626" : "#16a34a") + ";");
+                }
+            }
+        });
         colNumeroOrdre.setCellValueFactory(new PropertyValueFactory<>("numeroOrdre"));
         colDateEmbauche.setCellValueFactory(data -> new SimpleStringProperty(
                 String.valueOf(data.getValue().getDateDEmbauche())));
 
         colActionsPharmacien.setCellFactory(colonne -> new TableCell<>() {
             private final Button btnModifier = new Button("Modifier");
+            private final Button btnSuspendre = new Button();
             private final Button btnSupprimer = new Button("Supprimer");
-            private final HBox conteneur = new HBox(8, btnModifier, btnSupprimer);
+            private final HBox conteneur = new HBox(8, btnModifier, btnSuspendre, btnSupprimer);
             {
                 btnModifier.getStyleClass().addAll("btn-secondary", "btn-small");
+                btnSuspendre.getStyleClass().addAll("btn-secondary", "btn-small");
                 btnSupprimer.getStyleClass().addAll("btn-danger", "btn-small");
                 btnModifier.setOnAction(e -> ouvrirModificationPharmacien(getTableView().getItems().get(getIndex())));
+                btnSuspendre.setOnAction(e -> basculerSuspension(getTableView().getItems().get(getIndex())));
                 btnSupprimer.setOnAction(e -> supprimerPharmacien(getTableView().getItems().get(getIndex())));
             }
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : conteneur);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    Pharmacien pharmacien = getTableView().getItems().get(getIndex());
+                    btnSuspendre.setText(pharmacien.isSuspendu() ? "Réactiver" : "Suspendre");
+                    setGraphic(conteneur);
+                }
             }
         });
 
@@ -144,6 +170,24 @@ public class UtilisateurController implements Initializable {
             fenetre.showAndWait();
         } catch (Exception e) {
             AlertUtil.erreur("Erreur lors de l'ouverture du formulaire : " + e.getMessage());
+        }
+    }
+
+    private void basculerSuspension(Pharmacien pharmacien) {
+        boolean suspendre = !pharmacien.isSuspendu();
+        String action = suspendre ? "Suspendre" : "Réactiver";
+        String consequence = suspendre
+                ? "Il ne pourra plus se connecter à l'application."
+                : "Il pourra de nouveau se connecter.";
+        if (!AlertUtil.confirmer(action + " " + pharmacien.getPrenom() + " " + pharmacien.getNom()
+                + " ?\n" + consequence)) {
+            return;
+        }
+        try {
+            utilisateurService.modifierSuspensionPharmacien(pharmacien.getIdUser(), suspendre);
+            chargerDonnees();
+        } catch (DAOException e) {
+            AlertUtil.erreur(e.getMessage());
         }
     }
 

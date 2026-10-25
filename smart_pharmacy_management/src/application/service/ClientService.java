@@ -4,6 +4,7 @@ import application.dao.ClientDAOImpl;
 import application.dao.impl.ClientDAO;
 import application.exception.DAOException;
 import application.model.Client;
+import application.model.Utilisateur;
 import application.util.AccessControl;
 import application.util.Permission;
 import application.util.SessionManager;
@@ -53,6 +54,45 @@ public class ClientService {
     public List<Client> rechercherParNom(String motCle) {
         AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
         return clientDAO.rechercherParNom(motCle);
+    }
+
+    public Client trouverMonProfil() {
+        Client client = clientConnecte();
+        Client profil = clientDAO.trouverParId(client.getIdClient());
+        if (profil == null) {
+            throw new DAOException("Profil client introuvable.");
+        }
+        return profil;
+    }
+
+    public void modifierMonProfil(Client client) {
+        Client connecte = clientConnecte();
+        if (client == null || client.getIdClient() == null
+                || !connecte.getIdClient().equals(client.getIdClient())) {
+            throw new DAOException("Vous ne pouvez modifier que votre propre profil.");
+        }
+        validerClient(client);
+        if (client.getEmail() == null || client.getEmail().isBlank()) {
+            throw new DAOException("L'email est obligatoire.");
+        }
+
+        client.setIdUser(connecte.getIdUser());
+        clientDAO.modifier(client);
+
+        connecte.setPrenom(client.getPrenom());
+        connecte.setNom(client.getNom());
+        connecte.setEmail(client.getEmail());
+        connecte.setTelephone(client.getTelephone());
+        connecte.setAdresse(client.getAdresse());
+        journalActiviteService.enregistrer("Profil client modifié");
+    }
+
+    private Client clientConnecte() {
+        Utilisateur utilisateur = SessionManager.getUtilisateurConnecte();
+        if (!(utilisateur instanceof Client client)) {
+            throw new DAOException("Cette action est réservée aux clients connectés.");
+        }
+        return client;
     }
 
     private void validerClient(Client client) {

@@ -1,5 +1,9 @@
 package application.util;
 
+import application.model.Reservation;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;

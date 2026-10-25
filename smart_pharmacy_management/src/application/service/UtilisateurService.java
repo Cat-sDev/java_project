@@ -65,6 +65,17 @@ public class UtilisateurService {
         journalActiviteService.enregistrer("Compte pharmacien modifié : " + pharmacien.getPrenom() + " " + pharmacien.getNom());
     }
 
+    public void modifierSuspensionPharmacien(Integer idUtil, boolean suspendu) {
+        verifierDroitsAdministrateur();
+        Pharmacien pharmacien = pharmacienDAO.trouverParId(idUtil);
+        if (pharmacien == null) {
+            throw new DAOException("Pharmacien introuvable.");
+        }
+        pharmacienDAO.modifierSuspension(idUtil, suspendu);
+        journalActiviteService.enregistrer("Compte pharmacien " + (suspendu ? "suspendu" : "réactivé")
+                + " : " + pharmacien.getPrenom() + " " + pharmacien.getNom());
+    }
+
     public void supprimerComptePharmacien(Integer idUtil) {
         verifierDroitsAdministrateur();
         Pharmacien pharmacien = pharmacienDAO.trouverParId(idUtil);

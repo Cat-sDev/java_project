@@ -33,7 +33,6 @@ public final class SceneUtil {
             Map.entry("medicamentForm.fxml", "medicament.css"),
             Map.entry("fournisseur.fxml", "fournisseur.css"),
             Map.entry("fournisseurForm.fxml", "fournisseur.css"),
-            Map.entry("historique.fxml", CSS_PUBLIC),
             Map.entry("historique_client.fxml", CSS_PAR_DEFAUT),
             Map.entry("categorie.fxml", CSS_PAR_DEFAUT),
             Map.entry("facture.fxml", CSS_PAR_DEFAUT)
@@ -61,13 +60,6 @@ public final class SceneUtil {
         }
     }
 
-    /**
-     * Même feuille de style, mais appliquée à la SCENE et non au nœud.
-     * Indispensable pour les fenêtres ouvertes à part : une scène créée
-     * avec un simple "new Scene(root)" ne reçoit pas les styles du nœud
-     * parent, et la liste de stylesheets de la scène appelante est
-     * souvent vide.
-     */
     public static void appliquerCss(Scene scene, String cheminFxml) {
         URL css = SceneUtil.class.getResource(BASE_CSS + cssPour(cheminFxml));
         if (css != null) {

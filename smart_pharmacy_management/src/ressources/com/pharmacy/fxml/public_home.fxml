@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
@@ -9,14 +10,17 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.PublicHomeController" prefWidth="1200" prefHeight="750" styleClass="public-page">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="public-header">
-            <padding><Insets top="18" right="45" bottom="18" left="45"/></padding>
+            <padding><Insets top="16" right="45" bottom="16" left="45"/></padding>
 
-            <ImageView fitWidth="55" fitHeight="55" preserveRatio="true">
+            <ImageView fitWidth="58" fitHeight="58" preserveRatio="true">
                 <Image url="@../../../../pictures/logo.png"/>
             </ImageView>
 
@@ -35,7 +39,7 @@
             <HBox fx:id="zoneConnecte" alignment="CENTER_LEFT" spacing="15" visible="false" managed="false">
                 <Label fx:id="labelBienvenue" text="Bonjour, ..." styleClass="public-logo-subtitle"/>
                 <Button fx:id="boutonPanier" text="Panier (0)" onAction="#ouvrirPanier"/>
-                <Button fx:id="boutonHistorique" text="Mon historique" onAction="#voirHistorique" styleClass="btn-primary"/>
+                <Button fx:id="boutonMonEspace" text="Mon espace" onAction="#ouvrirMonEspace" styleClass="btn-primary"/>
                 <Button text="Se déconnecter" onAction="#seDeconnecterClient" styleClass="btn-secondary"/>
             </HBox>
         </HBox>
@@ -44,32 +48,147 @@
     <center>
         <ScrollPane fitToWidth="true" pannable="true" styleClass="public-scroll">
             <content>
-                <VBox alignment="TOP_CENTER" spacing="22">
-                    <padding><Insets top="35" right="55" bottom="35" left="55"/></padding>
+                <VBox alignment="TOP_CENTER" spacing="34" styleClass="public-content">
+                    <padding><Insets top="32" right="55" bottom="45" left="55"/></padding>
 
-                    <Label text="Trouvez votre médicament" styleClass="public-main-title"/>
-                    <Label text="Recherchez un médicament et vérifiez sa disponibilité dans notre pharmacie." styleClass="public-description"/>
+                    <!-- Présentation de la pharmacie -->
+                    <HBox alignment="CENTER" spacing="36" maxWidth="1180" styleClass="hero-section">
+                        <padding><Insets top="42" right="46" bottom="42" left="46"/></padding>
 
-                    <HBox alignment="CENTER" spacing="10" maxWidth="700" styleClass="search-container">
-                        <TextField fx:id="txtRecherche" promptText="Rechercher un médicament..." prefHeight="48" HBox.hgrow="ALWAYS" styleClass="public-search-field"/>
-                        <Button text="Rechercher" onAction="#rechercherMedicament" prefHeight="48" styleClass="search-button"/>
+                        <VBox alignment="CENTER_LEFT" spacing="16" HBox.hgrow="ALWAYS" maxWidth="1.7976931348623157E308">
+                            <Label text="VOTRE PHARMACIE DE PROXIMITÉ" styleClass="hero-eyebrow"/>
+                            <Label text="Votre santé, notre priorité." styleClass="hero-title" wrapText="true"/>
+                            <Label text="Smart Pharmacy vous accueille dans un espace pensé pour vous : conseils personnalisés, médicaments disponibles en temps réel et réservation en ligne simple et rapide." styleClass="hero-subtitle" wrapText="true"/>
+                            <HBox spacing="12">
+                                <Button text="Rechercher un médicament" onAction="#focusRecherche" styleClass="hero-button"/>
+                                <Button text="Découvrir nos services" onAction="#rechercherMedicament" styleClass="hero-button-ghost"/>
+                            </HBox>
+                            <HBox spacing="28" styleClass="hero-points">
+                                <VBox spacing="2">
+                                    <Label text="7j/7" styleClass="hero-point-value"/>
+                                    <Label text="À votre service" styleClass="hero-point-label"/>
+                                </VBox>
+                                <VBox spacing="2">
+                                    <Label text="24h/24" styleClass="hero-point-value"/>
+                                    <Label text="Réservation en ligne" styleClass="hero-point-label"/>
+                                </VBox>
+                                <VBox spacing="2">
+                                    <Label text="100%" styleClass="hero-point-value"/>
+                                    <Label text="Conseil personnalisé" styleClass="hero-point-label"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+
+                        <VBox alignment="CENTER" spacing="12" maxWidth="330" minWidth="330" prefWidth="330" styleClass="hero-card">
+                            <StackPane maxHeight="132" maxWidth="132" minHeight="132" minWidth="132" prefHeight="132" prefWidth="132" styleClass="hero-logo-badge">
+                                <ImageView fitHeight="96" fitWidth="96" preserveRatio="true">
+                                    <Image url="@../../../../pictures/logo.png"/>
+                                </ImageView>
+                            </StackPane>
+                            <Label fx:id="labelNomPharmacie" text="Smart Pharmacy" styleClass="hero-card-title" textAlignment="CENTER" wrapText="true"/>
+                            <Label text="Votre pharmacie intelligente" styleClass="hero-card-subtitle"/>
+                            <HBox alignment="CENTER" spacing="8" styleClass="hero-status">
+                                <Region maxHeight="8" maxWidth="8" minHeight="8" minWidth="8" styleClass="status-dot"/>
+                                <Label text="Ouvert 7j/7 · Conseil personnalisé" styleClass="hero-status-text"/>
+                            </HBox>
+                        </VBox>
                     </HBox>
 
-                    <Label text="Médicaments disponibles" styleClass="public-section-title"/>
-
-                    <FlowPane fx:id="conteneurMedicaments" hgap="18" vgap="18" alignment="CENTER"/>
-
-                    <VBox alignment="CENTER" spacing="7" styleClass="public-info-section">
-                        <Label text="Horaires de la pharmacie" styleClass="public-section-title"/>
-                        <Label text="Lundi - Vendredi : 8h00 - 20h00" styleClass="schedule-label"/>
-                        <Label text="Samedi : 8h00 - 18h00" styleClass="schedule-label"/>
-                        <Label text="Dimanche : 9h00 - 13h00" styleClass="schedule-label"/>
+                    <!-- Recherche -->
+                    <VBox alignment="CENTER" spacing="10" maxWidth="900">
+                        <Label text="Trouvez votre médicament" styleClass="public-main-title"/>
+                        <Label text="Recherchez un médicament et vérifiez sa disponibilité en temps réel dans notre pharmacie." styleClass="public-description" textAlignment="CENTER" wrapText="true"/>
+                        <HBox alignment="CENTER" maxWidth="900" prefWidth="900" spacing="10" styleClass="search-container">
+                            <TextField fx:id="txtRecherche" promptText="Rechercher un médicament..." prefHeight="48" HBox.hgrow="ALWAYS" styleClass="public-search-field"/>
+                            <ComboBox fx:id="comboCategorie" prefWidth="210" prefHeight="48" promptText="Toutes les catégories" styleClass="public-search-field"/>
+                            <Button text="Rechercher" onAction="#rechercherMedicament" prefHeight="48" styleClass="search-button"/>
+                        </HBox>
                     </VBox>
 
-                    <VBox alignment="CENTER" spacing="7" styleClass="reservation-section">
-                        <Label text="Réserver un médicament" styleClass="public-section-title"/>
-                        <Label text="Réservez un produit pour le retirer en pharmacie. Connexion requise." styleClass="public-description"/>
+                    <!-- Informations pratiques -->
+                    <VBox alignment="CENTER" spacing="8" maxWidth="780">
+                        <Label text="NOTRE PHARMACIE" styleClass="public-eyebrow"/>
+                        <Label text="Une équipe proche de vous" styleClass="public-section-heading" textAlignment="CENTER" wrapText="true"/>
+                        <Label text="Nous mettons notre expertise et notre écoute au service de votre santé. Retrouvez vos médicaments, réservez en ligne et bénéficiez de conseils adaptés à vos besoins." styleClass="public-description" textAlignment="CENTER" wrapText="true"/>
                     </VBox>
+
+                    <HBox alignment="TOP_CENTER" maxWidth="1180" spacing="20">
+                        <VBox maxWidth="1.7976931348623157E308" prefWidth="360" spacing="12" styleClass="info-card" HBox.hgrow="ALWAYS">
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <StackPane styleClass="info-icon">
+                                    <SVGPath content="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" fill="#047857" scaleX="1.5" scaleY="1.5"/>
+                                </StackPane>
+                                <Label text="Horaires d'ouverture" styleClass="info-card-title"/>
+                            </HBox>
+                            <VBox spacing="5" styleClass="info-card-lines">
+                                <Label text="Lundi – Vendredi : 8h00 – 20h00" styleClass="info-card-line"/>
+                                <Label text="Samedi : 8h00 – 18h00" styleClass="info-card-line"/>
+                                <Label text="Dimanche : 9h00 – 13h00" styleClass="info-card-line"/>
+                            </VBox>
+                        </VBox>
+
+                        <VBox maxWidth="1.7976931348623157E308" prefWidth="360" spacing="12" styleClass="info-card" HBox.hgrow="ALWAYS">
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <StackPane styleClass="info-icon">
+                                    <ImageView fitHeight="46" fitWidth="46" preserveRatio="true">
+                                        <Image url="@../../../../pictures/user_2.png"/>
+                                    </ImageView>
+                                </StackPane>
+                                <Label text="Nous trouver" styleClass="info-card-title"/>
+                            </HBox>
+                            <VBox spacing="5" styleClass="info-card-lines">
+                                <Label fx:id="labelAdresse" text="Adresse de la pharmacie" styleClass="info-card-line" wrapText="true"/>
+                                <Label fx:id="labelTelephone" text="Téléphone" styleClass="info-card-line"/>
+                                <Label text="Accueil et conseil en officine" styleClass="info-card-line"/>
+                            </VBox>
+                        </VBox>
+
+                        <VBox maxWidth="1.7976931348623157E308" prefWidth="360" spacing="12" styleClass="info-card" HBox.hgrow="ALWAYS">
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <StackPane styleClass="info-icon">
+                                    <ImageView fitHeight="46" fitWidth="46" preserveRatio="true">
+                                        <Image url="@../../../../pictures/drugs.png"/>
+                                    </ImageView>
+                                </StackPane>
+                                <Label text="Nos services" styleClass="info-card-title"/>
+                            </HBox>
+                            <VBox spacing="5" styleClass="info-card-lines">
+                                <Label text="Conseil pharmaceutique personnalisé" styleClass="info-card-line"/>
+                                <Label text="Réservation en ligne 24h/24" styleClass="info-card-line"/>
+                                <Label text="Gestion de vos ordonnances" styleClass="info-card-line"/>
+                            </VBox>
+                        </VBox>
+                    </HBox>
+
+                    <!-- Catalogue -->
+                    <VBox maxWidth="1180" spacing="14">
+                        <HBox alignment="CENTER_LEFT" spacing="12">
+                            <VBox spacing="2">
+                                <Label text="Médicaments disponibles" styleClass="public-section-title"/>
+                                <Label text="Vérifiez la disponibilité avant votre visite." styleClass="public-description"/>
+                            </VBox>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="labelNombreMedicaments" text="0 produit" styleClass="public-count-badge"/>
+                        </HBox>
+                        <FlowPane fx:id="conteneurMedicaments" alignment="CENTER" hgap="18" vgap="18"/>
+                    </VBox>
+
+                    <!-- Réservation -->
+                    <HBox alignment="CENTER_LEFT" maxWidth="1180" spacing="18" styleClass="reservation-banner">
+                        <padding><Insets top="22" right="26" bottom="22" left="26"/></padding>
+                        <StackPane styleClass="reservation-icon">
+                            <ImageView fitHeight="34" fitWidth="34" preserveRatio="true">
+                                <Image url="@../../../../pictures/drugs.png"/>
+                            </ImageView>
+                        </StackPane>
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Réserver un médicament" styleClass="reservation-title"/>
+                            <Label text="Ajoutez vos produits au panier puis retirez-les en pharmacie. La connexion est requise pour envoyer votre demande." styleClass="reservation-text" wrapText="true"/>
+                        </VBox>
+                        <Button text="Voir le catalogue" onAction="#rechercherMedicament" styleClass="reserve-button"/>
+                    </HBox>
+
+                    <Label text="Smart Pharmacy · Votre santé, notre priorité" styleClass="public-footer"/>
                 </VBox>
             </content>
         </ScrollPane>

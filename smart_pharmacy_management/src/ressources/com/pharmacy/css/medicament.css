@@ -5,3 +5,11 @@
     -fx-font-size: 13px;
     -fx-text-fill: #9ca3af;
 }
+
+.image-apercu {
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 12;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 12;
+    -fx-padding: 4;
+}

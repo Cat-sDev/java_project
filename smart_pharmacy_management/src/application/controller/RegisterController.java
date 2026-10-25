@@ -3,6 +3,7 @@ package application.controller;
 import application.exception.DAOException;
 import application.model.Client;
 import application.service.ClientService;
+import application.service.JournalActiviteService;
 import application.util.SceneUtil;
 import application.util.SessionManager;
 
@@ -22,6 +23,7 @@ public class RegisterController {
     @FXML private Button boutonCreer;
 
     private final ClientService clientService = new ClientService();
+    private final JournalActiviteService journalActiviteService = new JournalActiviteService();
 
     @FXML
     private void creerCompte() {
@@ -42,6 +44,7 @@ public class RegisterController {
             Client clientCree = clientService.inscrire(client);
 
             SessionManager.connecter(clientCree);
+            journalActiviteService.enregistrer("Inscription client");
 
             SceneUtil.afficher(SceneUtil.stageDe(boutonCreer),
                     SceneUtil.BASE_FXML + "public_home.fxml", "Espace public");

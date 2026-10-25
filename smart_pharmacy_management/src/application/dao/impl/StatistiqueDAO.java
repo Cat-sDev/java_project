@@ -16,6 +16,13 @@ public interface StatistiqueDAO {
     int nombreClients();
 
     /**
+     * Clients ayant effectué au moins une vente. C'est ce chiffre qui correspond
+     * à l'indicateur « clients actifs » : COUNT(*) sur CLIENT compterait tous les
+     * comptes enregistrés, y compris ceux qui n'ont jamais acheté.
+     */
+    int nombreClientsAcheteurs();
+
+    /**
      * Agrège les ventes par jour sur une fenêtre de nombreJours jours qui se
      * termine aujourd'hui. Les journées sans vente n'apparaissent pas dans le
      * résultat : à l'appelant de compléter la série.

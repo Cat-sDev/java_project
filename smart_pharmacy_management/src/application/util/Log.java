@@ -3,12 +3,6 @@ package application.util;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Journalisation très légère sur la console (aucune dépendance).
- *
- * <p>Désactivable au lancement : {@code -Dlog.verbose=false}.
- * Niveaux : navigation de fenêtres (page), actions (info), erreurs (erreur).
- */
 public final class Log {
 
     private static final boolean ACTIF =

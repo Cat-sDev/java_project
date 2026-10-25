@@ -4,18 +4,21 @@ import application.exception.DAOException;
 import application.model.Client;
 import application.model.DetailVente;
 import application.model.Medicament;
+import application.model.Ordonnance;
 import application.model.Reservation;
 import application.model.ResumeDemandesClient;
 import application.model.Stock;
 import application.model.Vente;
 import application.service.ClientService;
 import application.service.MedicamentService;
+import application.service.OrdonnanceService;
 import application.service.ReservationService;
 import application.service.StockService;
 import application.service.SuiviDemandes;
 import application.service.VenteService;
 
 import application.util.AlertUtil;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -32,12 +35,14 @@ import javafx.util.StringConverter;
 import javafx.util.converter.IntegerStringConverter;
 
 import java.net.URL;
+import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 import java.util.ResourceBundle;
 
 public class VenteController implements Initializable {
@@ -65,6 +70,7 @@ public class VenteController implements Initializable {
     @FXML private TableColumn<Reservation, String> colDemandeType;
     @FXML private TableColumn<Reservation, Number> colDemandeQuantite;
     @FXML private TableColumn<Reservation, String> colDemandeDate;
+    @FXML private Button boutonVoirOrdonnance;
     @FXML private Button boutonConfirmer;
     @FXML private Button boutonRefuser;
 
@@ -84,6 +90,7 @@ public class VenteController implements Initializable {
     private final MedicamentService medicamentService = new MedicamentService();
     private final StockService stockService = new StockService();
     private final ReservationService reservationService = new ReservationService();
+    private final OrdonnanceService ordonnanceService = new OrdonnanceService();
     private final VenteService venteService = new VenteService();
 
     private final ObservableList<Reservation> demandesEnAttente = FXCollections.observableArrayList();
@@ -178,6 +185,7 @@ public class VenteController implements Initializable {
 
         tableDemandes.getSelectionModel().selectedItemProperty().addListener((obs, ancien, nouveau) -> {
             boolean aucuneSelection = nouveau == null;
+            boutonVoirOrdonnance.setDisable(aucuneSelection || nouveau.getIdOrdonnance() == null);
             boutonConfirmer.setDisable(aucuneSelection);
             boutonRefuser.setDisable(aucuneSelection);
         });
@@ -204,8 +212,16 @@ public class VenteController implements Initializable {
 
         try {
             demandesEnAttente.setAll(reservationService.trouverEnAttente(client));
+            List<Reservation> confirmees = reservationService.trouverConfirmees(client);
+            Set<Integer> idsConfirmees = new HashSet<>();
+            for (Reservation confirmee : confirmees) {
+                idsConfirmees.add(confirmee.getIdReservation());
+            }
+            demandesConfirmeesChargees.removeIf(d -> !idsConfirmees.contains(d.getIdReservation()));
+            panier.removeIf(l -> l.getSource() != null
+                    && !idsConfirmees.contains(l.getSource().getIdReservation()));
 
-            for (Reservation confirmee : reservationService.trouverConfirmees(client)) {
+            for (Reservation confirmee : confirmees) {
                 boolean dejaCharge = demandesConfirmeesChargees.stream()
                         .anyMatch(d -> d.getIdReservation().equals(confirmee.getIdReservation()));
                 if (!dejaCharge) {
@@ -228,11 +244,24 @@ public class VenteController implements Initializable {
 
         boolean ordonnanceVerifiee = false;
         if ("Ordonnance".equals(selection.getMedicament().getTypeVente())) {
-            if (!AlertUtil.confirmer("\"" + selection.getMedicament().getNomMedicament()
+            if (selection.getIdOrdonnance() != null) {
+                try {
+                    Ordonnance ordonnance = ordonnanceService.trouverParId(selection.getIdOrdonnance());
+                    if (!Ordonnance.STATUT_VALIDEE.equals(ordonnance.getStatut())) {
+                        AlertUtil.avertissement("Consultez et validez l'ordonnance avec le bouton "
+                                + "« Voir l'ordonnance » avant de confirmer cette demande.");
+                        return;
+                    }
+                } catch (DAOException e) {
+                    AlertUtil.erreur(e.getMessage());
+                    return;
+                }
+            } else if (!AlertUtil.confirmer("\"" + selection.getMedicament().getNomMedicament()
                     + "\" nécessite une ordonnance.\nAvez-vous vérifié l'ordonnance du client ?")) {
                 return;
+            } else {
+                ordonnanceVerifiee = true;
             }
-            ordonnanceVerifiee = true;
         }
 
         try {
@@ -242,6 +271,53 @@ public class VenteController implements Initializable {
         } catch (DAOException e) {
             AlertUtil.erreur(e.getMessage());
         }
+    }
+
+    @FXML
+    private void voirOrdonnance() {
+        Reservation selection = tableDemandes.getSelectionModel().getSelectedItem();
+        if (selection == null || selection.getIdOrdonnance() == null) return;
+
+        try {
+            Ordonnance ordonnance = ordonnanceService.trouverParId(selection.getIdOrdonnance());
+            Path fichier = ordonnanceService.creerFichierTemporaire(ordonnance);
+            ouvrirFichier(fichier);
+
+            if (Ordonnance.STATUT_EN_ATTENTE.equals(ordonnance.getStatut())) {
+                if (AlertUtil.confirmer("L'ordonnance de " + ordonnance.getNomOriginal()
+                        + " est-elle valide ?\nOui : la valider pour confirmer les demandes concernées.")) {
+                    ordonnanceService.valider(ordonnance.getIdOrdonnance());
+                    AlertUtil.succes("Ordonnance validée.");
+                } else if (AlertUtil.confirmer("Marquer cette ordonnance comme refusée ?\n"
+                        + "Les demandes concernées ne pourront plus être confirmées.")) {
+                    ordonnanceService.refuser(ordonnance.getIdOrdonnance());
+                    AlertUtil.avertissement("Ordonnance refusée. Refusez maintenant les demandes concernées.");
+                }
+            }
+        } catch (DAOException e) {
+            AlertUtil.erreur(e.getMessage());
+        } catch (Exception e) {
+            AlertUtil.erreur("Impossible d'ouvrir l'ordonnance : " + e.getMessage());
+        }
+    }
+
+    private void ouvrirFichier(Path fichier) {
+        if (!java.awt.Desktop.isDesktopSupported()
+                || !java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.OPEN)) {
+            AlertUtil.info("Ordonnance enregistrée ici :\n" + fichier.toAbsolutePath());
+            return;
+        }
+
+        Thread ouvreur = new Thread(() -> {
+            try {
+                java.awt.Desktop.getDesktop().open(fichier.toFile());
+            } catch (Exception e) {
+                Platform.runLater(() -> AlertUtil.erreur("Impossible d'ouvrir l'ordonnance : "
+                        + e.getMessage()));
+            }
+        }, "ouverture-ordonnance");
+        ouvreur.setDaemon(true);
+        ouvreur.start();
     }
 
     @FXML

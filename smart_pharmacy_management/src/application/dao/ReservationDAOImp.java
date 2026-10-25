@@ -4,6 +4,7 @@ import application.dao.impl.ReservationDAO;
 import application.exception.DAOException;
 import application.model.Client;
 import application.model.Medicament;
+import application.model.Ordonnance;
 import application.model.Reservation;
 import application.model.ResumeDemandesClient;
 import application.util.DatabaseConnection;
@@ -15,20 +16,32 @@ import java.util.List;
 
 public class ReservationDAOImp implements ReservationDAO {
 
-    private static final String COLONNES = "IDRES, IDMED, IDCL, DATERES, QUANTITE, STATUT";
+    private static final String COLONNES = "IDRES, IDMED, IDCL, DATERES, QUANTITE, STATUT, IDORD";
 
     private final ClientDAOImpl clientDAO = new ClientDAOImpl();
     private final MedicamentDAOImp medicamentDAO = new MedicamentDAOImp();
+    private final OrdonnanceDAOImp ordonnanceDAO = new OrdonnanceDAOImp();
 
     // Un panier client = plusieurs lignes insérées dans UNE transaction (tout ou rien).
     @Override
     public void ajouter(List<Reservation> reservations) {
-        String sql = "INSERT INTO RESERVATION (IDMED, IDCL, DATERES, QUANTITE, STATUT) VALUES (?, ?, ?, ?, ?)";
+        ajouter(reservations, null);
+    }
+
+    @Override
+    public void ajouter(List<Reservation> reservations, Ordonnance ordonnance) {
+        String sql = "INSERT INTO RESERVATION "
+                + "(IDMED, IDCL, DATERES, QUANTITE, STATUT, IDORD) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
         Timestamp maintenant = new Timestamp(System.currentTimeMillis());
 
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
+                if (ordonnance != null) {
+                    ordonnanceDAO.ajouterAvecConnexion(conn, ordonnance);
+                }
+
                 for (Reservation reservation : reservations) {
                     if (reservation.getDateReservation() == null) {
                         reservation.setDateReservation(maintenant);
@@ -39,10 +52,16 @@ public class ReservationDAOImp implements ReservationDAO {
                         ps.setTimestamp(3, reservation.getDateReservation());
                         ps.setInt(4, reservation.getQuantite());
                         ps.setString(5, reservation.getStatut());
+                        if (ordonnance == null) {
+                            ps.setNull(6, Types.INTEGER);
+                        } else {
+                            ps.setInt(6, ordonnance.getIdOrdonnance());
+                        }
                         ps.executeUpdate();
                         try (ResultSet keys = ps.getGeneratedKeys()) {
                             if (keys.next()) reservation.setIdReservation(keys.getInt(1));
                         }
+                        reservation.setIdOrdonnance(ordonnance == null ? null : ordonnance.getIdOrdonnance());
                     }
                 }
                 conn.commit();
@@ -92,6 +111,22 @@ public class ReservationDAOImp implements ReservationDAO {
                 throw new DAOException("La demande n°" + reservation.getIdReservation()
                         + " n'est plus « " + statutAttendu + " » : elle a déjà été traitée.");
             }
+        }
+    }
+
+    @Override
+    public int annulerExpirees(Timestamp limite) {
+        String sql = "UPDATE RESERVATION SET STATUT = ? "
+                + "WHERE STATUT IN (?, ?) AND DATERES IS NOT NULL AND DATERES <= ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, Reservation.STATUT_ANNULEE);
+            ps.setString(2, Reservation.STATUT_EN_ATTENTE);
+            ps.setString(3, Reservation.STATUT_CONFIRMEE);
+            ps.setTimestamp(4, limite);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de l'annulation des réservations expirées", e);
         }
     }
 
@@ -179,6 +214,10 @@ public class ReservationDAOImp implements ReservationDAO {
         reservation.setIdReservation(rs.getInt("IDRES"));
         reservation.setDateReservation(rs.getTimestamp("DATERES"));
         reservation.setStatut(rs.getString("STATUT"));
+        int idOrdonnance = rs.getInt("IDORD");
+        if (!rs.wasNull()) {
+            reservation.setIdOrdonnance(idOrdonnance);
+        }
         return reservation;
     }
 }

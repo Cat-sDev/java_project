@@ -106,6 +106,41 @@
                     </graphic>
                 </Hyperlink>
 
+                <Hyperlink fx:id="linkMesReservations" styleClass="hl-item" text="Mes réservations" onAction="#loadMesReservations"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image><Image url="@../../../../pictures/calendar.png" /></image>
+                        </ImageView>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkMesAchats" styleClass="hl-item" text="Mes achats" onAction="#loadMesAchats"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image><Image url="@../../../../pictures/invoice.png" /></image>
+                        </ImageView>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkProfilClient" styleClass="hl-item" text="Mon profil" onAction="#loadProfilClient"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image><Image url="@../../../../pictures/user_2.png" /></image>
+                        </ImageView>
+                    </graphic>
+                </Hyperlink>
+
+                <Hyperlink fx:id="linkCatalogue" styleClass="hl-item" text="Catalogue" onAction="#retourCatalogue"
+                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                    <graphic>
+                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image><Image url="@../../../../pictures/drugs.png" /></image>
+                        </ImageView>
+                    </graphic>
+                </Hyperlink>
                 <Hyperlink fx:id="linkUtilisateurs" styleClass="hl-item" text="Utilisateurs" onAction="#loadUtilisateurs"
                            contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
                     <graphic>

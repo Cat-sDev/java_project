@@ -27,6 +27,7 @@
     <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
         <TableView fx:id="tableMedicaments" styleClass="data-table" VBox.vgrow="ALWAYS">
             <columns>
+                <TableColumn fx:id="colImage" prefWidth="70.0" text="Image" styleClass="col-centrer" />
                 <TableColumn fx:id="colNom" prefWidth="180.0" text="Nom" styleClass="col-texte" />
                 <TableColumn fx:id="colCategorie" prefWidth="130.0" text="Catégorie" styleClass="col-texte" />
                 <TableColumn fx:id="colFournisseur" prefWidth="150.0" text="Fournisseur" styleClass="col-texte" />

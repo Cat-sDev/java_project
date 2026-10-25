@@ -1,5 +1,6 @@
 package application.controller;
 
+import application.exception.DAOException;
 import application.model.Utilisateur;
 import application.service.AuthService;
 import application.service.JournalActiviteService;
@@ -47,7 +48,14 @@ public class LoginController implements Initializable {
             return;
         }
 
-        Utilisateur utilisateur = authService.seConnecter(email, motDePasse);
+        Utilisateur utilisateur;
+        try {
+            utilisateur = authService.seConnecter(email, motDePasse);
+        } catch (DAOException e) {
+            Log.alerte("Connexion refusée : " + email + " — " + e.getMessage());
+            afficherErreur(e.getMessage());
+            return;
+        }
 
         if (utilisateur == null) {
             Log.alerte("Échec de connexion (identifiant ou mot de passe incorrect) : \"" + email + "\"");

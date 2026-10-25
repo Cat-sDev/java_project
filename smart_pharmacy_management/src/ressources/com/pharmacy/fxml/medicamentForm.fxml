@@ -7,6 +7,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -30,6 +31,21 @@
             </font></Label>
             <Label alignment="CENTER" styleClass="form-subtitle" text="Renseignez les informations du médicament" textAlignment="CENTER" />
         </VBox>
+
+        <!-- Image du médicament -->
+        <HBox alignment="CENTER_LEFT" spacing="18">
+            <StackPane prefHeight="100.0" prefWidth="100.0" styleClass="image-apercu">
+                <ImageView fx:id="apercuImage" fitHeight="92.0" fitWidth="92.0" preserveRatio="true" smooth="true" />
+            </StackPane>
+            <VBox spacing="8">
+                <Label styleClass="field-label" text="Image du médicament" />
+                <HBox spacing="10">
+                    <Button onAction="#choisirImage" styleClass="btn-secondary" text="Choisir une image" />
+                    <Button fx:id="boutonRetirerImage" onAction="#retirerImage" styleClass="btn-secondary" text="Retirer" />
+                </HBox>
+                <Label fx:id="labelImage" styleClass="hint-label" text="PNG, JPG, GIF ou BMP — 5 Mo maximum." />
+            </VBox>
+        </HBox>
 
         <!-- Champs du formulaire -->
         <GridPane hgap="20" vgap="18">
