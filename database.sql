@@ -27,7 +27,11 @@ drop table if exists MOUVEMENT;
 
 drop table if exists PHARMACIEN;
 
+drop table if exists ORDONNANCE;
+
 drop table if exists RESERVATION;
+
+drop table if exists LOTRESERVATION;
 
 drop table if exists STOCK;
 
@@ -152,6 +156,7 @@ create table MEDICAMENT
    DATEEXPIRATION       date,
    DATEFABRICATION      date,
    TYPEVENTE            longtext,
+   IMAGE                varchar(255),
    primary key (IDMED),
 
     constraint CHK_PRIX_COM check (PRIXVENTE >= PRIXACHAT),
@@ -180,7 +185,37 @@ create table PHARMACIEN
    IDUTIL               int not null,
    NUMEROORDRE          varchar(15),
    DATEEMBAUCHE         date,
+   SUSPENDU             tinyint(1) not null default 0,
    primary key (IDUTIL)
+);
+
+/*==============================================================*/
+/* Table : ORDONNANCE                                           */
+/*==============================================================*/
+create table ORDONNANCE
+(
+   IDORD                int not null AUTO_INCREMENT,
+   IDCL                 int not null,
+   NOMORIGINAL          varchar(255) not null,
+   TYPEMIME             varchar(100) not null,
+   TAILLE               bigint not null,
+   CONTENU              longblob not null,
+   DATEUPLOAD           timestamp not null default current_timestamp,
+   STATUT               varchar(20) not null default 'En attente',
+   IDPHARMACIEN         int,
+   DATECONTROLE         timestamp null,
+   primary key (IDORD)
+);
+
+/*==============================================================*/
+/* Table : LOTRESERVATION                                       */
+/*==============================================================*/
+create table LOTRESERVATION
+(
+   IDLOT                int not null AUTO_INCREMENT,
+   IDCL                 int not null,
+   DATERES              timestamp not null default current_timestamp,
+   primary key (IDLOT)
 );
 
 /*==============================================================*/
@@ -189,11 +224,13 @@ create table PHARMACIEN
 create table RESERVATION
 (
    IDRES                int not null AUTO_INCREMENT,
+   IDLOT                int not null,
    IDMED                int not null,
    IDCL                 int not null,
    DATERES              timestamp,
    QUANTITE             int,
    STATUT               longtext,
+   IDORD                int,
    primary key (IDRES)
 );
 
@@ -253,11 +290,26 @@ alter table PHARMACIEN add constraint FK_HERITAGE_2 foreign key (IDUTIL)
 alter table CLIENT add constraint FK_HERITAGE_3 foreign key (IDUTIL)
       references UTILISATEUR (IDUTIL) on delete restrict on update restrict;
 
+alter table ORDONNANCE add constraint FK_ORD_CLIENT foreign key (IDCL)
+      references CLIENT (IDCL) on delete restrict on update restrict;
+
+alter table ORDONNANCE add constraint FK_ORD_PHARMACIEN foreign key (IDPHARMACIEN)
+      references PHARMACIEN (IDUTIL) on delete restrict on update restrict;
+
+alter table LOTRESERVATION add constraint FK_LOT_CLIENT foreign key (IDCL)
+      references CLIENT (IDCL) on delete restrict on update restrict;
+
+alter table RESERVATION add constraint FK_RES_LOT foreign key (IDLOT)
+      references LOTRESERVATION (IDLOT) on delete restrict on update restrict;
+
 alter table RESERVATION add constraint FK_DEMANDE foreign key (IDCL)
       references CLIENT (IDCL) on delete restrict on update restrict;
 
 alter table RESERVATION add constraint FK_RESERVER foreign key (IDMED)
       references MEDICAMENT (IDMED) on delete restrict on update restrict;
+
+alter table RESERVATION add constraint FK_RES_ORD foreign key (IDORD)
+      references ORDONNANCE (IDORD) on delete set null on update restrict;
 
 alter table STOCK add constraint FK_POSSEDE foreign key (IDMED)
       references MEDICAMENT (IDMED) on delete restrict on update restrict;
