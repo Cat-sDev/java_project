@@ -25,7 +25,10 @@
             </ImageView>
 
             <VBox spacing="2">
-                <Label text="Smart Pharmacy" styleClass="public-logo-title"/>
+                <HBox alignment="BOTTOM_LEFT" spacing="7">
+                    <Label text="Rahma" styleClass="public-brand-name"/>
+                    <Label text="PHARMACIE" styleClass="public-brand-label"/>
+                </HBox>
                 <Label text="Votre pharmacie intelligente" styleClass="public-logo-subtitle"/>
             </VBox>
 
@@ -58,7 +61,7 @@
                         <VBox alignment="CENTER_LEFT" spacing="16" HBox.hgrow="ALWAYS" maxWidth="1.7976931348623157E308">
                             <Label text="VOTRE PHARMACIE DE PROXIMITÉ" styleClass="hero-eyebrow"/>
                             <Label text="Votre santé, notre priorité." styleClass="hero-title" wrapText="true"/>
-                            <Label text="Smart Pharmacy vous accueille dans un espace pensé pour vous : conseils personnalisés, médicaments disponibles en temps réel et réservation en ligne simple et rapide." styleClass="hero-subtitle" wrapText="true"/>
+                            <Label text="Rahma Pharmacie vous accueille dans un espace pensé pour vous : conseils personnalisés, médicaments disponibles en temps réel et réservation en ligne simple et rapide." styleClass="hero-subtitle" wrapText="true"/>
                             <HBox spacing="12">
                                 <Button text="Rechercher un médicament" onAction="#focusRecherche" styleClass="hero-button"/>
                                 <Button text="Découvrir nos services" onAction="#rechercherMedicament" styleClass="hero-button-ghost"/>
@@ -85,7 +88,8 @@
                                     <Image url="@../../../../pictures/logo.png"/>
                                 </ImageView>
                             </StackPane>
-                            <Label fx:id="labelNomPharmacie" text="Smart Pharmacy" styleClass="hero-card-title" textAlignment="CENTER" wrapText="true"/>
+                            <Label fx:id="labelNomPharmacie" text="Rahma Pharmacie" styleClass="hero-card-title" textAlignment="CENTER" wrapText="true"/>
+                            <Region maxHeight="2.0" maxWidth="46.0" minHeight="2.0" minWidth="46.0" styleClass="hero-card-rule"/>
                             <Label text="Votre pharmacie intelligente" styleClass="hero-card-subtitle"/>
                             <HBox alignment="CENTER" spacing="8" styleClass="hero-status">
                                 <Region maxHeight="8" maxWidth="8" minHeight="8" minWidth="8" styleClass="status-dot"/>
@@ -164,8 +168,8 @@
                     <VBox maxWidth="1180" spacing="14">
                         <HBox alignment="CENTER_LEFT" spacing="12">
                             <VBox spacing="2">
-                                <Label text="Médicaments disponibles" styleClass="public-section-title"/>
-                                <Label text="Vérifiez la disponibilité avant votre visite." styleClass="public-description"/>
+                                <Label text="Médicaments en vente libre" styleClass="public-section-title"/>
+                                <Label text="Sélection disponible sans ordonnance, à réserver en ligne." styleClass="public-description"/>
                             </VBox>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Label fx:id="labelNombreMedicaments" text="0 produit" styleClass="public-count-badge"/>
@@ -188,7 +192,7 @@
                         <Button text="Voir le catalogue" onAction="#rechercherMedicament" styleClass="reserve-button"/>
                     </HBox>
 
-                    <Label text="Smart Pharmacy · Votre santé, notre priorité" styleClass="public-footer"/>
+                    <Label text="Rahma Pharmacie · Votre santé, notre priorité" styleClass="public-footer"/>
                 </VBox>
             </content>
         </ScrollPane>

@@ -27,7 +27,7 @@ public final class PharmacyConfig {
         } catch (IOException e) {
             // Pas bloquant : l'en-tête de facture restera vide plutôt que planter l'appli.
         }
-        nom = props.getProperty("pharmacie.nom", "Pharmacie");
+        nom = props.getProperty("pharmacie.nom", "Rahma Pharmacie");
         adresse = props.getProperty("pharmacie.adresse", "");
         telephone = props.getProperty("pharmacie.telephone", "");
     }

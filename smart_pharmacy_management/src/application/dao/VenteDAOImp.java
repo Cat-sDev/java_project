@@ -12,10 +12,22 @@ import java.util.List;
 
 public class VenteDAOImp implements VenteDAO {
 
+    private static final String SELECT_VENTES =
+            "SELECT v.IDVENT, v.DATEVENTE, v.MONTANTTOTAL, "
+                    + "c.IDCL, c.ADRESSE, "
+                    + "cu.IDUTIL AS CL_IDUTIL, cu.PRENOM AS CL_PRENOM, cu.NOM AS CL_NOM, "
+                    + "cu.EMAIL AS CL_EMAIL, cu.TELEPHONE AS CL_TELEPHONE, cu.MOTDEPASS AS CL_MOTDEPASS, "
+                    + "p.IDUTIL AS PH_IDUTIL, pu.PRENOM AS PH_PRENOM, pu.NOM AS PH_NOM, "
+                    + "pu.EMAIL AS PH_EMAIL, pu.TELEPHONE AS PH_TELEPHONE, pu.MOTDEPASS AS PH_MOTDEPASS, "
+                    + "p.NUMEROORDRE, p.DATEEMBAUCHE, p.SUSPENDU "
+                    + "FROM VENTE v "
+                    + "JOIN CLIENT c ON v.IDCL = c.IDCL "
+                    + "JOIN UTILISATEUR cu ON c.IDUTIL = cu.IDUTIL "
+                    + "JOIN PHARMACIEN p ON v.IDUTIL = p.IDUTIL "
+                    + "JOIN UTILISATEUR pu ON p.IDUTIL = pu.IDUTIL ";
+
     private final StockDAOImp stockDAOImp = new StockDAOImp();
     private final ReservationDAOImp reservationDAO = new ReservationDAOImp();
-    private final ClientDAOImpl clientDAO = new ClientDAOImpl();
-    private final PharmacienDAOImp pharmacienDAO = new PharmacienDAOImp();
     private final MedicamentDAOImp medicamentDAO = new MedicamentDAOImp();
 
     @Override
@@ -107,7 +119,7 @@ public class VenteDAOImp implements VenteDAO {
 
     @Override
     public Vente trouverParId(Integer idVente) {
-        String sql = "SELECT IDVENT, IDCL, IDUTIL, DATEVENTE, MONTANTTOTAL FROM VENTE WHERE IDVENT = ?";
+        String sql = SELECT_VENTES + "WHERE v.IDVENT = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, idVente);
@@ -121,21 +133,18 @@ public class VenteDAOImp implements VenteDAO {
 
     @Override
     public List<Vente> trouverTous() {
-        return executerRequeteVentes(
-                "SELECT IDVENT, IDCL, IDUTIL, DATEVENTE, MONTANTTOTAL FROM VENTE ORDER BY DATEVENTE DESC", null);
+        return executerRequeteVentes(SELECT_VENTES + "ORDER BY v.DATEVENTE DESC", null);
     }
 
     @Override
     public List<Vente> trouverParClient(Integer idClient) {
         return executerRequeteVentes(
-                "SELECT IDVENT, IDCL, IDUTIL, DATEVENTE, MONTANTTOTAL FROM VENTE WHERE IDCL = ? ORDER BY DATEVENTE DESC",
-                idClient);
+                SELECT_VENTES + "WHERE v.IDCL = ? ORDER BY v.DATEVENTE DESC", idClient);
     }
 
     @Override
     public List<Vente> trouverParPeriode(Date debut, Date fin) {
-        String sql = "SELECT IDVENT, IDCL, IDUTIL, DATEVENTE, MONTANTTOTAL FROM VENTE "
-                + "WHERE DATEVENTE BETWEEN ? AND ? ORDER BY DATEVENTE DESC";
+        String sql = SELECT_VENTES + "WHERE v.DATEVENTE BETWEEN ? AND ? ORDER BY v.DATEVENTE DESC";
         List<Vente> ventes = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -189,8 +198,27 @@ public class VenteDAOImp implements VenteDAO {
     }
 
     private Vente mapResultSetToVente(ResultSet rs) throws SQLException {
-        Client client = clientDAO.trouverParId(rs.getInt("IDCL"));
-        Pharmacien pharmacien = pharmacienDAO.trouverParId(rs.getInt("IDUTIL"));
+        Client client = new Client();
+        client.setIdUser(rs.getInt("CL_IDUTIL"));
+        client.setIdClient(rs.getInt("IDCL"));
+        client.setPrenom(rs.getString("CL_PRENOM"));
+        client.setNom(rs.getString("CL_NOM"));
+        client.setEmail(rs.getString("CL_EMAIL"));
+        client.setTelephone(rs.getString("CL_TELEPHONE"));
+        client.setMotDePasse(rs.getString("CL_MOTDEPASS"));
+        client.setAdresse(rs.getString("ADRESSE"));
+
+        Pharmacien pharmacien = new Pharmacien();
+        pharmacien.setIdUser(rs.getInt("PH_IDUTIL"));
+        pharmacien.setPrenom(rs.getString("PH_PRENOM"));
+        pharmacien.setNom(rs.getString("PH_NOM"));
+        pharmacien.setEmail(rs.getString("PH_EMAIL"));
+        pharmacien.setTelephone(rs.getString("PH_TELEPHONE"));
+        pharmacien.setMotDePasse(rs.getString("PH_MOTDEPASS"));
+        pharmacien.setNumeroOrdre(rs.getString("NUMEROORDRE"));
+        pharmacien.setDateDEmbauche(rs.getDate("DATEEMBAUCHE"));
+        pharmacien.setSuspendu(rs.getBoolean("SUSPENDU"));
+
         Vente vente = new Vente(client, rs.getTimestamp("DATEVENTE"), rs.getDouble("MONTANTTOTAL"));
         vente.setIdVente(rs.getInt("IDVENT"));
         vente.setPharmacien(pharmacien);

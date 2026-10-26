@@ -76,9 +76,9 @@ public class StockService {
     public String niveauStock(Stock stock) {
         int quantite = stock.getQuantiteStockDisponible();
         int seuil = stock.getMedicament().getSeuilMinimalMedicament();
-        if (quantite == 0) return "🔴 Rupture";
-        if (quantite <= seuil) return "🟠 Stock faible";
-        return "🟢 Disponible";
+        if (quantite == 0) return "Rupture";
+        if (quantite <= seuil) return "Stock faible";
+        return "Disponible";
     }
 
     private void validerQuantite(int quantite) {

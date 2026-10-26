@@ -118,9 +118,14 @@
 }
 
 .hero-card-title {
-    -fx-font-size: 20px;
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
     -fx-text-fill: #064e3b;
+}
+
+.hero-card-rule {
+    -fx-background-color: #d4af37;
+    -fx-background-radius: 2;
 }
 
 .hero-card-subtitle {
@@ -250,10 +255,17 @@
     -fx-padding: 8 0 0 0;
 }
 
-.public-logo-title {
-    -fx-font-size: 18px;
+.public-brand-name {
+    -fx-font-size: 24px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1f2937;
+    -fx-text-fill: #064e3b;
+}
+
+.public-brand-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #a16207;
+    -fx-padding: 0 0 3 0;
 }
 
 .public-logo-subtitle {

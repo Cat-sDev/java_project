@@ -99,13 +99,13 @@ public class MedicamentService {
         long expiration = medicament.getDateDExpirationMedicament().getTime();
 
         if (expiration < aujourdHui) {
-            return "🔴 Expiré";
+            return "Expiré";
         }
         long joursRestants = TimeUnit.MILLISECONDS.toDays(expiration - aujourdHui);
         if (joursRestants <= JOURS_ALERTE_EXPIRATION) {
-            return "\uD83D\uDFE1 Expiration proche";
+            return "Expiration proche";
         }
-        return "🟢 Valide";
+        return "Valide";
     }
 
 

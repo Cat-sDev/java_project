@@ -21,7 +21,10 @@
                         </ImageView>
                     </children>
                 </StackPane>
-                <Label styleClass="sidebar-title" text="Smart Pharmacy" />
+                <VBox spacing="0">
+                    <Label styleClass="sidebar-brand-name" text="Rahma" />
+                    <Label styleClass="sidebar-brand-label" text="PHARMACIE" />
+                </VBox>
             </HBox>
 
             <VBox spacing="4">
@@ -133,7 +136,7 @@
                     </graphic>
                 </Hyperlink>
 
-                <Hyperlink fx:id="linkCatalogue" styleClass="hl-item" text="Catalogue" onAction="#retourCatalogue"
+                <Hyperlink fx:id="linkCatalogue" styleClass="hl-item" text="Catalogue" onAction="#loadCatalogueClient"
                            contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
                     <graphic>
                         <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">

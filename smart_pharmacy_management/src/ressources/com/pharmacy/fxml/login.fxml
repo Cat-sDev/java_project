@@ -8,6 +8,7 @@
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <StackPane fx:id="rootPane" prefHeight="1080.0" prefWidth="1480.0" styleClass="root-background" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.LoginController">
@@ -20,11 +21,18 @@
                 <Image url="@../../../../pictures/logo.png"/>
             </ImageView>
         </StackPane>
-        <Label styleClass="app-title" text="Smart Pharmacy">
-            <VBox.margin>
-                <Insets top="15.0"/>
-            </VBox.margin>
-        </Label>
+        <VBox alignment="CENTER" spacing="1">
+            <padding>
+                <Insets bottom="6.0" top="15.0"/>
+            </padding>
+            <Label styleClass="app-brand-name" text="Rahma"/>
+            <Label styleClass="app-brand-label" text="PHARMACIE"/>
+            <Region maxHeight="2.0" maxWidth="36.0" minHeight="2.0" minWidth="36.0" styleClass="app-brand-rule">
+                <VBox.margin>
+                    <Insets top="5.0"/>
+                </VBox.margin>
+            </Region>
+        </VBox>
         <Label styleClass="app-subtitle" text="Connexion à votre compte"/>
         <VBox spacing="6" styleClass="field-block">
             <VBox.margin>

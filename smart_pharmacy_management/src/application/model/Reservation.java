@@ -11,6 +11,7 @@ public class Reservation {
     public static final String STATUT_ANNULEE = "Annulée";
 
     private Integer idReservation;
+    private Integer idLot;
     private Medicament medicament;
     private Client client;
     private Timestamp dateReservation;
@@ -29,6 +30,11 @@ public class Reservation {
 
     public Integer getIdReservation() { return idReservation; }
     public void setIdReservation(Integer idReservation) { this.idReservation = idReservation; }
+    public Integer getIdLot() { return idLot; }
+    public void setIdLot(Integer idLot) { this.idLot = idLot; }
+    public String getNumeroReservation() {
+        return idLot == null ? "R-?" : String.format("R-%05d", idLot);
+    }
     public Medicament getMedicament() { return medicament; }
     public void setMedicament(Medicament medicament) { this.medicament = medicament; }
     public Client getClient() { return client; }

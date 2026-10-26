@@ -16,7 +16,7 @@ import java.util.List;
 
 public class ReservationDAOImp implements ReservationDAO {
 
-    private static final String COLONNES = "IDRES, IDMED, IDCL, DATERES, QUANTITE, STATUT, IDORD";
+    private static final String COLONNES = "IDRES, IDLOT, IDMED, IDCL, DATERES, QUANTITE, STATUT, IDORD";
 
     private final ClientDAOImpl clientDAO = new ClientDAOImpl();
     private final MedicamentDAOImp medicamentDAO = new MedicamentDAOImp();
@@ -30,14 +30,24 @@ public class ReservationDAOImp implements ReservationDAO {
 
     @Override
     public void ajouter(List<Reservation> reservations, Ordonnance ordonnance) {
+        if (reservations == null || reservations.isEmpty()) {
+            throw new DAOException("Aucune ligne de réservation à enregistrer.");
+        }
         String sql = "INSERT INTO RESERVATION "
-                + "(IDMED, IDCL, DATERES, QUANTITE, STATUT, IDORD) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+                + "(IDLOT, IDMED, IDCL, DATERES, QUANTITE, STATUT, IDORD) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         Timestamp maintenant = new Timestamp(System.currentTimeMillis());
+        Integer idClient = reservations.get(0).getClient() == null
+                ? null : reservations.get(0).getClient().getIdClient();
+        if (idClient == null) {
+            throw new DAOException("Client manquant pour la réservation.");
+        }
 
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
+                int idLot = insererLot(conn, idClient, maintenant);
+
                 if (ordonnance != null) {
                     ordonnanceDAO.ajouterAvecConnexion(conn, ordonnance);
                 }
@@ -47,20 +57,22 @@ public class ReservationDAOImp implements ReservationDAO {
                         reservation.setDateReservation(maintenant);
                     }
                     try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-                        ps.setInt(1, reservation.getMedicament().getIdMedicament());
-                        ps.setInt(2, reservation.getClient().getIdClient());
-                        ps.setTimestamp(3, reservation.getDateReservation());
-                        ps.setInt(4, reservation.getQuantite());
-                        ps.setString(5, reservation.getStatut());
+                        ps.setInt(1, idLot);
+                        ps.setInt(2, reservation.getMedicament().getIdMedicament());
+                        ps.setInt(3, reservation.getClient().getIdClient());
+                        ps.setTimestamp(4, reservation.getDateReservation());
+                        ps.setInt(5, reservation.getQuantite());
+                        ps.setString(6, reservation.getStatut());
                         if (ordonnance == null) {
-                            ps.setNull(6, Types.INTEGER);
+                            ps.setNull(7, Types.INTEGER);
                         } else {
-                            ps.setInt(6, ordonnance.getIdOrdonnance());
+                            ps.setInt(7, ordonnance.getIdOrdonnance());
                         }
                         ps.executeUpdate();
                         try (ResultSet keys = ps.getGeneratedKeys()) {
                             if (keys.next()) reservation.setIdReservation(keys.getInt(1));
                         }
+                        reservation.setIdLot(idLot);
                         reservation.setIdOrdonnance(ordonnance == null ? null : ordonnance.getIdOrdonnance());
                     }
                 }
@@ -72,6 +84,21 @@ public class ReservationDAOImp implements ReservationDAO {
         } catch (SQLException e) {
             throw new DAOException("Erreur de connexion lors de l'enregistrement des demandes", e);
         }
+    }
+
+    private int insererLot(Connection conn, Integer idClient, Timestamp date) throws SQLException {
+        String sql = "INSERT INTO LOTRESERVATION (IDCL, DATERES) VALUES (?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, idClient);
+            ps.setTimestamp(2, date);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getInt(1);
+                }
+            }
+        }
+        throw new SQLException("Impossible de créer le numéro de réservation.");
     }
 
     @Override
@@ -147,14 +174,16 @@ public class ReservationDAOImp implements ReservationDAO {
     @Override
     public List<Reservation> trouverParClient(Integer idClient) {
         return executerRequete(
-                "SELECT " + COLONNES + " FROM RESERVATION WHERE IDCL = ? ORDER BY DATERES DESC",
+                "SELECT " + COLONNES + " FROM RESERVATION WHERE IDCL = ? "
+                        + "ORDER BY DATERES DESC, IDLOT DESC, IDRES",
                 idClient, null);
     }
 
     @Override
     public List<Reservation> trouverParClientEtStatut(Integer idClient, String statut) {
         return executerRequete(
-                "SELECT " + COLONNES + " FROM RESERVATION WHERE IDCL = ? AND STATUT = ? ORDER BY DATERES",
+                "SELECT " + COLONNES + " FROM RESERVATION WHERE IDCL = ? AND STATUT = ? "
+                        + "ORDER BY DATERES, IDLOT, IDRES",
                 idClient, statut);
     }
 
@@ -212,6 +241,7 @@ public class ReservationDAOImp implements ReservationDAO {
 
         Reservation reservation = new Reservation(medicament, client, rs.getInt("QUANTITE"));
         reservation.setIdReservation(rs.getInt("IDRES"));
+        reservation.setIdLot(rs.getInt("IDLOT"));
         reservation.setDateReservation(rs.getTimestamp("DATERES"));
         reservation.setStatut(rs.getString("STATUT"));
         int idOrdonnance = rs.getInt("IDORD");

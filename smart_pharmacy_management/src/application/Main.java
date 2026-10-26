@@ -13,7 +13,7 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         stage.getIcons().add(new Image(getClass().getResourceAsStream("/pictures/logo.png")));
-        SceneUtil.afficher(stage, SceneUtil.BASE_FXML + "public_home.fxml", "Smart Pharmacy - Espace public");
+        SceneUtil.afficher(stage, SceneUtil.BASE_FXML + "public_home.fxml", "Rahma Pharmacie - Espace public");
         stage.show();
         ExpirationReservations.demarrer();
     }

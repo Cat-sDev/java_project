@@ -129,8 +129,8 @@ public class ReservationService {
         }
 
         reservationDAO.modifierStatut(List.of(idReservation), Reservation.STATUT_CONFIRMEE);
-        journalActiviteService.enregistrer("Demande n°" + idReservation
-                + " confirmée (" + reservation.getMedicament().getNomMedicament() + ")");
+        journalActiviteService.enregistrer(reservation.getNumeroReservation()
+                + " : " + reservation.getMedicament().getNomMedicament() + " validé");
     }
 
     public void refuser(Integer idReservation) {
@@ -140,8 +140,8 @@ public class ReservationService {
         Reservation reservation = reservationDAO.trouverParId(idReservation);
         verifierDemandeEnAttente(reservation);
         reservationDAO.modifierStatut(List.of(idReservation), Reservation.STATUT_REFUSEE);
-        journalActiviteService.enregistrer("Demande n°" + idReservation
-                + " refusée (" + reservation.getMedicament().getNomMedicament() + ")");
+        journalActiviteService.enregistrer(reservation.getNumeroReservation()
+                + " : " + reservation.getMedicament().getNomMedicament() + " non validé");
     }
 
     // Réservé au pharmacien : la file des clients à traiter.
@@ -156,7 +156,7 @@ public class ReservationService {
                 - DELAI_EXPIRATION_HEURES * 60L * 60L * 1000L);
         int nombre = reservationDAO.annulerExpirees(limite);
         if (nombre > 0) {
-            journalActiviteService.enregistrer(nombre + " réservation(s) annulée(s) après "
+            journalActiviteService.enregistrer(nombre + " ligne(s) de réservation annulée(s) après "
                     + DELAI_EXPIRATION_HEURES + "h");
         }
         return nombre;

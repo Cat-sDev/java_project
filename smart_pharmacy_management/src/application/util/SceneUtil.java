@@ -28,6 +28,7 @@ public final class SceneUtil {
             Map.entry("login.fxml", CSS_CONNEXION),
             Map.entry("register.fxml", CSS_CONNEXION),
             Map.entry("public_home.fxml", CSS_PUBLIC),
+            Map.entry("catalogue_client.fxml", CSS_PUBLIC),
             Map.entry("stock.fxml","stock.css"),
             Map.entry("medicament.fxml", "medicament.css"),
             Map.entry("medicamentForm.fxml", "medicament.css"),

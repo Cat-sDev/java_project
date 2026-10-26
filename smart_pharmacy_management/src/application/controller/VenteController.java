@@ -18,6 +18,9 @@ import application.service.SuiviDemandes;
 import application.service.VenteService;
 
 import application.util.AlertUtil;
+import application.util.DelaiReservation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleDoubleProperty;
@@ -31,6 +34,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import javafx.util.StringConverter;
 import javafx.util.converter.IntegerStringConverter;
 
@@ -62,14 +66,17 @@ public class VenteController implements Initializable {
     @FXML private TableColumn<ResumeDemandesClient, Number> colFileEnAttente;
     @FXML private TableColumn<ResumeDemandesClient, Number> colFileConfirmees;
     @FXML private TableColumn<ResumeDemandesClient, String> colFileDepuis;
+    @FXML private TableColumn<ResumeDemandesClient, String> colFileDelai;
     @FXML private Button boutonTraiter;
 
     @FXML private VBox panneauDemandes;
     @FXML private TableView<Reservation> tableDemandes;
+    @FXML private TableColumn<Reservation, String> colDemandeNumero;
     @FXML private TableColumn<Reservation, String> colDemandeMedicament;
     @FXML private TableColumn<Reservation, String> colDemandeType;
     @FXML private TableColumn<Reservation, Number> colDemandeQuantite;
     @FXML private TableColumn<Reservation, String> colDemandeDate;
+    @FXML private TableColumn<Reservation, String> colDemandeDelai;
     @FXML private Button boutonVoirOrdonnance;
     @FXML private Button boutonConfirmer;
     @FXML private Button boutonRefuser;
@@ -96,6 +103,8 @@ public class VenteController implements Initializable {
     private final ObservableList<Reservation> demandesEnAttente = FXCollections.observableArrayList();
     private final ObservableList<LignePanier> panier = FXCollections.observableArrayList();
     private final List<Reservation> demandesConfirmeesChargees = new ArrayList<>();
+    private final Timeline rafraichissementDelais =
+            new Timeline(new KeyFrame(Duration.seconds(30), e -> rafraichirDelais()));
 
     // NOUVEAU : vue filtrée de la liste partagée alimentée par SuiviDemandes.
     private final FilteredList<ResumeDemandesClient> fileFiltree =
@@ -119,6 +128,15 @@ public class VenteController implements Initializable {
         // NOUVEAU : le panneau des demandes n'apparaît que s'il y a quelque chose à traiter.
         panneauDemandes.visibleProperty().bind(Bindings.isNotEmpty(demandesEnAttente));
         panneauDemandes.managedProperty().bind(panneauDemandes.visibleProperty());
+
+        rafraichissementDelais.setCycleCount(Timeline.INDEFINITE);
+        tableDemandes.sceneProperty().addListener((obs, ancienne, nouvelle) -> {
+            if (nouvelle == null) {
+                rafraichissementDelais.stop();
+            } else {
+                rafraichissementDelais.play();
+            }
+        });
     }
 
 
@@ -132,6 +150,25 @@ public class VenteController implements Initializable {
         colFileEnAttente.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getEnAttente()));
         colFileConfirmees.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getConfirmees()));
         colFileDepuis.setCellValueFactory(d -> new SimpleStringProperty(formaterDate(d.getValue().getPlusAncienne())));
+        colFileDelai.setCellValueFactory(d -> new SimpleStringProperty(
+                DelaiReservation.libelleDepuis(d.getValue().getPlusAncienne())));
+        colFileDelai.setCellFactory(colonne -> new TableCell<>() {
+            @Override
+            protected void updateItem(String delai, boolean vide) {
+                super.updateItem(delai, vide);
+                if (vide || delai == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(delai);
+                    ResumeDemandesClient resume = getTableRow() == null ? null : getTableRow().getItem();
+                    setStyle("-fx-font-weight: bold; -fx-text-fill: "
+                            + (resume == null ? "#6b7280"
+                                    : DelaiReservation.couleurDepuis(resume.getPlusAncienne()))
+                            + ";");
+                }
+            }
+        });
 
         tableFile.setItems(fileFiltree);
         tableFile.setPlaceholder(new Label("Aucune demande à traiter."));
@@ -178,10 +215,29 @@ public class VenteController implements Initializable {
 
 
     private void configurerTableDemandes() {
+        colDemandeNumero.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNumeroReservation()));
         colDemandeMedicament.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMedicament().getNomMedicament()));
         colDemandeType.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getMedicament().getTypeVente())));
         colDemandeQuantite.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getQuantite()));
         colDemandeDate.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getDateReservation())));
+        colDemandeDelai.setCellValueFactory(d -> new SimpleStringProperty(
+                DelaiReservation.libelle(d.getValue())));
+        colDemandeDelai.setCellFactory(colonne -> new TableCell<>() {
+            @Override
+            protected void updateItem(String delai, boolean vide) {
+                super.updateItem(delai, vide);
+                if (vide || delai == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(delai);
+                    Reservation reservation = getTableRow() == null ? null : getTableRow().getItem();
+                    setStyle("-fx-font-weight: bold; -fx-text-fill: "
+                            + (reservation == null ? "#6b7280" : DelaiReservation.couleur(reservation))
+                            + ";");
+                }
+            }
+        });
 
         tableDemandes.getSelectionModel().selectedItemProperty().addListener((obs, ancien, nouveau) -> {
             boolean aucuneSelection = nouveau == null;
@@ -207,8 +263,15 @@ public class VenteController implements Initializable {
     }
 
     private void rechargerDemandes() {
+        rechargerDemandes(false);
+    }
+
+    private void rechargerDemandes(boolean silencieux) {
         Client client = comboClient.getValue();
         if (client == null) return;
+
+        Reservation selection = tableDemandes.getSelectionModel().getSelectedItem();
+        Integer idSelection = selection == null ? null : selection.getIdReservation();
 
         try {
             demandesEnAttente.setAll(reservationService.trouverEnAttente(client));
@@ -231,10 +294,24 @@ public class VenteController implements Initializable {
                     panier.add(new LignePanier(confirmee.getMedicament(), disponible, confirmee.getQuantite(), confirmee));
                 }
             }
+            if (idSelection != null) {
+                demandesEnAttente.stream()
+                        .filter(demande -> idSelection.equals(demande.getIdReservation()))
+                        .findFirst()
+                        .ifPresent(demande -> tableDemandes.getSelectionModel().select(demande));
+            }
             recalculerTotal();
         } catch (DAOException e) {
-            AlertUtil.erreur(e.getMessage());
+            if (!silencieux) {
+                AlertUtil.erreur(e.getMessage());
+            }
         }
+    }
+
+    private void rafraichirDelais() {
+        tableFile.refresh();
+        if (comboClient.getValue() == null) return;
+        rechargerDemandes(true);
     }
 
     @FXML

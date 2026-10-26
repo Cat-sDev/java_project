@@ -32,7 +32,8 @@ public class MainLayoutController implements Initializable {
     private static final Set<String> VUES_CLIENT = Set.of(
             BASE + "reservation_client.fxml",
             BASE + "achat.fxml",
-            BASE + "profil_client.fxml");
+            BASE + "profil_client.fxml",
+            BASE + "catalogue_client.fxml");
 
     private ChangeListener<Number> ecouteurCompteurVente;
 
@@ -141,6 +142,7 @@ public class MainLayoutController implements Initializable {
             case "reservation_client" -> loadMesReservations();
             case "achat" -> loadMesAchats();
             case "profil_client" -> loadProfilClient();
+            case "catalogue_client" -> loadCatalogueClient();
             default -> throw new IllegalArgumentException("Vue inconnue : " + nomVue);
         }
     }
@@ -158,21 +160,12 @@ public class MainLayoutController implements Initializable {
     @FXML private void loadMesReservations() { chargerVueClient(BASE + "reservation_client.fxml", linkMesReservations); }
     @FXML private void loadMesAchats()       { chargerVueClient(BASE + "achat.fxml", linkMesAchats); }
     @FXML private void loadProfilClient()    { chargerVueClient(BASE + "profil_client.fxml", linkProfilClient); }
+    @FXML private void loadCatalogueClient() { chargerVueClient(BASE + "catalogue_client.fxml", linkCatalogue); }
 
     @FXML
     private void loadUtilisateurs() {
         AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_UTILISATEURS);
         chargerVue(BASE + "utilisateur.fxml", linkUtilisateurs);
-    }
-
-    // Retour au catalogue public (le client reste connecté).
-    @FXML
-    private void retourCatalogue() {
-        try {
-            SceneUtil.afficher(SceneUtil.stageDe(contentArea), BASE + "public_home.fxml", "Espace public");
-        } catch (Exception e) {
-            AlertUtil.erreur("Impossible d'ouvrir le catalogue : " + e.getMessage());
-        }
     }
 
     @FXML
@@ -192,7 +185,7 @@ public class MainLayoutController implements Initializable {
         try {
             SceneUtil.afficher(SceneUtil.stageDe(contentArea),
                     BASE + (client ? "public_home.fxml" : "login.fxml"),
-                    client ? "Espace public" : "Connexion");
+                    client ? "Rahma Pharmacie - Espace public" : "Rahma Pharmacie - Connexion");
         } catch (Exception e) {
             AlertUtil.erreur("Erreur lors de la déconnexion : " + e.getMessage());
         }

@@ -71,9 +71,9 @@ public class LoginController implements Initializable {
     }
     private void rediriger(Utilisateur utilisateur) {
         if ("Client".equals(utilisateur.getRole())) {
-            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Espace public");
+            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Rahma Pharmacie - Espace public");
         } else {
-            chargerScene("/ressources/com/pharmacy/fxml/main_layout.fxml", "Smart Pharmacy Management");
+            chargerScene("/ressources/com/pharmacy/fxml/main_layout.fxml", "Rahma Pharmacie - Espace professionnel");
         }
     }
 
@@ -81,7 +81,7 @@ public class LoginController implements Initializable {
     private void ouvrirInscription() {
         try {
             SceneUtil.afficher(SceneUtil.stageDe(signUpButton),
-                    SceneUtil.BASE_FXML + "register.fxml", "Créer un compte");
+                    SceneUtil.BASE_FXML + "register.fxml", "Rahma Pharmacie - Créer un compte");
         } catch (Exception e) {
             afficherErreur("Erreur lors du chargement de l'inscription : " + e.getMessage());
         }
@@ -90,7 +90,7 @@ public class LoginController implements Initializable {
     @FXML
     private void returnToHome() {
         try{
-            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Espace public");
+            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Rahma Pharmacie - Espace public");
         } catch (Exception e) {
             afficherErreur("Erreur lors du chargement de la page d'accueil : "+e.getMessage());
         }

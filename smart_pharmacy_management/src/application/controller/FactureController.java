@@ -6,7 +6,6 @@ import application.service.FactureDetailService;
 import application.service.FactureService;
 import application.util.AlertUtil;
 import application.util.FacturePdfUtil;
-import application.util.FacturePdfUtil;
 import application.util.PharmacyConfig;
 
 import javafx.beans.property.SimpleStringProperty;
@@ -67,6 +66,9 @@ public class FactureController implements Initializable {
     @FXML private Label lblNomPharmacie;
     @FXML private Label lblAdressePharmacie;
     @FXML private Label lblTelephonePharmacie;
+    @FXML private Label lblSignaturePharmacien;
+    @FXML private Label lblCachetNom;
+    @FXML private Label lblCachetDate;
     @FXML private Label lblStatutEdition;
     @FXML private TableView<LigneFacture> tableFacture;
     @FXML private TableColumn<LigneFacture, String> colMedicament;
@@ -153,7 +155,8 @@ public class FactureController implements Initializable {
         lblNomPharmacie.setText(PharmacyConfig.getNom());
         lblAdressePharmacie.setText(PharmacyConfig.getAdresse());
         String telephone = PharmacyConfig.getTelephone();
-        lblTelephonePharmacie.setText(telephone.isBlank() ? "" : "Tel : " + telephone);
+        lblTelephonePharmacie.setText(telephone.isBlank() ? "" : "Tél : " + telephone);
+        lblCachetNom.setText(PharmacyConfig.getNom());
     }
 
     private void afficherFacture(Integer idVente) {
@@ -165,9 +168,12 @@ public class FactureController implements Initializable {
             lblNumeroFacture.setText(factureAffichee.getFacture().getNumero());
             lblFacture.setText(factureAffichee.getFacture().getNumero());
             lblDate.setText(formaterDate(factureAffichee.getFacture().getDateFacture()));
+            String pharmacien = vente.getPharmacien() != null
+                    ? vente.getPharmacien().getPrenom() + " " + vente.getPharmacien().getNom() : "";
             lblClient.setText(vente.getClient() != null ? vente.getClient().getNomComplet() : "");
-            lblPharmacien.setText(vente.getPharmacien() != null
-                    ? vente.getPharmacien().getPrenom() + " " + vente.getPharmacien().getNom() : "");
+            lblPharmacien.setText(pharmacien);
+            lblSignaturePharmacien.setText(pharmacien);
+            lblCachetDate.setText(formaterDateCourte(factureAffichee.getFacture().getDateFacture()));
             lblMontantTotal.setText(formaterMontant(vente.getMontantTotalVente()));
 
             ObservableList<LigneFacture> lignes = FXCollections.observableArrayList();
@@ -200,6 +206,8 @@ public class FactureController implements Initializable {
         lblDate.setText("");
         lblClient.setText("");
         lblPharmacien.setText("");
+        lblSignaturePharmacien.setText("");
+        lblCachetDate.setText("");
         lblMontantTotal.setText("0 F");
         lblStatutEdition.setText("Sélectionnez une facture.");
         tableFacture.getItems().clear();
@@ -337,6 +345,10 @@ public class FactureController implements Initializable {
 
     private String formaterDate(java.util.Date date) {
         return date == null ? "-" : new SimpleDateFormat(FORMAT_DATE).format(date);
+    }
+
+    private String formaterDateCourte(java.util.Date date) {
+        return date == null ? "-" : new SimpleDateFormat("dd/MM/yyyy").format(date);
     }
 
     private String formaterMontant(double montant) {

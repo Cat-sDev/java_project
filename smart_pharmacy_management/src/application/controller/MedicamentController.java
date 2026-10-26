@@ -105,9 +105,32 @@ public class MedicamentController implements Initializable {
 
         colStatut.setCellValueFactory(data -> new SimpleStringProperty(
                 medicamentService.niveauExpiration(data.getValue())));
+        colStatut.setCellFactory(colonne -> new TableCell<Medicament, String>() {
+            private final Label badge = new Label();
+
+            @Override
+            protected void updateItem(String statut, boolean empty) {
+                super.updateItem(statut, empty);
+                if (empty || statut == null) {
+                    setGraphic(null);
+                    return;
+                }
+                badge.setText(statut);
+                badge.getStyleClass().setAll("badge", classeStatut(statut));
+                setGraphic(badge);
+            }
+        });
 
         ajouterColonneActions();
         tableMedicaments.setItems(donnees);
+    }
+
+    private String classeStatut(String statut) {
+        return switch (statut) {
+            case "Expiré" -> "badge-danger";
+            case "Expiration proche" -> "badge-warning";
+            default -> "badge-success";
+        };
     }
 
     private void ajouterColonneActions() {

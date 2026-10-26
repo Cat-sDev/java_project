@@ -23,10 +23,16 @@
     -fx-max-height: 32;
 }
 
-.sidebar-title {
-    -fx-font-size: 15px;
+.sidebar-brand-name {
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1f2937;
+    -fx-text-fill: #064e3b;
+}
+
+.sidebar-brand-label {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #a16207;
 }
 
 .hl-item {
@@ -562,4 +568,229 @@ Hyperlink{
     -fx-font-size: 12.5px;
     -fx-text-fill: #374151;
     -fx-cursor: hand;
+}
+
+/* ============================================================
+   Aperçu et impression de facture
+   ============================================================ */
+
+.facture-container {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #d1fae5;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(6, 78, 59, 0.16), 22, 0, 0, 8);
+}
+
+.facture-header {
+    -fx-background-color: linear-gradient(to right, #064e3b, #047857 55%, #10b981);
+    -fx-background-radius: 15 15 0 0;
+}
+
+.facture-logo-box {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+    -fx-background-radius: 50;
+    -fx-padding: 6;
+}
+
+.facture-pharmacie-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.facture-pharmacie-info {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #d1fae5;
+}
+
+.facture-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.facture-paid-badge {
+    -fx-background-color: #34d399;
+    -fx-background-radius: 10;
+    -fx-padding: 2 11 2 11;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #064e3b;
+}
+
+.facture-reference {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ecfdf5;
+}
+
+.facture-reference-light {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #a7f3d0;
+}
+
+.facture-date {
+    -fx-font-size: 10px;
+    -fx-text-fill: #a7f3d0;
+}
+
+.facture-body {
+    -fx-background-color: white;
+    -fx-background-radius: 0 0 16 16;
+}
+
+.facture-info-card {
+    -fx-background-color: #f0fdf4;
+    -fx-background-radius: 9;
+    -fx-border-color: #bbf7d0;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-padding: 9 13 9 13;
+}
+
+.facture-info-caption {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #047857;
+}
+
+.facture-client-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.facture-table .column-header-background {
+    -fx-background-color: linear-gradient(to right, #047857, #059669);
+    -fx-background-radius: 8 8 0 0;
+}
+
+.facture-table .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.facture-table .table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #e5e7eb transparent;
+    -fx-cell-size: 34px;
+}
+
+.facture-table .table-row-cell:odd {
+    -fx-background-color: #f8fafc;
+}
+
+.facture-table .table-row-cell:hover,
+.facture-table .table-row-cell:selected {
+    -fx-background-color: #dcfce7;
+}
+
+.facture-table .table-cell {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #334155;
+    -fx-padding: 5 9 5 9;
+}
+
+.facture-total-box {
+    -fx-background-color: linear-gradient(to right, #ecfdf5, #d1fae5);
+    -fx-background-radius: 11;
+    -fx-border-color: #a7f3d0;
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+    -fx-padding: 9 18 9 18;
+}
+
+.facture-total-caption {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #047857;
+}
+
+.facture-montant-total {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #064e3b;
+}
+
+.facture-footer {
+    -fx-padding: 4 0 0 0;
+}
+
+.facture-thanks {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #047857;
+}
+
+.facture-footer-note {
+    -fx-font-size: 9.5px;
+    -fx-text-fill: #6b7280;
+}
+
+.facture-signature-block {
+    -fx-min-width: 150;
+    -fx-padding: 0 6 0 6;
+}
+
+.facture-signature {
+    -fx-font-family: "cursive";
+    -fx-font-style: italic;
+    -fx-font-size: 18px;
+    -fx-text-fill: #1f2937;
+}
+
+.facture-signature-line {
+    -fx-border-color: #9ca3af;
+    -fx-border-width: 1 0 0 0;
+    -fx-min-width: 150;
+    -fx-pref-height: 1;
+}
+
+.facture-footer-caption {
+    -fx-font-size: 8.5px;
+    -fx-text-fill: #6b7280;
+}
+
+.facture-cachet {
+    -fx-padding: 2;
+}
+
+.facture-cachet-circle {
+    -fx-fill: transparent;
+    -fx-stroke: #047857;
+    -fx-stroke-width: 3;
+}
+
+.facture-cachet-circle-interne {
+    -fx-fill: transparent;
+    -fx-stroke: #10b981;
+    -fx-stroke-width: 1;
+    -fx-stroke-dash-array: 4 3;
+}
+
+.facture-cachet-titre {
+    -fx-font-size: 7.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #047857;
+}
+
+.facture-cachet-nom {
+    -fx-font-size: 7px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #065f46;
+    -fx-text-alignment: center;
+}
+
+.facture-cachet-mention {
+    -fx-font-size: 6.5px;
+    -fx-text-fill: #059669;
+}
+
+.facture-cachet-date {
+    -fx-font-size: 7px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #047857;
 }

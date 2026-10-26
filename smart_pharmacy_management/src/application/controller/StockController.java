@@ -56,8 +56,31 @@ public class StockController implements Initializable {
 
         colStatut.setCellValueFactory(data -> new SimpleStringProperty(
                 stockService.niveauStock(data.getValue())));
+        colStatut.setCellFactory(colonne -> new TableCell<Stock, String>() {
+            private final Label badge = new Label();
+
+            @Override
+            protected void updateItem(String statut, boolean empty) {
+                super.updateItem(statut, empty);
+                if (empty || statut == null) {
+                    setGraphic(null);
+                    return;
+                }
+                badge.setText(statut);
+                badge.getStyleClass().setAll("badge", classeStatut(statut));
+                setGraphic(badge);
+            }
+        });
 
         stockTable.setItems(donnees);
+    }
+
+    private String classeStatut(String statut) {
+        return switch (statut) {
+            case "Rupture" -> "badge-danger";
+            case "Stock faible" -> "badge-warning";
+            default -> "badge-success";
+        };
     }
 
     // Les boutons ne s'activent que si une ligne est réellement sélectionnée —

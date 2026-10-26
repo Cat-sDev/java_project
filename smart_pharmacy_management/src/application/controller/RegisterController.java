@@ -47,7 +47,7 @@ public class RegisterController {
             journalActiviteService.enregistrer("Inscription client");
 
             SceneUtil.afficher(SceneUtil.stageDe(boutonCreer),
-                    SceneUtil.BASE_FXML + "public_home.fxml", "Espace public");
+                    SceneUtil.BASE_FXML + "public_home.fxml", "Rahma Pharmacie - Espace public");
 
         } catch (DAOException e) {
             labelErreur.setText(e.getMessage());
@@ -60,7 +60,7 @@ public class RegisterController {
     private void retourConnexion() {
         try {
             SceneUtil.afficher(SceneUtil.stageDe(boutonCreer),
-                    SceneUtil.BASE_FXML + "login.fxml", "Connexion");
+                    SceneUtil.BASE_FXML + "login.fxml", "Rahma Pharmacie - Connexion");
         } catch (Exception e) {
             labelErreur.setText("Erreur : " + e.getMessage());
         }

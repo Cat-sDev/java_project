@@ -16,10 +16,21 @@
     -fx-max-height: 68;
 }
 
-.app-title {
-    -fx-font-size: 22px;
+.app-brand-name {
+    -fx-font-size: 30px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1f2937;
+    -fx-text-fill: #064e3b;
+}
+
+.app-brand-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #a16207;
+}
+
+.app-brand-rule {
+    -fx-background-color: #d4af37;
+    -fx-background-radius: 2;
 }
 
 .app-subtitle {
