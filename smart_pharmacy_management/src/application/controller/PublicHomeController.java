@@ -38,6 +38,7 @@ public class PublicHomeController implements Initializable {
     @FXML private Label labelTelephone;
     @FXML private Label labelNombreMedicaments;
     @FXML private Button boutonPanier;
+    @FXML private ComboBox<ParametresAffichage.TailleTexte> selecteurTailleTexte;
 
     private final JournalActiviteService journalActiviteService = new JournalActiviteService();
     private final StockService stockService = new StockService();
@@ -47,6 +48,7 @@ public class PublicHomeController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        ParametresAffichage.configurerSelecteur(selecteurTailleTexte);
         initialiserInfosPharmacie();
         initialiserCategories();
         afficherMedicaments(medicamentService.trouverTous());
@@ -78,7 +80,7 @@ public class PublicHomeController implements Initializable {
     private void ouvrirConnexion() {
         try {
             SceneUtil.afficher(SceneUtil.stageDe(zoneNonConnecte),
-                    SceneUtil.BASE_FXML + "login.fxml", "Rahma Pharmacie - Connexion");
+                    SceneUtil.BASE_FXML + "login.fxml", "Tawfekh Pharmacie - Connexion");
         } catch (Exception e) {
             AlertUtil.erreur("Erreur lors du chargement de la connexion : " + e.getMessage());
         }
@@ -172,6 +174,7 @@ public class PublicHomeController implements Initializable {
 
             Button boutonReserver = new Button(disponible ? "Ajouter au panier" : "Indisponible");
             boutonReserver.getStyleClass().add(disponible ? "reserve-button" : "disabled-button");
+            boutonReserver.setMaxWidth(Double.MAX_VALUE);
             boutonReserver.setDisable(!disponible);
             boutonReserver.setOnAction(e -> ajouterAuPanier(medicament));
 
@@ -251,8 +254,8 @@ public class PublicHomeController implements Initializable {
             return;
         }
         try {
-            SceneUtil.afficher(SceneUtil.stageDe(zoneConnecte),
-                    SceneUtil.BASE_FXML + "main_layout.fxml", "Rahma Pharmacie - Mon espace");
+            SceneUtil.afficher(SceneUtil.stageDe(conteneurMedicaments),
+                    SceneUtil.BASE_FXML + "main_layout.fxml", "Tawfekh Pharmacie - Mon espace");
         } catch (Exception e) {
             AlertUtil.erreur("Impossible d'ouvrir votre espace : " + e.getMessage());
         }

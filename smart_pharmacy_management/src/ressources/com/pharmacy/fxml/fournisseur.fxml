@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 <VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.FournisseurController">
         <HBox alignment="CENTER_LEFT">
             <Label styleClass="page-title" text="Fournisseurs" />
@@ -14,7 +15,7 @@
             <Button fx:id="addFournisseurButton" styleClass="btn-primary" text="+ Ajouter un fournisseur" />
         </HBox>
         <HBox alignment="CENTER_LEFT" spacing="8" styleClass="search-bar">
-            <Label styleClass="input-icon" text="🔍" />
+            <SVGPath content="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z M20 20l-3.6-3.6" styleClass="input-glyph" />
             <TextField fx:id="searchField" promptText="Rechercher par nom ou ville ..." styleClass="search-field" HBox.hgrow="ALWAYS" />
         </HBox>
         <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">

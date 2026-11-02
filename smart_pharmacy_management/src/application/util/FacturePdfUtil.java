@@ -39,6 +39,7 @@ public final class FacturePdfUtil {
     private static final double[] GRIS_CLAIR = {0.973, 0.980, 0.988};
     private static final double[] GRIS = {0.580, 0.639, 0.722};
     private static final double[] TEXTE = {0.122, 0.161, 0.216};
+    private static final double[] OR = {0.831, 0.686, 0.216};
     private static final double[] BLANC = {1, 1, 1};
 
     private static final String CHEMIN_LOGO = "/pictures/logo.png";
@@ -104,40 +105,87 @@ public final class FacturePdfUtil {
             List<Ligne> lignes
     ) throws IOException {
 
+        exporter(fichier, nomPharmacie, adresse, telephone,
+                numeroFacture, numeroVente, dateFacture, client, pharmacien,
+                montantTotal, lignes, "PAYÉE", "Vente",
+                "Facture acquittée. Conservez ce document",
+                "pour tout échange ou réclamation.");
+    }
+
+    public static void exporter(
+            File fichier,
+            String nomPharmacie,
+            String adresse,
+            String telephone,
+            String numeroFacture,
+            String reference,
+            String dateFacture,
+            String client,
+            String pharmacien,
+            String montantTotal,
+            List<Ligne> lignes,
+            String statutPaiement,
+            String libelleReference,
+            String noteLigne1,
+            String noteLigne2
+    ) throws IOException {
+
+        if (statutPaiement == null || statutPaiement.isBlank()) statutPaiement = "PAYÉE";
+        if (libelleReference == null || libelleReference.isBlank()) libelleReference = "Vente";
+        if (noteLigne1 == null) noteLigne1 = "";
+        if (noteLigne2 == null) noteLigne2 = "";
+
         LogoPdf logo = preparerLogo();
         StringBuilder contenu = new StringBuilder();
+
+        // -------------------------------------------------
+        // FILIGRANE : LOGO DE L'APPLICATION EN ARRIERE-PLAN
+        // -------------------------------------------------
+
+        if (logo != null) {
+            contenu.append("q\n")
+                    .append("/GSLogo gs\n")
+                    .append("176 0 0 176 210 320 cm\n")
+                    .append("/Logo Do\n")
+                    .append("Q\n");
+        }
 
         // -------------------------------------------------
         // EN-TETE COLORE : LOGO DE L'APPLICATION + PHARMACIE + REFERENCES
         // -------------------------------------------------
 
         contenu.append(rectangleRempli(0, 742, 595, 100, VERT_FONCE));
+        contenu.append(rectangleRempli(0, 742, 595, 2.5, OR));
 
         if (logo != null) {
+            contenu.append(rectangleArrondiRempli(38, 760, 70, 70, 14, BLANC));
+            contenu.append(rectangleArrondiContour(38, 760, 70, 70, 14, OR, 1.4));
             contenu.append("q\n")
-                    .append("52 0 0 52 48 766 cm\n")
+                    .append("58 0 0 58 44 766 cm\n")
                     .append("/Logo Do\n")
                     .append("Q\n");
         }
 
         contenu.append(couleur(BLANC));
-        contenu.append(texte("F2", 17, 112, 804,
+        contenu.append(texte("F2", 17, 122, 804,
                 tronquer(nomPharmacie, 45)));
-        contenu.append(texte("F1", 9, 112, 788,
+        contenu.append(texte("F1", 9, 122, 788,
                 tronquer(adresse, 55)));
-        contenu.append(texte("F1", 9, 112, 774,
+        contenu.append(texte("F1", 9, 122, 774,
                 tronquer(telephone, 55)));
 
-        contenu.append(texte("F2", 18, 410, 804, "FACTURE"));
-        contenu.append(rectangleRempli(492, 796, 38, 14, VERT_CLAIR));
+        contenu.append(texte("F2", 18, 410, 810, "FACTURE"));
+        double largeurStatut = Math.max(38, statutPaiement.length() * 4.8 + 12);
+        double xStatut = 530 - largeurStatut;
+        contenu.append(rectangleRempli(xStatut, 792, largeurStatut, 14, VERT_CLAIR));
         contenu.append(couleur(VERT_FONCE));
-        contenu.append(texte("F2", 7, 500, 800, "PAYÉE"));
+        contenu.append(texte("F2", 7, xStatut + 5, 796, statutPaiement));
         contenu.append(couleur(BLANC));
-        contenu.append(texte("F1", 8.5, 410, 788,
+        contenu.append(texte("F1", 8.5, 410, 776,
                 "N\u00b0 facture : " + tronquer(numeroFacture, 18)));
-        contenu.append(texte("F1", 8.5, 410, 775,
-                "Vente       : " + tronquer(numeroVente, 18)));
-        contenu.append(texte("F1", 8.5, 410, 762,
+        contenu.append(texte("F1", 8.5, 410, 764,
+                libelleReference + " : " + tronquer(reference, 18)));
+        contenu.append(texte("F1", 8.5, 410, 752,
                 "Date        : " + tronquer(dateFacture, 22)));
 
         // -------------------------------------------------
@@ -231,10 +279,8 @@ public final class FacturePdfUtil {
         contenu.append(texte("F2", 11, 45, 138,
                 "Merci de votre confiance"));
         contenu.append(couleur(GRIS));
-        contenu.append(texte("F1", 7.5, 45, 124,
-                "Facture acquitt\u00e9e. Conservez ce document"));
-        contenu.append(texte("F1", 7.5, 45, 113,
-                "pour tout \u00e9change ou r\u00e9clamation."));
+        contenu.append(texte("F1", 7.5, 45, 124, noteLigne1));
+        contenu.append(texte("F1", 7.5, 45, 113, noteLigne2));
 
         contenu.append(couleur(TEXTE));
         contenu.append(texte("F3", 15, 315, 112,
@@ -279,9 +325,11 @@ public final class FacturePdfUtil {
 
         StringBuilder doc = new StringBuilder();
 
-        int[] offsets = new int[10];
-        int nombreObjets = logo == null ? 8 : 10;
-        String ressourcesLogo = logo == null ? "" : " /XObject << /Logo 8 0 R >>";
+        int nombreObjets = logo == null ? 8 : 11;
+        int[] offsets = new int[nombreObjets];
+        String ressourcesLogo = logo == null
+                ? ""
+                : " /XObject << /Logo 8 0 R >> /ExtGState << /GSLogo 10 0 R >>";
 
         doc.append("%PDF-1.4\n");
         doc.append("%\u00e2\u00e3\u00cf\u00d3\n");
@@ -370,6 +418,11 @@ public final class FacturePdfUtil {
                     .append("stream\n")
                     .append(alphaHex)
                     .append("\nendstream\nendobj\n");
+
+            offsets[10] = doc.length();
+            doc.append("10 0 obj\n")
+                    .append("<< /Type /ExtGState /ca 0.045 /CA 0.045 >>\n")
+                    .append("endobj\n");
         }
 
         int xrefOffset = doc.length();
@@ -561,6 +614,73 @@ public final class FacturePdfUtil {
                 + nombre(x) + " " + nombre(y)
                 + " " + nombre(largeur) + " " + nombre(hauteur)
                 + " re S\n";
+    }
+
+    private static String rectangleArrondiRempli(
+            double x,
+            double y,
+            double largeur,
+            double hauteur,
+            double rayon,
+            double[] couleur
+    ) {
+
+        return couleur(couleur)
+                + cheminRectangleArrondi(x, y, largeur, hauteur, rayon)
+                + "f\n";
+    }
+
+    private static String rectangleArrondiContour(
+            double x,
+            double y,
+            double largeur,
+            double hauteur,
+            double rayon,
+            double[] couleur,
+            double epaisseur
+    ) {
+
+        return couleurTrait(couleur)
+                + " " + nombre(epaisseur) + " w\n"
+                + cheminRectangleArrondi(x, y, largeur, hauteur, rayon)
+                + "S\n";
+    }
+
+    private static String cheminRectangleArrondi(
+            double x,
+            double y,
+            double largeur,
+            double hauteur,
+            double rayon
+    ) {
+
+        double r = Math.min(rayon, Math.min(largeur, hauteur) / 2);
+        double k = 0.5522847498 * r;
+        double droite = x + largeur;
+        double haut = y + hauteur;
+
+        StringBuilder sb = new StringBuilder();
+
+        sb.append(nombre(x + r)).append(' ').append(nombre(y)).append(" m\n");
+        sb.append(nombre(droite - r)).append(' ').append(nombre(y)).append(" l\n");
+        sb.append(nombre(droite - r + k)).append(' ').append(nombre(y)).append(' ')
+                .append(nombre(droite)).append(' ').append(nombre(y + r - k)).append(' ')
+                .append(nombre(droite)).append(' ').append(nombre(y + r)).append(" c\n");
+        sb.append(nombre(droite)).append(' ').append(nombre(haut - r)).append(" l\n");
+        sb.append(nombre(droite)).append(' ').append(nombre(haut - r + k)).append(' ')
+                .append(nombre(droite - r + k)).append(' ').append(nombre(haut)).append(' ')
+                .append(nombre(droite - r)).append(' ').append(nombre(haut)).append(" c\n");
+        sb.append(nombre(x + r)).append(' ').append(nombre(haut)).append(" l\n");
+        sb.append(nombre(x + r - k)).append(' ').append(nombre(haut)).append(' ')
+                .append(nombre(x)).append(' ').append(nombre(haut - r + k)).append(' ')
+                .append(nombre(x)).append(' ').append(nombre(haut - r)).append(" c\n");
+        sb.append(nombre(x)).append(' ').append(nombre(y + r)).append(" l\n");
+        sb.append(nombre(x)).append(' ').append(nombre(y + r - k)).append(' ')
+                .append(nombre(x + r - k)).append(' ').append(nombre(y)).append(' ')
+                .append(nombre(x + r)).append(' ').append(nombre(y)).append(" c\n");
+        sb.append("h\n");
+
+        return sb.toString();
     }
 
     private static String cercleContour(

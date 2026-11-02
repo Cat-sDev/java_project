@@ -1,17 +1,15 @@
-/* La feuille de base du design system est importée : un dialogue
-   doit disposer des mêmes classes que les écrans (champs, boutons,
-   tableaux) sans avoir à charger deux feuilles. */
 @import "style.css";
 
 .dialog-pane {
-    -fx-background-color: white;
-    -fx-font-size: 14px;
+    -fx-background-color: -fx-surface;
+    -fx-font-family: "Noto Sans";
+    -fx-font-size: 0.893em;
 }
 
-/* Texte du message */
 .dialog-pane > *.label.content {
-    -fx-text-fill: #1f2937;
-    -fx-padding: 26 26 22 12;
+    -fx-text-fill: -fx-ink-soft;
+    -fx-font-size: 0.893em;
+    -fx-padding: 24 26 20 14;
 }
 
 .dialog-pane:no-header .graphic-container {
@@ -19,107 +17,127 @@
     -fx-alignment: center;
 }
 
-/* Barre de boutons */
 .dialog-pane .button-bar .container {
-    -fx-background-color: #f9fafb;
+    -fx-background-color: -fx-slate-50;
     -fx-padding: 12 20 12 20;
-    -fx-border-color: #e5e7eb transparent transparent transparent;
+    -fx-border-color: -fx-line transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
 }
 
 .dialog-pane .button-bar .button {
-    -fx-background-color: white;
+    -fx-background-color: -fx-surface;
     -fx-background-insets: 0;
-    -fx-background-radius: 8;
-    -fx-border-color: #d1d5db;
-    -fx-border-radius: 8;
+    -fx-background-radius: 999;
+    -fx-border-color: -fx-line;
+    -fx-border-radius: 999;
     -fx-border-width: 1;
-    -fx-text-fill: #374151;
+    -fx-text-fill: -fx-slate-600;
+    -fx-font-size: 0.821em;
     -fx-font-weight: bold;
     -fx-padding: 8 20 8 20;
     -fx-min-width: 84;
+    -fx-min-height: 38;
     -fx-cursor: hand;
+    -fx-effect: none;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
 }
 
 .dialog-pane .button-bar .button:hover {
-    -fx-background-color: #f3f4f6;
+    -fx-background-color: -fx-slate-100;
+    -fx-border-color: -fx-slate-300;
 }
 
-/* Bouton qui réagit à la touche Entrée : repéré par une bordure verte discrète */
-.dialog-pane .button-bar .button:default {
-    -fx-border-color: #4CAF50;
+.dialog-pane .button-bar .button:focused {
+    -fx-effect: dropshadow(gaussian, -fx-focus-ring, 10, 0.18, 0, 0);
 }
 
 .dialog-pane .button-bar .button.bouton-principal {
-    -fx-background-color: #03B000;
-    -fx-border-color: #03B000;
-    -fx-text-fill: white;
+    -fx-background-color: linear-gradient(to right, -fx-green-600, -fx-green-700);
+    -fx-border-color: transparent;
+    -fx-text-fill: -fx-surface;
+    -fx-effect: dropshadow(gaussian, -fx-focus-ring, 12, 0, 0, 4);
 }
+
 .dialog-pane .button-bar .button.bouton-principal:hover {
-    -fx-background-color: #256427;
-    -fx-border-color: #256427;
+    -fx-background-color: linear-gradient(to right, -fx-green-700, -fx-green-800);
 }
 
 .dialog-pane .button-bar .button.bouton-danger {
-    -fx-background-color: #d32f2f;
-    -fx-border-color: #d32f2f;
-    -fx-text-fill: white;
-}
-.dialog-pane .button-bar .button.bouton-danger:hover {
-    -fx-background-color: #b71c1c;
-    -fx-border-color: #b71c1c;
+    -fx-background-color: -fx-red-25;
+    -fx-border-color: -fx-red-line;
+    -fx-text-fill: -fx-red-dark;
 }
 
-/* Icônes rondes colorées selon le type de message */
+.dialog-pane .button-bar .button.bouton-danger:hover {
+    -fx-background-color: -fx-red-soft;
+    -fx-border-color: -fx-red-300;
+}
+
 .dialog-icone {
     -fx-min-width: 44;
     -fx-min-height: 44;
     -fx-max-width: 44;
     -fx-max-height: 44;
-    -fx-background-radius: 22;
+    -fx-background-radius: 999;
     -fx-alignment: center;
-    -fx-text-fill: white;
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
 }
-.dialog-icone-info          { -fx-background-color: #0e7490; }
-.dialog-icone-erreur        { -fx-background-color: #d32f2f; }
-.dialog-icone-avertissement { -fx-background-color: #d97706; }
-.dialog-icone-question      { -fx-background-color: #03B000; }
 
-/* ================= Contenu d'un dialogue ================= */
+.dialog-icone-info {
+    -fx-background-color: -fx-blue;
+}
 
-/* Corps d'un dialogue de saisie (consigne + champ) */
+.dialog-icone-erreur {
+    -fx-background-color: -fx-red;
+}
+
+.dialog-icone-avertissement {
+    -fx-background-color: -fx-orange;
+}
+
+.dialog-icone-question {
+    -fx-background-color: -fx-green-600;
+}
+
+.dialog-icone-glyph {
+    -fx-fill: transparent;
+    -fx-stroke: -fx-surface;
+    -fx-stroke-width: 2;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.78;
+    -fx-scale-y: 0.78;
+}
+
 .dialog-contenu {
-    -fx-background-color: white;
-    -fx-padding: 4 4 4 4;
+    -fx-background-color: -fx-surface;
+    -fx-padding: 4;
     -fx-spacing: 8;
 }
 
 .dialog-champ-label {
-    -fx-font-size: 13px;
-    -fx-text-fill: #374151;
+    -fx-font-size: 0.821em;
+    -fx-text-fill: -fx-slate-600;
 }
 
-/* Titre mis en avant dans un dialogue (ex. nom d'un médicament) */
 .dialog-soustitre {
-    -fx-font-size: 15px;
+    -fx-font-size: 1em;
     -fx-font-weight: bold;
-    -fx-text-fill: #1f2937;
+    -fx-text-fill: -fx-ink;
 }
 
-/* ================= Notification légère (toast) ================= */
 .toast {
-    -fx-background-color: #1f2937;
-    -fx-background-radius: 8;
-    -fx-border-color: #03B000;
+    -fx-background-color: -fx-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -fx-green-500;
     -fx-border-width: 0 0 0 4;
-    -fx-border-radius: 8;
-    -fx-padding: 12 20 12 18;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 12, 0, 0, 4);
+    -fx-border-radius: 12;
+    -fx-padding: 13 18 13 16;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-lg, 18, 0, 0, 7);
 }
+
 .toast-texte {
-    -fx-text-fill: white;
-    -fx-font-size: 14px;
+    -fx-text-fill: -fx-ink;
+    -fx-font-size: 0.857em;
     -fx-font-weight: bold;
 }

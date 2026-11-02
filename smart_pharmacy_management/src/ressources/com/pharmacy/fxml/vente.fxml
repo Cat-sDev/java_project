@@ -2,6 +2,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
@@ -18,7 +19,7 @@
         <Label fx:id="labelNumeroVente" styleClass="hint-label" />
     </HBox>
 
-    <TabPane prefHeight="260" minHeight="260" tabClosingPolicy="UNAVAILABLE">
+    <TabPane prefHeight="330" minHeight="330" tabClosingPolicy="UNAVAILABLE">
         <!-- Onglet par défaut : ce qui attend un traitement -->
         <Tab text="Demandes clients">
             <VBox spacing="8" styleClass="panel-card">
@@ -26,8 +27,8 @@
                     <Label text="Afficher :" />
                     <ComboBox fx:id="comboFiltre" prefWidth="160" />
                     <Region HBox.hgrow="ALWAYS" />
-                    <Label style="-fx-text-fill: #6b7280;" text="Mise à jour automatique toutes les 10 s" />
-                    <Button fx:id="boutonTraiter" disable="true" style="-fx-background-color: #03B000; -fx-text-fill: white;" text="Traiter" onAction="#traiterSelection" />
+                    <Label styleClass="hint-label" text="Mise à jour automatique toutes les 10 s" />
+                    <Button fx:id="boutonTraiter" disable="true" onAction="#traiterSelection" styleClass="btn-primary" text="Traiter" />
                 </HBox>
                 <TableView fx:id="tableFile" prefHeight="270" styleClass="data-table" VBox.vgrow="ALWAYS">
                     <columns>
@@ -45,24 +46,37 @@
         </Tab>
 
         <Tab text="Vente comptoir">
-            <VBox spacing="12" styleClass="panel-card">
+            <VBox spacing="10" styleClass="panel-card">
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label text="Client :" />
                     <ComboBox fx:id="comboClient" prefWidth="300" promptText="Sélectionner un client" />
+                    <Button fx:id="boutonNouveauClient" onAction="#ajouterClient" styleClass="btn-secondary" text="+ Nouveau client" />
                 </HBox>
+
                 <HBox alignment="CENTER_LEFT" spacing="10">
-                    <TextField fx:id="champRechercheMedicament" promptText="Ajouter un médicament..." HBox.hgrow="ALWAYS" />
-                    <Button style="-fx-background-color: #03B000; -fx-text-fill: white;" text="+ Ajouter" onAction="#ajouterAuPanier" />
+                    <ComboBox fx:id="comboCategorie" prefWidth="200" promptText="Toutes les catégories" />
+                    <TextField fx:id="champRechercheMedicament" promptText="Rechercher un médicament par nom ou catégorie..." HBox.hgrow="ALWAYS" />
+                    <Button fx:id="boutonAjouter" disable="true" onAction="#ajouterAuPanier" styleClass="btn-primary" text="+ Ajouter" />
                 </HBox>
+
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label styleClass="panel-title" text="Ajout rapide" />
+                    <Label styleClass="hint-label" text="Les médicaments les plus vendus — cliquez pour choisir la quantité" />
+                </HBox>
+                <ScrollPane fitToHeight="true" hbarPolicy="AS_NEEDED" maxHeight="72" minHeight="72" prefHeight="72" styleClass="quick-add-scroll" vbarPolicy="NEVER">
+                    <content>
+                        <HBox fx:id="conteneurAjoutRapide" alignment="CENTER_LEFT" spacing="8" />
+                    </content>
+                </ScrollPane>
             </VBox>
         </Tab>
     </TabPane>
 
-    <Label fx:id="labelClientCourant" style="-fx-font-weight: bold; -fx-font-size: 15;" text="Aucun client sélectionné" />
+    <Label fx:id="labelClientCourant" styleClass="section-title" text="Aucun client sélectionné" />
 
     <!-- Visible seulement si le client choisi a des demandes à confirmer ou refuser -->
     <VBox fx:id="panneauDemandes" spacing="8" styleClass="panel-card">
-        <Label style="-fx-font-weight: bold;" text="Demandes en attente de ce client" />
+        <Label styleClass="panel-title" text="Demandes en attente de ce client" />
         <TableView fx:id="tableDemandes" prefHeight="400" styleClass="data-table">
             <columns>
                 <TableColumn fx:id="colDemandeNumero" prefWidth="120.0" text="N° réservation" styleClass="col-texte" />
@@ -88,6 +102,7 @@
             <columns>
                 <TableColumn fx:id="colMedicament" prefWidth="200.0" text="Médicament" styleClass="col-texte" />
                 <TableColumn fx:id="colOrigine" prefWidth="90.0" text="Origine" styleClass="col-texte" />
+                <TableColumn fx:id="colPaiement" prefWidth="190.0" text="Paiement" styleClass="col-centrer" />
                 <TableColumn fx:id="colStockDisponible" prefWidth="70.0" text="Stock" styleClass="col-nombre" />
                 <TableColumn fx:id="colPrixUnitaire" prefWidth="100.0" text="Prix unitaire" styleClass="col-nombre" />
                 <TableColumn fx:id="colQuantite" prefWidth="90.0" text="Quantité" editable="true" styleClass="col-nombre" />
@@ -104,8 +119,8 @@
     <HBox alignment="CENTER_RIGHT" spacing="20">
         <VBox alignment="CENTER_RIGHT">
             <Label text="Total" />
-            <Label fx:id="labelTotal" style="-fx-font-size: 22; -fx-font-weight: bold;" text="0 FCFA" />
+            <Label fx:id="labelTotal" styleClass="kpi-value" text="0 FCFA" />
         </VBox>
-        <Button style="-fx-background-color: #03B000; -fx-text-fill: white;" prefHeight="42" text="Valider la vente" onAction="#validerVente" />
+        <Button fx:id="boutonValider" disable="true" onAction="#validerVente" prefHeight="42" styleClass="btn-primary" text="Valider la vente" />
     </HBox>
 </VBox>

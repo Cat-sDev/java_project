@@ -16,6 +16,7 @@
             <Label styleClass="page-subtitle" text="Tous les médicaments de la pharmacie, y compris ceux sur ordonnance." />
         </VBox>
         <Region HBox.hgrow="ALWAYS" />
+        <Button onAction="#envoyerOrdonnance" styleClass="btn-secondary" text="Envoyer une ordonnance" />
         <Button fx:id="boutonPanier" onAction="#ouvrirPanier" styleClass="btn-primary" text="Panier (0)" />
     </HBox>
 

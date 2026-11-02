@@ -8,7 +8,9 @@ import application.util.DatabaseConnection;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class VenteDAOImp implements VenteDAO {
 
@@ -19,7 +21,8 @@ public class VenteDAOImp implements VenteDAO {
                     + "cu.EMAIL AS CL_EMAIL, cu.TELEPHONE AS CL_TELEPHONE, cu.MOTDEPASS AS CL_MOTDEPASS, "
                     + "p.IDUTIL AS PH_IDUTIL, pu.PRENOM AS PH_PRENOM, pu.NOM AS PH_NOM, "
                     + "pu.EMAIL AS PH_EMAIL, pu.TELEPHONE AS PH_TELEPHONE, pu.MOTDEPASS AS PH_MOTDEPASS, "
-                    + "p.NUMEROORDRE, p.DATEEMBAUCHE, p.SUSPENDU "
+                    + "p.NUMEROORDRE, p.DATEEMBAUCHE, p.SUSPENDU, "
+                    + "EXISTS (SELECT 1 FROM PAIEMENT pa WHERE pa.IDVENT = v.IDVENT) AS ISSUE_COMMANDE "
                     + "FROM VENTE v "
                     + "JOIN CLIENT c ON v.IDCL = c.IDCL "
                     + "JOIN UTILISATEUR cu ON c.IDUTIL = cu.IDUTIL "
@@ -29,6 +32,7 @@ public class VenteDAOImp implements VenteDAO {
     private final StockDAOImp stockDAOImp = new StockDAOImp();
     private final ReservationDAOImp reservationDAO = new ReservationDAOImp();
     private final MedicamentDAOImp medicamentDAO = new MedicamentDAOImp();
+    private final PaiementDAOImp paiementDAO = new PaiementDAOImp();
 
     @Override
     public void enregistrerVente(Vente vente, List<DetailVente> lignes, List<Reservation> reservationsATraiter) {
@@ -100,9 +104,17 @@ public class VenteDAOImp implements VenteDAO {
                 }
 
                 // Clôture des demandes (Vendue / Refusée) dans la même transaction.
+                Set<Integer> lotsVendus = new HashSet<>();
                 if (reservationsATraiter != null) {
                     for (Reservation reservation : reservationsATraiter) {
                         reservationDAO.cloturerAvecConnexion(conn, reservation, Reservation.STATUT_CONFIRMEE);
+                        if (Reservation.STATUT_VENDUE.equals(reservation.getStatut())
+                                && reservation.getIdLot() != null) {
+                            lotsVendus.add(reservation.getIdLot());
+                        }
+                    }
+                    for (Integer idLot : lotsVendus) {
+                        paiementDAO.lierVenteAvecConnexion(conn, idLot, vente.getIdVente());
                     }
                 }
 
@@ -134,6 +146,12 @@ public class VenteDAOImp implements VenteDAO {
     @Override
     public List<Vente> trouverTous() {
         return executerRequeteVentes(SELECT_VENTES + "ORDER BY v.DATEVENTE DESC", null);
+    }
+
+    @Override
+    public List<Vente> trouverParPharmacien(Integer idPharmacien) {
+        return executerRequeteVentes(
+                SELECT_VENTES + "WHERE v.IDUTIL = ? ORDER BY v.DATEVENTE DESC", idPharmacien);
     }
 
     @Override
@@ -222,6 +240,7 @@ public class VenteDAOImp implements VenteDAO {
         Vente vente = new Vente(client, rs.getTimestamp("DATEVENTE"), rs.getDouble("MONTANTTOTAL"));
         vente.setIdVente(rs.getInt("IDVENT"));
         vente.setPharmacien(pharmacien);
+        vente.setIssueCommande(rs.getBoolean("ISSUE_COMMANDE"));
         return vente;
     }
 }

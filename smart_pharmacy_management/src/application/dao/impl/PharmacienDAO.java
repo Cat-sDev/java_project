@@ -10,8 +10,6 @@ public interface PharmacienDAO {
 
     void modifier(Pharmacien pharmacien);
 
-    void supprimer(Integer idUtilisateur);
-
     void modifierSuspension(Integer idUtilisateur, boolean suspendu);
 
     Pharmacien trouverParId(Integer idUtilisateur);

@@ -1,15 +1,73 @@
-
 @import "style.css";
 
 .input-icon {
-    -fx-font-size: 13px;
-    -fx-text-fill: #9ca3af;
+    -fx-font-size: 0.929em;
+    -fx-text-fill: -fx-muted-light;
 }
 
 .image-apercu {
-    -fx-background-color: #f3f4f6;
+    -fx-background-color: -fx-slate-50;
     -fx-background-radius: 12;
-    -fx-border-color: #e5e7eb;
+    -fx-border-color: -fx-line;
     -fx-border-radius: 12;
     -fx-padding: 4;
+}
+
+.category-panel {
+    -fx-padding: 16;
+}
+
+.category-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+
+.category-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.category-list {
+    -fx-padding: 0 2 0 0;
+}
+
+.category-card {
+    -fx-background-color: -fx-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -fx-line;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 10 12 10 12;
+    -fx-cursor: hand;
+}
+
+.category-card:hover {
+    -fx-background-color: -fx-green-25;
+    -fx-border-color: -fx-green-200;
+}
+
+.category-card-active {
+    -fx-background-color: -fx-green-50;
+    -fx-border-color: -fx-green-500;
+}
+
+.category-card-name {
+    -fx-font-size: 0.893em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-ink;
+}
+
+.category-card-count {
+    -fx-font-size: 0.75em;
+    -fx-text-fill: -fx-muted;
+}
+
+.category-card-actions {
+    -fx-spacing: 4;
+}
+
+.category-card-actions .btn-small {
+    -fx-padding: 4 6 4 6;
+    -fx-min-height: 24;
 }

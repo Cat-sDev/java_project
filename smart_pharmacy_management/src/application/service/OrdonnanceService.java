@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 
 public class OrdonnanceService {
@@ -71,21 +72,52 @@ public class OrdonnanceService {
                 throw new DAOException("Cette ordonnance ne vous appartient pas.");
             }
         } else {
-            AccessControl.exiger(connecte, Permission.GERER_RESERVATION);
+            AccessControl.exiger(connecte, Permission.GERER_ORDONNANCE);
         }
         return ordonnance;
     }
 
+    public void envoyer(File fichier) {
+        Utilisateur connecte = SessionManager.getUtilisateurConnecte();
+        if (!(connecte instanceof Client client)) {
+            throw new DAOException("Vous devez être connecté en tant que client pour envoyer une ordonnance.");
+        }
+
+        Ordonnance ordonnance = preparer(fichier);
+        ordonnance.setIdClient(client.getIdClient());
+        ordonnanceDAO.ajouter(ordonnance);
+        journalActiviteService.enregistrer("Ordonnance envoyée : " + ordonnance.getNomOriginal());
+    }
+
+    public List<Ordonnance> trouverMesOrdonnances() {
+        Utilisateur connecte = SessionManager.getUtilisateurConnecte();
+        if (!(connecte instanceof Client client)) {
+            throw new DAOException("Cette action est réservée aux clients connectés.");
+        }
+        AccessControl.exiger(client, Permission.CONSULTER_HISTORIQUE);
+        return ordonnanceDAO.trouverParClient(client.getIdClient());
+    }
+
+    public List<Ordonnance> trouverEnAttenteSansReservation() {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_ORDONNANCE);
+        return ordonnanceDAO.trouverEnAttenteSansReservation();
+    }
+
+    public int compterEnAttenteSansReservation() {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_ORDONNANCE);
+        return ordonnanceDAO.compterEnAttenteSansReservation();
+    }
+
     public void valider(Integer idOrdonnance) {
         Utilisateur connecte = SessionManager.getUtilisateurConnecte();
-        AccessControl.exiger(connecte, Permission.GERER_RESERVATION);
+        AccessControl.exiger(connecte, Permission.GERER_ORDONNANCE);
         ordonnanceDAO.modifierStatut(idOrdonnance, Ordonnance.STATUT_VALIDEE, connecte.getIdUser());
         journalActiviteService.enregistrer("Ordonnance n°" + idOrdonnance + " validée");
     }
 
     public void refuser(Integer idOrdonnance) {
         Utilisateur connecte = SessionManager.getUtilisateurConnecte();
-        AccessControl.exiger(connecte, Permission.GERER_RESERVATION);
+        AccessControl.exiger(connecte, Permission.GERER_ORDONNANCE);
         ordonnanceDAO.modifierStatut(idOrdonnance, Ordonnance.STATUT_REFUSEE, connecte.getIdUser());
         journalActiviteService.enregistrer("Ordonnance n°" + idOrdonnance + " refusée");
     }

@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#064e3b">
-<title>Rahma Pharmacie</title>
+<title>Tawfekh Pharmacie</title>
 <style>
 /* ============================================================
-   Rahma Pharmacie — application de démonstration autonome
+   Tawfekh Pharmacie — application de démonstration autonome
    Tout le style est contenu dans ce fichier.
    ============================================================ */
 :root {
@@ -560,7 +560,7 @@ table.data .cell-actions { display: flex; align-items: center; gap: 6px; justify
 .empty-cart { text-align: center; padding: 44px 10px; color: var(--muted); }
 .empty-cart .empty-icon { margin: 0 auto 12px; }
 .toast-root { position: fixed; right: 22px; bottom: 22px; z-index: 200; display: flex; gap: 9px; flex-direction: column; align-items: flex-end; pointer-events: none; }
-body.modal-open .toast-root { top: 84px; bottom: auto; }
+body.modal-open .toast-root { bottom: 220px; }
 .toast { min-width: 260px; max-width: 360px; display: flex; align-items: flex-start; gap: 10px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--green-500); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow-md); animation: toastIn .22s ease; }
 .toast.error { border-left-color: var(--red); }
 .toast.warn { border-left-color: var(--orange); }
@@ -770,6 +770,9 @@ body.modal-open { overflow: hidden; }
     .topbar-title { font-size: 13px; }
     .page-title { font-size: 24px; }
     .topbar-sub { display: none; }
+    .toast-root { top: 72px; bottom: auto; left: 12px; right: 12px; align-items: stretch; }
+    .toast { min-width: 0; max-width: none; }
+    body.modal-open .toast-root { top: auto; bottom: 220px; }
 }
 @media (max-width: 520px) {
     .catalogue-grid { grid-template-columns: 1fr; }
@@ -781,8 +784,6 @@ body.modal-open { overflow: hidden; }
     .modal-foot { flex-direction: column-reverse; align-items: stretch; }
     .modal-foot .btn { width: 100%; }
     .modal-foot .spacer { display: none; }
-    .toast-root { left: 12px; right: 12px; bottom: 12px; align-items: stretch; }
-    .toast { min-width: 0; max-width: none; }
 }
 @media print {
     body > * { display: none !important; }
@@ -792,7 +793,7 @@ body.modal-open { overflow: hidden; }
 </head>
 <body>
 <div id="root">
-    <div class="boot"><div><div class="spinner"></div>Chargement de Rahma Pharmacie…</div></div>
+    <div class="boot"><div><div class="spinner"></div>Chargement de Tawfekh Pharmacie…</div></div>
 </div>
 <div id="modal-root"></div>
 <div id="toast-root" class="toast-root" aria-live="polite"></div>
@@ -801,16 +802,16 @@ body.modal-open { overflow: hidden; }
 /* ============================================================
    1. Icônes, utilitaires et stockage local
    ============================================================ */
-const DB_KEY = 'rahma_pharmacie_demo_v1';
-const SESSION_KEY = 'rahma_pharmacie_session_v1';
-const CART_KEY = 'rahma_pharmacie_cart_v1';
+const DB_KEY = 'tawfekh_pharmacie_demo_v1';
+const SESSION_KEY = 'tawfekh_pharmacie_session_v1';
+const CART_KEY = 'tawfekh_pharmacie_cart_v1';
 const DB_VERSION = 1;
 const JOURS_ALERTE_EXPIRATION = 30;
 const PHARMACY = {
-    nom: 'Rahma Pharmacie',
+    nom: 'Tawfekh Pharmacie',
     adresse: 'Bambey city street 34',
     telephone: '+221 77 546 60 70',
-    email: 'contact@rahmapharmacie.sn'
+    email: 'contact@tawfekhpharmacie.sn'
 };
 
 const ICONS = {
@@ -1079,7 +1080,7 @@ const BASE_MEDS = [
 ];
 
 const CLIENT_SEED = [
-    [4, 'Awa', 'Ndiaye', 'client@rahma.sn', '+221 77 412 34 56', 'Sacre-Coeur 3, Dakar'],
+    [4, 'Awa', 'Ndiaye', 'client@tawfekh.sn', '+221 77 412 34 56', 'Sacre-Coeur 3, Dakar'],
     [5, 'Serigne', 'Drame', 'serigne@example.com', '+221 77 523 45 67', 'Mermoz, Dakar'],
     [6, 'Ndeye', 'Ba', 'ndeye@example.com', '+221 76 634 56 78', 'Ouakam, Dakar'],
     [7, 'Moussa', 'Faye', 'moussa@example.com', '+221 78 745 67 89', 'Yoff, Dakar'],
@@ -1159,9 +1160,9 @@ function buildMedicines() {
 function createSeedState() {
     const medicines = buildMedicines();
     const users = [
-        { id: 1, role: 'Administrateur', firstName: 'Aminata', lastName: 'Diop', email: 'admin@rahma.sn', password: 'admin123', phone: '+221 77 100 00 01', address: 'Dakar, Sénégal', active: true, createdAt: addDaysISO(-400) },
-        { id: 2, role: 'Pharmacien', firstName: 'Alhassane', lastName: 'Bah', email: 'pharmacien@rahma.sn', password: 'pharma123', phone: '+221 77 100 00 02', address: 'Dakar, Sénégal', active: true, createdAt: addDaysISO(-350) },
-        { id: 3, role: 'Pharmacien', firstName: 'Fatou', lastName: 'Sow', email: 'fatou@rahma.sn', password: 'pharma123', phone: '+221 77 100 00 03', address: 'Dakar, Sénégal', active: true, createdAt: addDaysISO(-300) },
+        { id: 1, role: 'Administrateur', firstName: 'Aminata', lastName: 'Diop', email: 'admin@tawfekh.sn', password: 'admin123', phone: '+221 77 100 00 01', address: 'Dakar, Sénégal', active: true, createdAt: addDaysISO(-400) },
+        { id: 2, role: 'Pharmacien', firstName: 'Alhassane', lastName: 'Bah', email: 'pharmacien@tawfekh.sn', password: 'pharma123', phone: '+221 77 100 00 02', address: 'Dakar, Sénégal', active: true, createdAt: addDaysISO(-350) },
+        { id: 3, role: 'Pharmacien', firstName: 'Fatou', lastName: 'Sow', email: 'fatou@tawfekh.sn', password: 'pharma123', phone: '+221 77 100 00 03', address: 'Dakar, Sénégal', active: true, createdAt: addDaysISO(-300) },
         ...CLIENT_SEED.map(([id, firstName, lastName, email, phone, address]) => ({
             id, role: 'Client', firstName, lastName, email, password: 'client123', phone, address, active: true, createdAt: addDaysISO(-90 + id)
         }))
@@ -1488,7 +1489,7 @@ function brandBlock(action = 'public') {
     return `<button type="button" class="brand" data-action="${action}" style="border:0;background:none;padding:0;text-align:left">
         <span class="brand-mark">${icon('logo', 29)}</span>
         <span class="brand-text">
-            <span class="brand-name">Rahma</span>
+            <span class="brand-name">Tawfekh</span>
             <span class="brand-sub">PHARMACIE</span>
             <span class="brand-tagline">Votre pharmacie intelligente</span>
         </span>
@@ -1531,10 +1532,10 @@ function publicFooter() {
         <div class="container footer-inner">
             <div class="footer-brand">
                 <span class="brand-mark">${icon('logo', 22)}</span>
-                <div><strong>Rahma Pharmacie</strong><small>Votre santé, notre priorité</small></div>
+                <div><strong>Tawfekh Pharmacie</strong><small>Votre santé, notre priorité</small></div>
             </div>
             <p>${esc(PHARMACY.adresse)} · ${esc(PHARMACY.telephone)} · ${esc(PHARMACY.email)}</p>
-            <p>© ${new Date().getFullYear()} Rahma Pharmacie — Démonstration locale</p>
+            <p>© ${new Date().getFullYear()} Tawfekh Pharmacie — Démonstration locale</p>
         </div>
     </footer>`;
 }
@@ -1580,7 +1581,7 @@ function renderPublic() {
                 <div class="hero-copy">
                     <span class="eyebrow">Votre pharmacie de proximité</span>
                     <h1>Votre santé, <em>notre priorité.</em></h1>
-                    <p>Rahma Pharmacie vous accueille dans un espace pensé pour vous : conseils personnalisés, médicaments disponibles en temps réel et réservation en ligne simple et rapide.</p>
+                    <p>Tawfekh Pharmacie vous accueille dans un espace pensé pour vous : conseils personnalisés, médicaments disponibles en temps réel et réservation en ligne simple et rapide.</p>
                     <div class="hero-actions">
                         <button class="btn btn-gold" data-action="scroll-catalogue">${icon('search', 17)} Rechercher un médicament</button>
                         <a class="btn btn-outline" href="#services" data-action="scroll-services">${icon('sparkles', 17)} Découvrir nos services</a>
@@ -1594,7 +1595,7 @@ function renderPublic() {
                 <div class="hero-card">
                     <div class="hero-card-inner">
                         <div class="hero-card-logo">${icon('logo', 54)}</div>
-                        <h2 class="hero-card-title">Rahma Pharmacie</h2>
+                        <h2 class="hero-card-title">Tawfekh Pharmacie</h2>
                         <div class="rule"></div>
                         <p class="hero-card-subtitle">Votre pharmacie intelligente</p>
                         <div class="availability">Ouvert 7j/7 · Conseil personnalisé</div>
@@ -1681,7 +1682,7 @@ function renderAuth() {
             <div>
                 ${brandBlock('public')}
                 <div class="auth-quote">
-                    <span class="eyebrow">Rahma Pharmacie</span>
+                    <span class="eyebrow">Tawfekh Pharmacie</span>
                     <h1>${isRegister ? 'Votre santé mérite un espace rien qu’à vous.' : 'La pharmacie, plus simple et plus proche.'}</h1>
                     <p>${isRegister ? 'Créez votre compte client pour réserver vos médicaments, joindre votre ordonnance et suivre vos achats en toute simplicité.' : 'Retrouvez votre catalogue, vos réservations et vos achats dans un espace sécurisé et pensé pour vous accompagner au quotidien.'}</p>
                     <div class="auth-points">
@@ -1700,7 +1701,7 @@ function renderAuth() {
                     <span class="badge badge-gold">${isRegister ? 'Nouveau client' : 'Connexion sécurisée'}</span>
                 </div>
                 <h2>${isRegister ? 'Créer un compte' : 'Bon retour parmi nous'}</h2>
-                <p class="auth-lead">${isRegister ? 'Quelques informations suffisent pour profiter de votre espace client.' : 'Connectez-vous à votre espace client ou professionnel Rahma Pharmacie.'}</p>
+                <p class="auth-lead">${isRegister ? 'Quelques informations suffisent pour profiter de votre espace client.' : 'Connectez-vous à votre espace client ou professionnel Tawfekh Pharmacie.'}</p>
                 ${authErrorMarkup()}
                 ${isRegister ? `
                 <form class="auth-form" data-form="register">
@@ -1721,7 +1722,7 @@ function renderAuth() {
                 <p class="auth-alt">Vous avez déjà un compte ? <button class="link-btn" data-action="go-auth" data-mode="login">Se connecter</button></p>
                 ` : `
                 <form class="auth-form" data-form="login">
-                    <div class="field"><label for="login-email">Adresse email</label><input class="input" id="login-email" type="email" name="email" value="${esc(draft.email || '')}" autocomplete="username" required placeholder="admin@rahma.sn"></div>
+                    <div class="field"><label for="login-email">Adresse email</label><input class="input" id="login-email" type="email" name="email" value="${esc(draft.email || '')}" autocomplete="username" required placeholder="admin@tawfekh.sn"></div>
                     <div class="field"><label for="login-password">Mot de passe</label><input class="input" id="login-password" type="password" name="password" autocomplete="current-password" required placeholder="Votre mot de passe"></div>
                     <button class="btn btn-primary" type="submit">${icon('lock', 16)} Se connecter</button>
                 </form>
@@ -1730,9 +1731,9 @@ function renderAuth() {
                 <div class="demo-box">
                     <div class="demo-title">${icon('sparkles', 13)} Comptes de démonstration</div>
                     <div class="demo-list">
-                        <div class="demo-account"><span>${icon('shield', 12)} Administrateur</span><code>admin@rahma.sn</code><button data-action="fill-demo" data-role="admin">Utiliser</button></div>
-                        <div class="demo-account"><span>${icon('pill', 12)} Pharmacien</span><code>pharmacien@rahma.sn</code><button data-action="fill-demo" data-role="pharmacien">Utiliser</button></div>
-                        <div class="demo-account"><span>${icon('user', 12)} Client</span><code>client@rahma.sn</code><button data-action="fill-demo" data-role="client">Utiliser</button></div>
+                        <div class="demo-account"><span>${icon('shield', 12)} Administrateur</span><code>admin@tawfekh.sn</code><button data-action="fill-demo" data-role="admin">Utiliser</button></div>
+                        <div class="demo-account"><span>${icon('pill', 12)} Pharmacien</span><code>pharmacien@tawfekh.sn</code><button data-action="fill-demo" data-role="pharmacien">Utiliser</button></div>
+                        <div class="demo-account"><span>${icon('user', 12)} Client</span><code>client@tawfekh.sn</code><button data-action="fill-demo" data-role="client">Utiliser</button></div>
                     </div>
                     <div class="tiny muted mt-8">Mots de passe : admin123 · pharma123 · client123</div>
                 </div>
@@ -1812,7 +1813,7 @@ function viewMeta(view) {
         clientReservations: ['Mes réservations', 'Suivez vos demandes et leur délai de retrait'],
         clientPurchases: ['Mes achats', 'Retrouvez vos factures et vos lignes d’achat'],
         clientProfile: ['Mon profil', 'Mettez à jour vos informations personnelles']
-    }[view] || ['Rahma Pharmacie', 'Espace de gestion'];
+    }[view] || ['Tawfekh Pharmacie', 'Espace de gestion'];
 }
 
 function renderAppShell() {
@@ -2429,7 +2430,7 @@ function renderInvoices() {
             <table class="data"><thead><tr><th>N° facture</th><th>Date</th><th>Client</th><th>Articles</th><th>Paiement</th><th>Total</th><th></th></tr></thead><tbody>
                 ${visible.length ? visible.map((sale) => `
                     <tr>
-                        <td><span class="cell-main">${esc(invoiceNumber(sale))}</span><div class="cell-sub">par ${esc(sale.cashier || sale.pharmacistName || 'Rahma Pharmacie')}</div></td>
+                        <td><span class="cell-main">${esc(invoiceNumber(sale))}</span><div class="cell-sub">par ${esc(sale.cashier || sale.pharmacistName || 'Tawfekh Pharmacie')}</div></td>
                         <td>${esc(dateFR(sale.date, true))}</td>
                         <td><strong>${esc(clientName(sale.clientId))}</strong></td>
                         <td>${numberFR(saleQty(sale))} unité(s)<div class="cell-sub">${numberFR(sale.items.length)} ligne(s)</div></td>
@@ -2905,10 +2906,10 @@ function reservationModal(res) {
 function invoiceMarkup(sale) {
     if (!sale) return '';
     const client = state.users.find((user) => user.id === sale.clientId);
-    const cashier = sale.cashier || sale.pharmacistName || 'Rahma Pharmacie';
+    const cashier = sale.cashier || sale.pharmacistName || 'Tawfekh Pharmacie';
     return `<div class="invoice-paper">
         <div class="invoice-header">
-            <div class="invoice-brand"><span class="brand-mark">${icon('logo', 24)}</span><div><h3>Rahma Pharmacie</h3><p>${esc(PHARMACY.adresse)}<br>${esc(PHARMACY.telephone)} · ${esc(PHARMACY.email)}</p></div></div>
+            <div class="invoice-brand"><span class="brand-mark">${icon('logo', 24)}</span><div><h3>Tawfekh Pharmacie</h3><p>${esc(PHARMACY.adresse)}<br>${esc(PHARMACY.telephone)} · ${esc(PHARMACY.email)}</p></div></div>
             <div class="invoice-title"><strong>Facture</strong><span>${esc(invoiceNumber(sale))}</span></div>
         </div>
         <div class="invoice-meta">
@@ -2916,7 +2917,7 @@ function invoiceMarkup(sale) {
             <div class="invoice-meta-box"><div class="caption">Détails</div><strong>${esc(dateFR(sale.date, true))}</strong><span>Caissier : ${esc(cashier)}<br>Paiement : ${esc(sale.payment || 'Payée')}</span></div>
         </div>
         <div class="invoice-lines"><table><thead><tr><th>Désignation</th><th>Qté</th><th>Prix unitaire</th><th style="text-align:right">Total</th></tr></thead><tbody>${sale.items.map((item) => `<tr><td>${esc(item.name)}</td><td>${numberFR(item.qty)}</td><td>${money(item.unitPrice)}</td><td style="text-align:right"><strong>${money(item.total)}</strong></td></tr>`).join('')}</tbody></table></div>
-        <div class="invoice-bottom"><div><div class="invoice-note">Merci de votre confiance.<br>Conservez cette facture comme justificatif d’achat. Les médicaments ne sont ni repris ni échangés après délivrance.</div><div class="invoice-signs"><div class="sign-box"><div class="sign-line">Rahma</div>Signature</div><div class="sign-box"><div class="stamp">Rahma<br>Pharmacie<br>Dakar</div>Cachet</div></div></div><div class="invoice-total"><div class="caption">Total à payer</div><strong>${money(sale.total)}</strong><div class="small muted" style="margin-top:4px">${numberFR(saleQty(sale))} unité(s) · ${numberFR(sale.items.length)} ligne(s)</div></div></div>
+        <div class="invoice-bottom"><div><div class="invoice-note">Merci de votre confiance.<br>Conservez cette facture comme justificatif d’achat. Les médicaments ne sont ni repris ni échangés après délivrance.</div><div class="invoice-signs"><div class="sign-box"><div class="sign-line">Tawfekh</div>Signature</div><div class="sign-box"><div class="stamp">Tawfekh<br>Pharmacie<br>Dakar</div>Cachet</div></div></div><div class="invoice-total"><div class="caption">Total à payer</div><strong>${money(sale.total)}</strong><div class="small muted" style="margin-top:4px">${numberFR(saleQty(sale))} unité(s) · ${numberFR(sale.items.length)} ligne(s)</div></div></div>
     </div>`;
 }
 function invoiceModal(sale) {
@@ -3061,7 +3062,7 @@ function printInvoice(sale) {
     if (!canViewSale(sale)) { toast('Vous n’avez pas accès à cette facture.', 'error'); return; }
     const client = state.users.find((user) => user.id === sale.clientId);
     const rows = sale.items.map((item) => `<tr><td>${esc(item.name)}</td><td>${numberFR(item.qty)}</td><td>${money(item.unitPrice)}</td><td class="right">${money(item.total)}</td></tr>`).join('');
-    const documentHTML = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${esc(invoiceNumber(sale))} - Rahma Pharmacie</title><style>
+    const documentHTML = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${esc(invoiceNumber(sale))} - Tawfekh Pharmacie</title><style>
         @page { size: A4; margin: 14mm; }
         * { box-sizing: border-box; }
         body { font-family: "Segoe UI", Arial, sans-serif; color: #0f2e25; margin: 0; font-size: 12px; }
@@ -3085,11 +3086,11 @@ function printInvoice(sale) {
         .foot { margin-top: 28px; border-top: 1px solid #d1e7dd; padding-top: 12px; color: #64748b; font-size: 9px; text-align: center; }
         @media print { .head { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     </style></head><body>
-        <div class="head"><div><div class="brand">Rahma Pharmacie</div><div class="muted">${esc(PHARMACY.adresse)}<br>${esc(PHARMACY.telephone)} · ${esc(PHARMACY.email)}</div></div><div style="text-align:right"><h1>FACTURE</h1><span class="tag">${esc(invoiceNumber(sale))}</span></div></div>
-        <div class="meta"><div class="box"><div class="caption">Facturé à</div><strong>${esc(client ? userName(client) : 'Client comptoir')}</strong><span>${esc(client?.phone || '—')}<br>${esc(client?.address || '')}</span></div><div class="box"><div class="caption">Détails</div><strong>${esc(dateFR(sale.date, true))}</strong><span>Caissier : ${esc(sale.cashier || sale.pharmacistName || 'Rahma Pharmacie')}<br>Paiement : ${esc(sale.payment || 'Payée')}</span></div></div>
+        <div class="head"><div><div class="brand">Tawfekh Pharmacie</div><div class="muted">${esc(PHARMACY.adresse)}<br>${esc(PHARMACY.telephone)} · ${esc(PHARMACY.email)}</div></div><div style="text-align:right"><h1>FACTURE</h1><span class="tag">${esc(invoiceNumber(sale))}</span></div></div>
+        <div class="meta"><div class="box"><div class="caption">Facturé à</div><strong>${esc(client ? userName(client) : 'Client comptoir')}</strong><span>${esc(client?.phone || '—')}<br>${esc(client?.address || '')}</span></div><div class="box"><div class="caption">Détails</div><strong>${esc(dateFR(sale.date, true))}</strong><span>Caissier : ${esc(sale.cashier || sale.pharmacistName || 'Tawfekh Pharmacie')}<br>Paiement : ${esc(sale.payment || 'Payée')}</span></div></div>
         <table><thead><tr><th>Désignation</th><th>Qté</th><th>Prix unitaire</th><th class="right">Total</th></tr></thead><tbody>${rows}</tbody></table>
         <div class="bottom"><div><div class="note">Merci de votre confiance.<br>Conservez cette facture comme justificatif d’achat. Les médicaments ne sont ni repris ni échangés après délivrance.</div><div class="sign"><div>Signature</div><div>Cachet</div></div></div><div class="total"><div class="caption">Total à payer</div><strong>${money(sale.total)}</strong><div class="muted" style="margin-top:5px">${numberFR(saleQty(sale))} unité(s)</div></div></div>
-        <div class="foot">Rahma Pharmacie · ${esc(PHARMACY.adresse)} · ${esc(PHARMACY.telephone)} · Document de démonstration</div>
+        <div class="foot">Tawfekh Pharmacie · ${esc(PHARMACY.adresse)} · ${esc(PHARMACY.telephone)} · Document de démonstration</div>
     </body></html>`;
     const win = window.open('', '_blank', 'width=920,height=760');
     if (!win) { toast('Autorisez les fenêtres pop-up pour imprimer la facture.', 'warn'); return; }
@@ -3292,7 +3293,7 @@ function handleClick(event) {
             render(); break;
         case 'logout': ui.modal = null; ui.cartOpen = false; ui.sidebarOpen = false; cart = []; saveCartState(); logout(); break;
         case 'fill-demo': {
-            const creds = { admin: ['admin@rahma.sn', 'admin123'], pharmacien: ['pharmacien@rahma.sn', 'pharma123'], client: ['client@rahma.sn', 'client123'] };
+            const creds = { admin: ['admin@tawfekh.sn', 'admin123'], pharmacien: ['pharmacien@tawfekh.sn', 'pharma123'], client: ['client@tawfekh.sn', 'client123'] };
             const pair = creds[actionEl.dataset.role] || creds.client;
             const email = $('#login-email'); const password = $('#login-password');
             if (email && password) { email.value = pair[0]; password.value = pair[1]; password.focus(); }
@@ -3680,7 +3681,7 @@ function ensureStateShape() {
     state.users = state.users || [];
     state.sales.forEach((sale) => {
         sale.payment = sale.payment || 'Payée';
-        sale.cashier = sale.cashier || sale.pharmacistName || 'Rahma Pharmacie';
+        sale.cashier = sale.cashier || sale.pharmacistName || 'Tawfekh Pharmacie';
     });
     state.meta.saleSeq = Math.max(num(state.meta.saleSeq, 0), state.sales.length);
     state.meta.invoiceSeq = Math.max(num(state.meta.invoiceSeq, 0), state.sales.length);

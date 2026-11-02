@@ -18,6 +18,7 @@ public class VenteService {
 
     private final VenteDAO venteDAO = new VenteDAOImp();
     private final MedicamentService medicamentService = new MedicamentService();
+    private final PaiementService paiementService = new PaiementService();
     private final JournalActiviteService journalActiviteService = new JournalActiviteService();
 
     // demandesConfirmeesChargees : toutes les demandes "Confirmée" affichées à l'écran.
@@ -85,6 +86,13 @@ public class VenteService {
                 throw new DAOException("La quantité vendue de \"" + ligne.getMedicament().getNomMedicament()
                         + "\" dépasse la quantité demandée (" + origine.getQuantite() + ").");
             }
+            if (ligne.getQuantiteDetailVente() != origine.getQuantite()) {
+                throw new DAOException("La quantité d'une demande confirmée ne peut pas être modifiée.");
+            }
+            if (Math.abs(ligne.getPrixUnitaire() - origine.getPrixUnitaireEffectif()) > 0.001) {
+                throw new DAOException("Le prix d'une demande confirmée ne peut pas être modifié.");
+            }
+            paiementService.verifierPaiementPourVente(origine.getIdLot());
         }
     }
 
@@ -106,6 +114,7 @@ public class VenteService {
         if (chargees != null) {
             for (Reservation demande : chargees) {
                 if (!idsVendus.contains(demande.getIdReservation())) {
+                    paiementService.verifierRetraitAutorise(demande.getIdLot());
                     demande.setStatut(Reservation.STATUT_REFUSEE);
                     aTraiter.add(demande);
                 }
@@ -128,10 +137,31 @@ public class VenteService {
         return venteDAO.trouverTous();
     }
 
+    public List<Vente> trouverVentesVisibles() {
+        Utilisateur utilisateur = SessionManager.getUtilisateurConnecte();
+        AccessControl.exiger(utilisateur, Permission.CONSULTER_FACTURE);
+        if (utilisateur instanceof Pharmacien pharmacien) {
+            Integer idPharmacien = pharmacien.getIdUser() != null
+                    ? pharmacien.getIdUser() : pharmacien.getIdPharmacien();
+            return idPharmacien == null ? List.of() : venteDAO.trouverParPharmacien(idPharmacien);
+        }
+        return venteDAO.trouverTous();
+    }
+
     public List<Vente> trouverAchatsDuClient(Client client) {
-        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
+        Utilisateur connecte = SessionManager.getUtilisateurConnecte();
+        if (connecte == null) {
+            throw new DAOException("Vous devez être connecté.");
+        }
         if (client == null || client.getIdClient() == null) {
             throw new DAOException("Client invalide.");
+        }
+        if (connecte instanceof Client clientConnecte) {
+            if (!clientConnecte.getIdClient().equals(client.getIdClient())) {
+                throw new DAOException("Vous ne pouvez consulter que votre propre historique.");
+            }
+        } else {
+            AccessControl.exiger(connecte, Permission.CONSULTER_HISTORIQUE);
         }
         return venteDAO.trouverParClient(client.getIdClient());
     }
@@ -147,7 +177,9 @@ public class VenteService {
                 throw new DAOException("Cette vente n'existe pas ou ne vous appartient pas.");
             }
         } else if (!AccessControl.possede(connecte, Permission.GERER_CLIENTS)
-                && !AccessControl.possede(connecte, Permission.ENREGISTRER_VENTE)) {
+                && !AccessControl.possede(connecte, Permission.ENREGISTRER_VENTE)
+                && !AccessControl.possede(connecte, Permission.CONSULTER_FACTURE)
+                && !AccessControl.possede(connecte, Permission.CONSULTER_HISTORIQUE)) {
             throw new DAOException("Accès refusé.");
         }
         return venteDAO.trouverLignesParVente(idVente);

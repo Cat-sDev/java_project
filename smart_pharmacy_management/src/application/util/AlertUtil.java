@@ -15,6 +15,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Popup;
 import javafx.stage.PopupWindow;
 import javafx.stage.Window;
@@ -120,17 +121,20 @@ public final class AlertUtil {
         VBox contenu = new VBox(8, etiquette, champ);
         contenu.getStyleClass().add("dialog-contenu");
 
+        ButtonType valider = new ButtonType("Valider", ButtonBar.ButtonData.OK_DONE);
+        ButtonType annuler = new ButtonType("Annuler", ButtonBar.ButtonData.CANCEL_CLOSE);
+
         Dialog<String> dialogue = new Dialog<>();
         dialogue.setTitle(titre);
         dialogue.setHeaderText(null);
 
         DialogPane pane = dialogue.getDialogPane();
         pane.setContent(contenu);
-        pane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        pane.getButtonTypes().addAll(valider, annuler);
         pane.setMinWidth(440);
         pane.setPrefWidth(480);
 
-        Button boutonOk = (Button) pane.lookupButton(ButtonType.OK);
+        Button boutonOk = (Button) pane.lookupButton(valider);
         boutonOk.getStyleClass().add("bouton-principal");
         // On ne valide pas une saisie vide.
         boutonOk.setDisable(valeurInitiale == null || valeurInitiale.isBlank());
@@ -138,7 +142,11 @@ public final class AlertUtil {
                 boutonOk.setDisable(nouveau == null || nouveau.isBlank()));
         champ.setOnAction(e -> boutonOk.fire());   // Entrée valide le dialogue
 
+        // Sans convertisseur, showAndWait() renverrait un ButtonType (ClassCastException côté appelant).
+        dialogue.setResultConverter(bouton -> bouton == valider ? champ.getText().trim() : null);
+
         ajouterFeuilleDeStyle(pane);
+        Platform.runLater(champ::requestFocus);
 
         Window proprietaire = fenetreActive();
         if (proprietaire != null) {
@@ -192,10 +200,21 @@ public final class AlertUtil {
         if (css != null) {
             pane.getStylesheets().add(css.toExternalForm());
         }
+        ParametresAffichage.appliquer(pane);
     }
 
     private static Node creerIcone(String symbole, String classe) {
-        Label icone = new Label(symbole);
+        String trace = switch (symbole) {
+            case "×" -> "M7 7l10 10 M17 7 7 17";
+            case "!" -> "M12 3 2.6 20h18.8L12 3Z M12 9v5 M12 17.5v.1";
+            case "i" -> "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z M12 11v6 M12 7.4v.1";
+            default -> "M9.4 9a2.7 2.7 0 1 1 4.3 2.2c-1 .7-1.7 1.3-1.7 2.8 M12 17.6v.1";
+        };
+        SVGPath glyphe = new SVGPath();
+        glyphe.setContent(trace);
+        glyphe.getStyleClass().add("dialog-icone-glyph");
+
+        StackPane icone = new StackPane(glyphe);
         icone.getStyleClass().addAll("dialog-icone", classe);
         return icone;
     }

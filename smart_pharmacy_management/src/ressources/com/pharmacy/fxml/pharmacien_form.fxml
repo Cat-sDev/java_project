@@ -27,24 +27,24 @@
         </VBox>
 
         <!-- Champs du formulaire -->
-        <GridPane hgap="20" vgap="18">
+        <GridPane hgap="20" maxWidth="Infinity" vgap="18">
 
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="0">
                 <Label styleClass="field-label" text="Prénom" />
-                <TextField fx:id="champPrenom" promptText="Ex : Awa Ndiaye" styleClass="input-control" />
+                <TextField maxWidth="Infinity" fx:id="champPrenom" promptText="Ex : Awa Ndiaye" styleClass="input-control" />
             </VBox>
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="0">
                 <Label styleClass="field-label" text="Nom" />
-                <TextField fx:id="champNom" promptText="Ex : Diop" styleClass="input-control" />
+                <TextField maxWidth="Infinity" fx:id="champNom" promptText="Ex : Diop" styleClass="input-control" />
             </VBox>
 
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="1">
                 <Label styleClass="field-label" text="Téléphone" />
-                <TextField fx:id="champTelephone" promptText="Ex : 77 123 45 67" styleClass="input-control" />
+                <TextField maxWidth="Infinity" fx:id="champTelephone" promptText="Ex : 77 123 45 67" styleClass="input-control" />
             </VBox>
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="1">
                 <Label styleClass="field-label" text="Numéro d'ordre" />
-                <TextField fx:id="champNumeroOrdre" promptText="Ex : 1234" styleClass="input-control" />
+                <TextField maxWidth="Infinity" fx:id="champNumeroOrdre" promptText="Ex : 1234" styleClass="input-control" />
             </VBox>
 
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="2">
@@ -53,12 +53,12 @@
             </VBox>
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="2">
                 <Label fx:id="labelMotDePasse" styleClass="field-label" text="Mot de passe" />
-                <PasswordField fx:id="champMotDePasse" promptText="Mot de passe de connexion" styleClass="input-control" />
+                <PasswordField maxWidth="Infinity" fx:id="champMotDePasse" promptText="Mot de passe de connexion" styleClass="input-control" />
             </VBox>
 
             <columnConstraints>
-                <ColumnConstraints />
-                <ColumnConstraints />
+                <ColumnConstraints percentWidth="50" />
+                <ColumnConstraints percentWidth="50" />
             </columnConstraints>
             <rowConstraints>
                 <RowConstraints />

@@ -1,6 +1,7 @@
 package application;
 
 import application.service.ExpirationReservations;
+import application.util.EmailService;
 import application.util.Log;
 import application.util.SceneUtil;
 import javafx.application.Application;
@@ -12,8 +13,9 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
+        EmailService.initialiser();
         stage.getIcons().add(new Image(getClass().getResourceAsStream("/pictures/logo.png")));
-        SceneUtil.afficher(stage, SceneUtil.BASE_FXML + "public_home.fxml", "Rahma Pharmacie - Espace public");
+        SceneUtil.afficher(stage, SceneUtil.BASE_FXML + "public_home.fxml", "Tawfekh Pharmacie - Espace public");
         stage.show();
         ExpirationReservations.demarrer();
     }

@@ -36,4 +36,11 @@ public interface MedicamentDAO {
      */
     int compterMedicaments ();
 
-    List<Medicament> rechercheParFournisseur(Integer idFournisseur);}
+    List<Medicament> rechercheParFournisseur(Integer idFournisseur);
+
+    /**
+     * Médicaments les plus vendus sur les 90 derniers jours, complets avec
+     * catégorie et fournisseur. Sert à l'ajout rapide de l'écran de vente.
+     */
+    List<Medicament> trouverPlusVendus(int limite);
+}

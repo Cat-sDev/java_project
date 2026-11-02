@@ -2,14 +2,11 @@ package application.controller;
 
 import application.exception.DAOException;
 import application.model.Administrateur;
-import application.model.JournalEntree;
 import application.model.Pharmacien;
-import application.service.JournalActiviteService;
 import application.service.UtilisateurService;
 
 import application.util.AlertUtil;
 import application.util.SceneUtil;
-import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -20,16 +17,13 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Stage;
 
 import java.net.URL;
-import java.time.format.DateTimeFormatter;
 import java.util.ResourceBundle;
 
 public class UtilisateurController implements Initializable {
-
-    private static final DateTimeFormatter FORMAT_DATE_HEURE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private static final int LIMITE_JOURNAL = 200;
 
     @FXML private TableView<Pharmacien> tablePharmaciens;
     @FXML private TableColumn<Pharmacien, String> colNomPharmacien;
@@ -45,22 +39,14 @@ public class UtilisateurController implements Initializable {
     @FXML private TableColumn<Administrateur, String> colPrenomAdmin;
     @FXML private TableColumn<Administrateur, String> colEmailAdmin;
 
-    @FXML private TableView<JournalEntree> tableJournal;
-    @FXML private TableColumn<JournalEntree, String> colJournalDate;
-    @FXML private TableColumn<JournalEntree, String> colJournalAction;
-    @FXML private TableColumn<JournalEntree, String> colJournalUtilisateur;
-
     private final UtilisateurService utilisateurService = new UtilisateurService();
-    private final JournalActiviteService journalActiviteService = new JournalActiviteService();
     private final ObservableList<Pharmacien> donneesPharmaciens = FXCollections.observableArrayList();
     private final ObservableList<Administrateur> donneesAdministrateurs = FXCollections.observableArrayList();
-    private final ObservableList<JournalEntree> donneesJournal = FXCollections.observableArrayList();
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         configurerColonnesPharmaciens();
         configurerColonnesAdministrateurs();
-        configurerColonnesJournal();
         chargerDonnees();
     }
 
@@ -89,17 +75,29 @@ public class UtilisateurController implements Initializable {
                 String.valueOf(data.getValue().getDateDEmbauche())));
 
         colActionsPharmacien.setCellFactory(colonne -> new TableCell<>() {
-            private final Button btnModifier = new Button("Modifier");
+            private final Button btnModifier = new Button();
             private final Button btnSuspendre = new Button();
-            private final Button btnSupprimer = new Button("Supprimer");
-            private final HBox conteneur = new HBox(8, btnModifier, btnSuspendre, btnSupprimer);
+            private final SVGPath iconeSuspendre = new SVGPath();
+            private final Tooltip infoSuspendre = new Tooltip();
+            private final HBox conteneur = new HBox(6, btnModifier, btnSuspendre);
             {
+                conteneur.getStyleClass().add("table-actions");
+
+                SVGPath iconeModifier = new SVGPath();
+                iconeModifier.setContent("M4 20h4L18 10l-4-4L4 16v4z M14 6l4 4");
+                iconeModifier.getStyleClass().add("button-glyph-secondary");
+                btnModifier.setGraphic(iconeModifier);
+                btnModifier.setTooltip(new Tooltip("Modifier"));
+                btnModifier.setAccessibleText("Modifier le pharmacien");
                 btnModifier.getStyleClass().addAll("btn-secondary", "btn-small");
+
+                iconeSuspendre.getStyleClass().add("button-glyph-secondary");
+                btnSuspendre.setGraphic(iconeSuspendre);
+                btnSuspendre.setTooltip(infoSuspendre);
                 btnSuspendre.getStyleClass().addAll("btn-secondary", "btn-small");
-                btnSupprimer.getStyleClass().addAll("btn-danger", "btn-small");
+
                 btnModifier.setOnAction(e -> ouvrirModificationPharmacien(getTableView().getItems().get(getIndex())));
                 btnSuspendre.setOnAction(e -> basculerSuspension(getTableView().getItems().get(getIndex())));
-                btnSupprimer.setOnAction(e -> supprimerPharmacien(getTableView().getItems().get(getIndex())));
             }
             @Override
             protected void updateItem(Void item, boolean empty) {
@@ -108,7 +106,10 @@ public class UtilisateurController implements Initializable {
                     setGraphic(null);
                 } else {
                     Pharmacien pharmacien = getTableView().getItems().get(getIndex());
-                    btnSuspendre.setText(pharmacien.isSuspendu() ? "Réactiver" : "Suspendre");
+                    boolean suspendu = pharmacien.isSuspendu();
+                    iconeSuspendre.setContent(suspendu ? "M8 5l11 7-11 7z" : "M9 5v14 M15 5v14");
+                    infoSuspendre.setText(suspendu ? "Réactiver" : "Suspendre");
+                    btnSuspendre.setAccessibleText(suspendu ? "Réactiver le pharmacien" : "Suspendre le pharmacien");
                     setGraphic(conteneur);
                 }
             }
@@ -124,21 +125,10 @@ public class UtilisateurController implements Initializable {
         tableAdministrateurs.setItems(donneesAdministrateurs);
     }
 
-    private void configurerColonnesJournal() {
-        colJournalDate.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(
-                data.getValue().getDateHeure() != null
-                        ? data.getValue().getDateHeure().format(FORMAT_DATE_HEURE)
-                        : "—"));
-        colJournalAction.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getAction()));
-        colJournalUtilisateur.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getUtilisateur()));
-        tableJournal.setItems(donneesJournal);
-    }
-
     private void chargerDonnees() {
         try {
             donneesPharmaciens.setAll(utilisateurService.listerPharmaciens());
             donneesAdministrateurs.setAll(utilisateurService.listerAdministrateurs());
-            donneesJournal.setAll(journalActiviteService.lister(LIMITE_JOURNAL));
         } catch (DAOException e) {
             AlertUtil.erreur(e.getMessage());
         }
@@ -166,7 +156,7 @@ public class UtilisateurController implements Initializable {
             // Le CSS est appliqué au nœud ET à la scène : une fenêtre ouverte
             // à part n'hérite pas des styles de la fenêtre appelante.
             Stage fenetre = SceneUtil.fenetreModale(root, cheminFxml, titre,
-                    tablePharmaciens.getScene().getWindow(), 660, 640);
+                    tablePharmaciens.getScene().getWindow(), 660, 580);
             fenetre.showAndWait();
         } catch (Exception e) {
             AlertUtil.erreur("Erreur lors de l'ouverture du formulaire : " + e.getMessage());
@@ -191,16 +181,4 @@ public class UtilisateurController implements Initializable {
         }
     }
 
-    private void supprimerPharmacien(Pharmacien pharmacien) {
-        boolean confirme = AlertUtil.confirmer("Supprimer définitivement " + pharmacien.getPrenom() + " " + pharmacien.getNom() + " ?");
-        if (confirme){
-            try {
-                utilisateurService.supprimerComptePharmacien(pharmacien.getIdUser());
-                chargerDonnees();
-            } catch (DAOException e) {
-                // Ex. "Impossible de supprimer ce pharmacien : il a déjà enregistré des ventes."
-                AlertUtil.erreur(e.getMessage());
-            }
-        };
-    }
 }

@@ -1,0 +1,121 @@
+/*
+ * Tawfekh Pharmacie - jetons de design partagés.
+ * JavaFX ne gère que les couleurs comme valeurs réutilisables ("looked-up colors") ;
+ * les rayons et espacements restent donc déclarés au plus près des composants.
+ *
+ * Les tailles de police sont exprimées en "em" (base de conception : 14px).
+ * La taille réelle est pilotée par la classe appliquée sur la racine de la scène,
+ * ce qui permet de tout agrandir ou réduire depuis les paramètres d'affichage.
+ */
+
+.root {
+    -fx-font-family: "Noto Sans";
+    -fx-font-size: 16px;
+
+    -fx-bg: #eaf3ee;
+    -fx-bg-main: #f5f0e6;
+    -fx-bg-public: #f1f8f4;
+    -fx-bg-soft: #fbfdfc;
+    -fx-surface: #ffffff;
+    -fx-ink: #0f172a;
+    -fx-ink-soft: #334155;
+    -fx-muted: #64748b;
+    -fx-muted-light: #94a3b8;
+    -fx-line: #e2e8f0;
+    -fx-line-soft: #eef2f6;
+
+    -fx-green-950: #032b20;
+    -fx-green-900: #064e3b;
+    -fx-green-800: #065f46;
+    -fx-green-700: #047857;
+    -fx-green-600: #059669;
+    -fx-green-500: #10b981;
+    -fx-green-400: #34d399;
+    -fx-green-300: #6ee7b7;
+    -fx-green-200: #a7f3d0;
+    -fx-green-150: #bbf7d0;
+    -fx-green-100: #d1fae5;
+    -fx-green-50: #ecfdf5;
+    -fx-green-25: #f0fdf4;
+
+    -fx-gold: #d4af37;
+    -fx-gold-dark: #a16207;
+    -fx-gold-light: #f4d77a;
+    -fx-gold-soft: #fef3c7;
+    -fx-gold-line: #fde68a;
+
+    -fx-red: #dc2626;
+    -fx-red-dark: #b91c1c;
+    -fx-red-300: #fca5a5;
+    -fx-red-soft: #fee2e2;
+    -fx-red-line: #fecaca;
+    -fx-red-25: #fef2f2;
+    -fx-orange: #d97706;
+    -fx-orange-soft: #ffedd5;
+    -fx-blue: #2563eb;
+    -fx-blue-dark: #0369a1;
+    -fx-blue-soft: #dbeafe;
+    -fx-violet: #7c3aed;
+    -fx-violet-soft: #ede9fe;
+
+    -fx-slate-600: #475569;
+    -fx-slate-300: #cbd5e1;
+    -fx-slate-100: #f1f5f9;
+    -fx-slate-50: #f8fafc;
+
+    -fx-focus: #10b981;
+    -fx-focus-ring: rgba(16, 185, 129, 0.34);
+    -fx-shadow-sm: rgba(6, 78, 59, 0.06);
+    -fx-shadow-md: rgba(6, 78, 59, 0.10);
+    -fx-shadow-lg: rgba(3, 43, 32, 0.18);
+}
+
+.root.taille-petit {
+    -fx-font-size: 14px;
+}
+
+.root.taille-moyen {
+    -fx-font-size: 16px;
+}
+
+.root.taille-grand {
+    -fx-font-size: 18px;
+}
+
+/* Sélecteur de taille de texte, présent dans la barre latérale, le login
+   et l'en-tête public. */
+.combo-box.selecteur-taille {
+    -fx-background-color: -fx-surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 9;
+    -fx-border-color: -fx-line;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-padding: 1 4 1 4;
+    -fx-pref-height: 34;
+    -fx-font-size: 0.786em;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.combo-box.selecteur-taille > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -fx-ink;
+    -fx-font-size: 0.786em;
+    -fx-padding: 3 5 3 5;
+}
+
+.combo-box.selecteur-taille .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 5 0 2;
+}
+
+.combo-box.selecteur-taille .arrow {
+    -fx-background-color: -fx-muted;
+}
+
+.combo-box.selecteur-taille:focused {
+    -fx-border-color: -fx-green-500;
+    -fx-effect: dropshadow(gaussian, -fx-focus-ring, 8, 0.15, 0, 0);
+}

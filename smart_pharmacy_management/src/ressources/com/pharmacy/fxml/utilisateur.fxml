@@ -17,18 +17,18 @@
         <Tab text="Pharmaciens" styleClass="onglet-item">
             <VBox spacing="15" styleClass="main-content">
                 <HBox alignment="CENTER_RIGHT">
-                    <Button style="-fx-background-color: #03B000; -fx-text-fill: white;" text=" Ajouter un pharmacien" onAction="#ouvrirAjoutPharmacien" />
+                    <Button text=" Ajouter un pharmacien" onAction="#ouvrirAjoutPharmacien" styleClass="btn-primary" />
                 </HBox>
                 <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
                     <TableView fx:id="tablePharmaciens" styleClass="data-table" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colNomPharmacien" prefWidth="150.0" text="Nom" styleClass="col-texte" />
-                            <TableColumn fx:id="colPrenomPharmacien" prefWidth="150.0" text="Prénom" styleClass="col-texte" />
-                            <TableColumn fx:id="colEmailPharmacien" prefWidth="200.0" text="Email" styleClass="col-texte" />
-                            <TableColumn fx:id="colStatutPharmacien" prefWidth="100.0" text="Statut" styleClass="col-texte" />
-                            <TableColumn fx:id="colNumeroOrdre" prefWidth="130.0" text="N° d'ordre" styleClass="col-texte" />
-                            <TableColumn fx:id="colDateEmbauche" prefWidth="130.0" text="Embauché le" styleClass="col-texte" />
-                            <TableColumn fx:id="colActionsPharmacien" prefWidth="230.0" text="Actions" styleClass="col-actions" />
+                            <TableColumn fx:id="colNomPharmacien" prefWidth="105.0" text="Nom" styleClass="col-texte" />
+                            <TableColumn fx:id="colPrenomPharmacien" prefWidth="105.0" text="Prénom" styleClass="col-texte" />
+                            <TableColumn fx:id="colEmailPharmacien" prefWidth="190.0" text="Email" styleClass="col-texte" />
+                            <TableColumn fx:id="colStatutPharmacien" prefWidth="80.0" text="Statut" styleClass="col-texte" />
+                            <TableColumn fx:id="colNumeroOrdre" prefWidth="125.0" text="N° d'ordre" styleClass="col-texte" />
+                            <TableColumn fx:id="colDateEmbauche" prefWidth="100.0" text="Embauché le" styleClass="col-texte" />
+                            <TableColumn fx:id="colActionsPharmacien" prefWidth="130.0" text="Actions" styleClass="col-actions" />
                         </columns>
                         <columnResizePolicy>
                             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -40,31 +40,12 @@
 
         <Tab text="Administrateurs" styleClass="onglet-item">
             <VBox spacing="15" styleClass="main-content">
-                <Label style="-fx-text-fill: #6b7280;" text="La création/suppression d'un compte DISI se fait uniquement en base de données, pour des raisons de sécurité." wrapText="true" />
                 <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
                     <TableView fx:id="tableAdministrateurs" styleClass="data-table" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="colNomAdmin" prefWidth="200.0" text="Nom" styleClass="col-texte" />
                             <TableColumn fx:id="colPrenomAdmin" prefWidth="200.0" text="Prénom" styleClass="col-texte" />
                             <TableColumn fx:id="colEmailAdmin" prefWidth="250.0" text="Email" styleClass="col-texte" />
-                        </columns>
-                        <columnResizePolicy>
-                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                        </columnResizePolicy>
-                    </TableView>
-                </VBox>
-            </VBox>
-        </Tab>
-
-        <Tab text="Journal d'activité" styleClass="onglet-item">
-            <VBox spacing="15" styleClass="main-content">
-                <Label style="-fx-text-fill: #6b7280;" text="Traces des actions sensibles, du plus récent au plus ancien. Consultation réservée au rôle Administrateur." wrapText="true" />
-                <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
-                    <TableView fx:id="tableJournal" styleClass="data-table" VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="colJournalDate" prefWidth="170.0" text="Date et heure" styleClass="col-texte" />
-                            <TableColumn fx:id="colJournalAction" prefWidth="520.0" text="Action" styleClass="col-texte" />
-                            <TableColumn fx:id="colJournalUtilisateur" prefWidth="180.0" text="Utilisateur" styleClass="col-texte" />
                         </columns>
                         <columnResizePolicy>
                             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

@@ -16,7 +16,9 @@ import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 public class StockController implements Initializable {
@@ -35,6 +37,9 @@ public class StockController implements Initializable {
 
     private final StockService stockService = new StockService();
     private final ObservableList<Stock> donnees = FXCollections.observableArrayList();
+    // Dates pré-formatées, chargées en une requête : évite une requête SQL par
+    // cellule (et donc par ligne recréée à chaque défilement du tableau).
+    private final Map<Integer, String> datesDernierMouvement = new HashMap<>();
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -52,7 +57,8 @@ public class StockController implements Initializable {
 
         colQuantite.setCellValueFactory(new PropertyValueFactory<>("quantiteStockDisponible"));
 
-        colDate.setCellValueFactory(data -> new SimpleStringProperty(dernierMouvement(data.getValue())));
+        colDate.setCellValueFactory(data -> new SimpleStringProperty(
+                datesDernierMouvement.getOrDefault(data.getValue().getIdStock(), "-")));
 
         colStatut.setCellValueFactory(data -> new SimpleStringProperty(
                 stockService.niveauStock(data.getValue())));
@@ -99,16 +105,15 @@ public class StockController implements Initializable {
     private boolean estExpire(Stock stock) {
         return stock.getMedicament() != null
                 && stock.getMedicament().getDateDExpirationMedicament() != null
-                && stock.getMedicament().getDateDExpirationMedicament().getTime() < System.currentTimeMillis();
-    }
-
-    private String dernierMouvement(Stock stock) {
-        List<Mouvement> historique = stockService.trouverHistoriqueMouvements(stock.getIdStock());
-        return historique.isEmpty() ? "-" : String.valueOf(historique.get(0).getDateMouvement());
+                && stock.getMedicament().getDateDExpirationMedicament().toLocalDate()
+                        .isBefore(java.time.LocalDate.now());
     }
 
     private void chargerDonnees() {
         try {
+            datesDernierMouvement.clear();
+            stockService.trouverDernieresDatesMouvements()
+                    .forEach((idStock, date) -> datesDernierMouvement.put(idStock, formaterDate(date)));
             donnees.setAll(stockService.trouverTous());
             alertLabel.setText(construireResumeAlerte());
         } catch (Exception e) {

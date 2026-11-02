@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane styleClass="root-app" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.ClientFormController">
+
+    <VBox maxWidth="660.0" spacing="22" styleClass="panel-card">
+        <padding>
+            <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+        </padding>
+
+        <VBox alignment="CENTER" spacing="4">
+            <Label fx:id="titreFormulaire" styleClass="form-title" text="Modifier le client" />
+<!--            <Label styleClass="form-subtitle" text="Mettez à jour les informations du compte client" textAlignment="CENTER" />-->
+        </VBox>
+
+        <GridPane hgap="20" maxWidth="Infinity" vgap="18">
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Prénom" />
+                <TextField fx:id="champPrenom" maxWidth="Infinity" promptText="Ex : Awa" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Nom" />
+                <TextField fx:id="champNom" maxWidth="Infinity" promptText="Ex : Ndiaye" styleClass="input-control" />
+            </VBox>
+
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Email" />
+                <TextField fx:id="champEmail" maxWidth="Infinity" promptText="Ex : awa@exemple.sn" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Téléphone" />
+                <TextField fx:id="champTelephone" maxWidth="Infinity" promptText="Ex : 77 123 45 67" styleClass="input-control" />
+            </VBox>
+
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="2">
+                <Label styleClass="field-label" text="Adresse" />
+                <TextField fx:id="champAdresse" maxWidth="Infinity" promptText="Ex : Sacré-Cœur 3, Dakar" styleClass="input-control" />
+            </VBox>
+
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" />
+                <ColumnConstraints percentWidth="50" />
+            </columnConstraints>
+        </GridPane>
+
+        <Label fx:id="labelErreur" styleClass="error-label" wrapText="true" />
+
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Button onAction="#annuler" styleClass="btn-secondary" text="Annuler" />
+            <Button onAction="#enregistrer" styleClass="btn-primary" text="Enregistrer" />
+        </HBox>
+    </VBox>
+
+</StackPane>

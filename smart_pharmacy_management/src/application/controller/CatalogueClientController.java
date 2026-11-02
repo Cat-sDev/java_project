@@ -9,11 +9,14 @@ import application.model.Stock;
 import application.service.CategorieService;
 import application.service.MedicamentService;
 import application.service.StockService;
+import application.util.AccessControl;
 import application.util.AlertUtil;
 import application.util.ImageStorage;
 import application.util.Log;
+import application.util.OrdonnanceDialog;
 import application.util.PanierClient;
 import application.util.PanierDialog;
+import application.util.Permission;
 import application.util.SceneUtil;
 import application.util.SessionManager;
 
@@ -55,6 +58,7 @@ public class CatalogueClientController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.CONSULTER_MEDICAMENT);
         initialiserCategories();
         afficherMedicaments(medicamentService.trouverTous());
         mettreAJourBoutonPanier();
@@ -152,6 +156,7 @@ public class CatalogueClientController implements Initializable {
 
             Button boutonReserver = new Button(disponible ? "Ajouter au panier" : "Indisponible");
             boutonReserver.getStyleClass().add(disponible ? "reserve-button" : "disabled-button");
+            boutonReserver.setMaxWidth(Double.MAX_VALUE);
             boutonReserver.setDisable(!disponible);
             boutonReserver.setOnAction(e -> ajouterAuPanier(medicament));
 
@@ -185,5 +190,10 @@ public class CatalogueClientController implements Initializable {
     @FXML
     private void ouvrirPanier() {
         PanierDialog.ouvrir(SceneUtil.stageDe(boutonPanier), this::mettreAJourBoutonPanier);
+    }
+
+    @FXML
+    private void envoyerOrdonnance() {
+        OrdonnanceDialog.envoyer(SceneUtil.stageDe(boutonPanier), null);
     }
 }

@@ -83,35 +83,6 @@ public class PharmacienDAOImp implements PharmacienDAO {
     }
 
     @Override
-    public void supprimer(Integer idUtilisateur) {
-        String sqlPharmacien = "DELETE FROM PHARMACIEN WHERE IDUTIL=?";
-        String sqlUtilisateur = "DELETE FROM UTILISATEUR WHERE IDUTIL=?";
-
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                try (PreparedStatement ps = conn.prepareStatement(sqlPharmacien)) {
-                    ps.setInt(1, idUtilisateur);
-                    ps.executeUpdate();
-                }
-                try (PreparedStatement ps = conn.prepareStatement(sqlUtilisateur)) {
-                    ps.setInt(1, idUtilisateur);
-                    ps.executeUpdate();
-                }
-                conn.commit();
-            } catch (SQLIntegrityConstraintViolationException e) {
-                conn.rollback();
-                throw new DAOException("Impossible de supprimer ce pharmacien : il a déjà enregistré des ventes.", e);
-            } catch (SQLException e) {
-                conn.rollback();
-                throw new DAOException("Erreur lors de la suppression du pharmacien", e);
-            }
-        } catch (SQLException e) {
-            throw new DAOException("Erreur de connexion lors de la suppression du pharmacien", e);
-        }
-    }
-
-    @Override
     public void modifierSuspension(Integer idUtilisateur, boolean suspendu) {
         String sql = "UPDATE PHARMACIEN SET SUSPENDU = ? WHERE IDUTIL = ?";
 

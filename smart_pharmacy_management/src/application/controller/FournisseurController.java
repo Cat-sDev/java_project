@@ -11,15 +11,13 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.stage.Modality;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Stage;
 
 import java.net.URL;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class FournisseurController implements Initializable {
@@ -56,13 +54,27 @@ public class FournisseurController implements Initializable {
     }
     private void ajouterColonneActions() {
         colActions.setCellFactory(colonne -> new TableCell<Fournisseur, Void>() {
-            private final Button btnModifier = new Button("\uD83D\uDD8B\uFE0F");
-            private final Button btnSupprimer = new Button("\uD83D\uDDD1\uFE0F");
+            private final Button btnModifier = new Button();
+            private final Button btnSupprimer = new Button();
             private final HBox conteneur = new HBox(8, btnModifier, btnSupprimer);
 
             {
+                SVGPath iconeModifier = new SVGPath();
+                iconeModifier.setContent("M4 20h4L18 10l-4-4L4 16v4z M14 6l4 4");
+                iconeModifier.getStyleClass().add("button-glyph-secondary");
+                btnModifier.setGraphic(iconeModifier);
+                btnModifier.setTooltip(new Tooltip("Modifier"));
+                btnModifier.setAccessibleText("Modifier le fournisseur");
                 btnModifier.getStyleClass().addAll("btn-secondary", "btn-small");
+
+                SVGPath iconeSupprimer = new SVGPath();
+                iconeSupprimer.setContent("M4 7h16 M9 7V5h6v2 M7 7l1 13h8l1-13 M10 11v5 M14 11v5");
+                iconeSupprimer.getStyleClass().add("button-glyph-danger");
+                btnSupprimer.setGraphic(iconeSupprimer);
+                btnSupprimer.setTooltip(new Tooltip("Supprimer"));
+                btnSupprimer.setAccessibleText("Supprimer le fournisseur");
                 btnSupprimer.getStyleClass().addAll("btn-danger", "btn-small");
+
                 btnModifier.setOnAction(e -> ouvrirFormulaire(getTableView().getItems().get(getIndex())));
                 btnSupprimer.setOnAction(e -> supprimer(getTableView().getItems().get(getIndex())));
             }
@@ -115,10 +127,10 @@ public class FournisseurController implements Initializable {
             FournisseurFormController formController = loader.getController();
             formController.initialiser(fournisseurAModifier, this::chargerDonnees);
 
-            Stage fenetre = new Stage();
-            fenetre.initModality(Modality.APPLICATION_MODAL);
-            fenetre.setTitle(fournisseurAModifier == null ? "Ajouter un fournisseur" : "Modifier le fournisseur");
-            fenetre.setScene(new Scene(root));
+            String titre = fournisseurAModifier == null
+                    ? "Ajouter un fournisseur" : "Modifier le fournisseur";
+            Stage fenetre = SceneUtil.fenetreModale(root, cheminFxml, titre,
+                    fournisseursTable.getScene().getWindow(), 660, 540);
             fenetre.showAndWait();
         } catch (Exception e) {
             AlertUtil.erreur("Erreur lors de l'ouverture du formulaire : " + e.getMessage());

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane styleClass="root-app" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.ClientRapideController">
+
+    <VBox maxWidth="520.0" spacing="20" styleClass="panel-card">
+        <padding>
+            <Insets bottom="28.0" left="30.0" right="30.0" top="28.0" />
+        </padding>
+
+        <VBox alignment="CENTER" spacing="4">
+            <Label styleClass="form-title" text="Nouveau client" />
+<!--            <Label styleClass="form-subtitle" text="Fiche rapide pour une vente au comptoir" textAlignment="CENTER" />-->
+        </VBox>
+
+        <GridPane hgap="20" maxWidth="Infinity" vgap="16">
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Prénom" />
+                <TextField fx:id="champPrenom" maxWidth="Infinity" promptText="Ex : Awa" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Nom" />
+                <TextField fx:id="champNom" maxWidth="Infinity" promptText="Ex : Ndiaye" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Téléphone" />
+                <TextField fx:id="champTelephone" maxWidth="Infinity" promptText="Ex : 77 123 45 67" styleClass="input-control" />
+            </VBox>
+
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" />
+                <ColumnConstraints percentWidth="50" />
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints />
+                <RowConstraints />
+            </rowConstraints>
+        </GridPane>
+
+        <Label fx:id="labelErreur" styleClass="error-label" wrapText="true" />
+
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Button cancelButton="true" onAction="#annuler" styleClass="btn-secondary" text="Annuler" />
+            <Button defaultButton="true" onAction="#enregistrer" styleClass="btn-primary" text="Enregistrer" />
+        </HBox>
+    </VBox>
+
+</StackPane>

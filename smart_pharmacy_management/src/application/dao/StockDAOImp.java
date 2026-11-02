@@ -9,7 +9,9 @@ import application.util.DatabaseConnection;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class StockDAOImp implements StockDAO {
 
@@ -232,5 +234,23 @@ public class StockDAOImp implements StockDAO {
             throw new DAOException("Erreur lors de la récupération de l'historique des mouvements", e);
         }
         return mouvements;
+    }
+
+    @Override
+    public Map<Integer, Date> trouverDernieresDatesMouvements() {
+        String sql = "SELECT IDSTOC, MAX(DATEMOUV) AS DERNIERE_DATE FROM MOUVEMENT GROUP BY IDSTOC";
+
+        Map<Integer, Date> dates = new HashMap<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                dates.put(rs.getInt("IDSTOC"), rs.getDate("DERNIERE_DATE"));
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la récupération des dernières dates de mouvement", e);
+        }
+        return dates;
     }
 }

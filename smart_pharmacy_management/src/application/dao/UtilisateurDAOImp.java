@@ -85,7 +85,7 @@ public class UtilisateurDAOImp implements UtilisateurDAO {
             }
         }
 
-        try (PreparedStatement ps = conn.prepareStatement("SELECT IDCL, ADRESSE FROM CLIENT WHERE IDUTIL = ?")) {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT IDCL, ADRESSE, SUSPENDU FROM CLIENT WHERE IDUTIL = ?")) {
             ps.setInt(1, idUtil);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -93,6 +93,7 @@ public class UtilisateurDAOImp implements UtilisateurDAO {
                     remplirChampsCommuns(client, rsBase);
                     client.setIdClient(rs.getInt("IDCL"));
                     client.setAdresse(rs.getString("ADRESSE"));
+                    client.setSuspendu(rs.getBoolean("SUSPENDU"));
                     return client;
                 }
             }
@@ -109,5 +110,21 @@ public class UtilisateurDAOImp implements UtilisateurDAO {
         u.setEmail(rs.getString("EMAIL"));
         u.setTelephone(rs.getString("TELEPHONE"));
         u.setMotDePasse(rs.getString("MOTDEPASS"));
+    }
+
+    @Override
+    public void mettreAJourMotDePasse(Integer idUtil, String motDePasseHache) {
+        String sql = "UPDATE UTILISATEUR SET MOTDEPASS = ? WHERE IDUTIL = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, motDePasseHache);
+            ps.setInt(2, idUtil);
+            int lignes = ps.executeUpdate();
+            if (lignes == 0) {
+                throw new DAOException("Aucun utilisateur trouvé pour l'identifiant " + idUtil);
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la mise à jour du mot de passe", e);
+        }
     }
 }

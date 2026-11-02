@@ -21,7 +21,7 @@ public class FactureService {
     // (y compris celles dont la facture n'a pas encore été créée).
     public List<Vente> trouverVentesNouvelles() {
         Set<Integer> editees = idsVentesEditees();
-        return venteService.trouverTous().stream()
+        return venteService.trouverVentesVisibles().stream()
                 .filter(v -> !editees.contains(v.getIdVente()))
                 .collect(Collectors.toList());
     }
@@ -29,13 +29,13 @@ public class FactureService {
     // Anciennes : ventes dont la facture a déjà été imprimée ou exportée en PDF.
     public List<Vente> trouverVentesAnciennes() {
         Set<Integer> editees = idsVentesEditees();
-        return venteService.trouverTous().stream()
+        return venteService.trouverVentesVisibles().stream()
                 .filter(v -> editees.contains(v.getIdVente()))
                 .collect(Collectors.toList());
     }
 
     public FactureDetailService obtenirFacturePourVente(Integer idVente) {
-        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.ENREGISTRER_VENTE);
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.CONSULTER_FACTURE);
 
         Vente vente = venteService.trouverParId(idVente);
         if (vente == null) {
@@ -49,12 +49,12 @@ public class FactureService {
 
     // À appeler uniquement après une impression ou un export PDF réussi.
     public void marquerEditee(Integer idFacture) {
-        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.ENREGISTRER_VENTE);
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.CONSULTER_FACTURE);
         factureDAO.marquerEditee(idFacture);
     }
 
     private Set<Integer> idsVentesEditees() {
-        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.ENREGISTRER_VENTE);
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.CONSULTER_FACTURE);
         return factureDAO.trouverIdsVentesEditees();
     }
 }

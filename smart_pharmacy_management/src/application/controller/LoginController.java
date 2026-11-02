@@ -5,6 +5,7 @@ import application.model.Utilisateur;
 import application.service.AuthService;
 import application.service.JournalActiviteService;
 import application.util.Log;
+import application.util.ParametresAffichage;
 import application.util.SceneUtil;
 import application.util.SessionManager;
 import javafx.fxml.FXML;
@@ -25,6 +26,8 @@ public class LoginController implements Initializable {
     @FXML private Pane rootPane;
     @FXML private Hyperlink signUpButton;
     @FXML private Hyperlink returnHome;
+    @FXML private Hyperlink motDePasseOublieButton;
+    @FXML private ComboBox<ParametresAffichage.TailleTexte> selecteurTailleTexte;
 
     private final AuthService authService = new AuthService();
     private final JournalActiviteService journalActiviteService = new JournalActiviteService();
@@ -32,6 +35,8 @@ public class LoginController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        ParametresAffichage.configurerSelecteur(selecteurTailleTexte);
+
         AuthService authService = new AuthService();
 
         loginButton.setOnAction(event -> {
@@ -71,9 +76,9 @@ public class LoginController implements Initializable {
     }
     private void rediriger(Utilisateur utilisateur) {
         if ("Client".equals(utilisateur.getRole())) {
-            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Rahma Pharmacie - Espace public");
+            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Tawfekh Pharmacie - Espace public");
         } else {
-            chargerScene("/ressources/com/pharmacy/fxml/main_layout.fxml", "Rahma Pharmacie - Espace professionnel");
+            chargerScene("/ressources/com/pharmacy/fxml/main_layout.fxml", "Tawfekh Pharmacie - Espace professionnel");
         }
     }
 
@@ -81,16 +86,26 @@ public class LoginController implements Initializable {
     private void ouvrirInscription() {
         try {
             SceneUtil.afficher(SceneUtil.stageDe(signUpButton),
-                    SceneUtil.BASE_FXML + "register.fxml", "Rahma Pharmacie - Créer un compte");
+                    SceneUtil.BASE_FXML + "register.fxml", "Tawfekh Pharmacie - Créer un compte");
         } catch (Exception e) {
             afficherErreur("Erreur lors du chargement de l'inscription : " + e.getMessage());
         }
     }
 
     @FXML
+    private void ouvrirMotDePasseOublie() {
+        try {
+            SceneUtil.afficher(SceneUtil.stageDe(motDePasseOublieButton),
+                    SceneUtil.BASE_FXML + "mot_de_passe_oublie.fxml", "Tawfekh Pharmacie - Mot de passe oublié");
+        } catch (Exception e) {
+            afficherErreur("Erreur lors du chargement de la réinitialisation : " + e.getMessage());
+        }
+    }
+
+    @FXML
     private void returnToHome() {
         try{
-            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Rahma Pharmacie - Espace public");
+            chargerScene("/ressources/com/pharmacy/fxml/public_home.fxml", "Tawfekh Pharmacie - Espace public");
         } catch (Exception e) {
             afficherErreur("Erreur lors du chargement de la page d'accueil : "+e.getMessage());
         }

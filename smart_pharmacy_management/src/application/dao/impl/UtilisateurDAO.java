@@ -11,4 +11,6 @@ public interface UtilisateurDAO {
     Utilisateur trouverParEmail(String email);
 
     List<Utilisateur> trouverTous();
+
+    void mettreAJourMotDePasse(Integer idUtil, String motDePasseHache);
 }

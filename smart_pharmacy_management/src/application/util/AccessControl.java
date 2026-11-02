@@ -8,8 +8,7 @@ import java.util.Map;
 
 public final class AccessControl {
 
-    // Source unique de vérité — reflète directement la matrice de droits tirée
-    // du cahier des charges (sections 3, 4.1.1, 4.1.2).
+
     private static final Map<String, EnumSet<Permission>> DROITS = Map.of(
             "Administrateur", EnumSet.of(
                     Permission.GERER_UTILISATEURS,
@@ -19,17 +18,31 @@ public final class AccessControl {
                     Permission.GERER_STOCK,
                     Permission.GERER_CATALOGUE,
                     Permission.GERER_CLIENTS,
-                    Permission.GERER_FOURNISSEUR),
+                    Permission.GERER_FOURNISSEUR,
+                    Permission.CONSULTER_FACTURE,
+                    Permission.CONSULTER_MEDICAMENT,
+                    Permission.CONSULTER_HISTORIQUE,
+                    Permission.ENCAISSER_PAIEMENT),
             "Pharmacien", EnumSet.of(
                     Permission.GERER_CATALOGUE,
                     Permission.GERER_STOCK,
+                    Permission.GERER_FOURNISSEUR,
                     Permission.ENREGISTRER_VENTE,
                     Permission.GERER_CLIENTS,
                     Permission.CONSULTER_DASHBOARD,
-                    Permission.GERER_RESERVATION
+                    Permission.GERER_RESERVATION,
+                    Permission.GERER_ORDONNANCE,
+                    Permission.CONSULTER_FACTURE,
+                    Permission.CONSULTER_MEDICAMENT,
+                    Permission.CONSULTER_HISTORIQUE,
+                    Permission.ENCAISSER_PAIEMENT
                     ),
             "Client", EnumSet.of(
-                    Permission.CONSULTER_HISTORIQUE
+                    Permission.CONSULTER_HISTORIQUE,
+                    Permission.CONSULTER_MEDICAMENT,
+                    Permission.GERER_PROFIL,
+                    Permission.TELECHARGER_FACTURE,
+                    Permission.PAYER_COMMANDE
             )
     );
 

@@ -5,14 +5,18 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.StockController">
     <HBox alignment="CENTER_LEFT">
         <Label styleClass="page-title" text="Stock" />
     </HBox>
-    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alert-banner">
-        <Label styleClass="alert-banner-badge" text="⚠️" />
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alert-banner, alert-banner-warning">
+        <StackPane styleClass="alert-banner-badge">
+            <SVGPath content="M12 3 2.6 20h18.8L12 3Z M12 9v5 M12 17.5v.1" styleClass="alert-banner-glyph" />
+        </StackPane>
         <Label fx:id="alertLabel" styleClass="alert-banner-text" text="" />
     </HBox>
 

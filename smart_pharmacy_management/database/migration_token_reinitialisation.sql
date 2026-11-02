@@ -1,0 +1,23 @@
+-- ============================================================================
+-- Migration : table de tokens de réinitialisation de mot de passe
+-- À exécuter sur la base de production après déploiement.
+-- ============================================================================
+USE smart_pharmacy_management;
+
+CREATE TABLE IF NOT EXISTS TOKEN_REINITIALISATION (
+    IDTOKEN     INT AUTO_INCREMENT PRIMARY KEY,
+    IDUTIL      INT NOT NULL,
+    TOKEN_HACHE VARCHAR(255) NOT NULL,
+    DATE_EXPIRATION DATETIME NOT NULL,
+    UTILISE     TINYINT(1) DEFAULT 0,
+    DATE_CREATION DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT FK_TOKEN_REINITIALISATION_UTILISATEUR
+        FOREIGN KEY (IDUTIL) REFERENCES UTILISATEUR(IDUTIL) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX IDX_TOKEN_REINIT_HACHE ON TOKEN_REINITIALISATION(TOKEN_HACHE);
+CREATE INDEX IDX_TOKEN_REINIT_EXPIRATION ON TOKEN_REINITIALISATION(DATE_EXPIRATION);
+CREATE INDEX IDX_TOKEN_REINIT_UTIL ON TOKEN_REINITIALISATION(IDUTIL);
+
+-- Nettoyage des tokens expirés (à appeler périodiquement, ex. chaque nuit)
+-- DELETE FROM TOKEN_REINITIALISATION WHERE DATE_EXPIRATION < NOW() OR UTILISE = 1;

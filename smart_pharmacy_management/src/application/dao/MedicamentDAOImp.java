@@ -191,6 +191,41 @@ public class MedicamentDAOImp implements MedicamentDAO {
         return executerRequeteListeInt(SELECT_BASE + "WHERE m.INFOUR = ?", idFournisseur);
     }
 
+    /**
+     * Le classement porte sur les ventes des 90 derniers jours : les produits
+     * saisonniers ou récemment populaires remontent, sans exclure les produits
+     * jamais vendus (LEFT JOIN), qui restent proposés en complément.
+     */
+    @Override
+    public List<Medicament> trouverPlusVendus(int limite) {
+        if (limite <= 0) {
+            return new ArrayList<>();
+        }
+        String sql = SELECT_BASE
+                + "LEFT JOIN ("
+                + "  SELECT d.IDMED, SUM(d.QUANTITE) AS VENDUS "
+                + "  FROM DETAILVENTE d "
+                + "  JOIN VENTE v ON v.IDVENT = d.IDVENT "
+                + "  WHERE v.DATEVENTE >= DATE_SUB(CURDATE(), INTERVAL 90 DAY) "
+                + "  GROUP BY d.IDMED"
+                + ") ventes ON ventes.IDMED = m.IDMED "
+                + "ORDER BY COALESCE(ventes.VENDUS, 0) DESC, m.NOM LIMIT ?";
+
+        List<Medicament> medicaments = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, limite);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    medicaments.add(mapResultSetToMedicament(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la recherche des médicaments les plus vendus", e);
+        }
+        return medicaments;
+    }
+
     // --- Méthodes utilitaires privées, pour éviter de dupliquer la boucle de lecture ---
 
     private List<Medicament> executerRequeteListe(String sql, String parametreTexte) {

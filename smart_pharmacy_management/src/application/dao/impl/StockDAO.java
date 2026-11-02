@@ -4,7 +4,9 @@ import application.model.Medicament;
 import application.model.Mouvement;
 import application.model.Stock;
 
+import java.sql.Date;
 import java.util.List;
+import java.util.Map;
 
 public interface StockDAO {
 
@@ -27,4 +29,8 @@ public interface StockDAO {
     List<Stock> trouverEnRupture();
 
     List<Mouvement> trouverHistoriqueMouvements(Integer idStock);
+
+    // Dernière date de mouvement par stock, en une seule requête (évite le N+1
+    // lors de l'affichage de la colonne "Date" du tableau de stock).
+    Map<Integer, Date> trouverDernieresDatesMouvements();
 }

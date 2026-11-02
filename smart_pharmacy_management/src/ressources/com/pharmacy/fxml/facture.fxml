@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
@@ -26,7 +27,7 @@
         <Region HBox.hgrow="ALWAYS" />
     </HBox>
 
-    <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" prefHeight="220" minHeight="220" maxHeight="220">
+    <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" prefHeight="240" minHeight="220" maxHeight="320">
 
         <Tab fx:id="tabNouvelles" text="Nouvelles">
             <TableView fx:id="tableNouvelles" styleClass="data-table">
@@ -59,17 +60,18 @@
 
     <Label fx:id="lblStatutEdition" text="" styleClass="field-label" />
 
-    <VBox fx:id="factureZone" styleClass="facture-container" VBox.vgrow="ALWAYS">
+    <ScrollPane fitToWidth="true" pannable="true" styleClass="main-scroll" VBox.vgrow="ALWAYS">
+    <VBox fx:id="factureZone" styleClass="facture-container">
 
         <HBox alignment="CENTER_LEFT" spacing="14" styleClass="facture-header">
             <padding>
                 <Insets top="16" right="22" bottom="16" left="22"/>
             </padding>
 
-            <StackPane styleClass="facture-logo-box">
-                <ImageView fitWidth="44" fitHeight="44" preserveRatio="true">
+            <StackPane maxHeight="52.0" maxWidth="52.0" minHeight="52.0" minWidth="52.0" styleClass="facture-logo-box">
+                <ImageView fitHeight="42.0" fitWidth="42.0" preserveRatio="true" smooth="true" styleClass="facture-logo-image">
                     <image>
-                        <Image url="@../../../../pictures/logo.png"/>
+                        <Image requestedHeight="84.0" requestedWidth="84.0" smooth="true" url="@../../../../pictures/logo.png" />
                     </image>
                 </ImageView>
             </StackPane>
@@ -159,6 +161,7 @@
             </HBox>
         </VBox>
     </VBox>
+    </ScrollPane>
 
     <HBox alignment="CENTER_RIGHT" spacing="12">
         <Button fx:id="btnImprimer" text="Imprimer" onAction="#imprimerFacture" prefWidth="110" prefHeight="36" styleClass="primary-button"/>

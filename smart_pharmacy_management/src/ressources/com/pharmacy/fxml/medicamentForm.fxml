@@ -14,7 +14,6 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
 <StackPane styleClass="root-app" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.MedicamentFormController">
 
@@ -25,10 +24,7 @@
 
         <!-- En-tête -->
         <VBox alignment="CENTER" prefHeight="68.0" prefWidth="532.0" spacing="4">
-            <Label fx:id="titreFormulaire" styleClass="form-title" text="Ajouter un médicament">
-            <font>
-               <Font name="System Bold" size="22.0" />
-            </font></Label>
+            <Label fx:id="titreFormulaire" styleClass="form-title" text="Ajouter un médicament" />
             <Label alignment="CENTER" styleClass="form-subtitle" text="Renseignez les informations du médicament" textAlignment="CENTER" />
         </VBox>
 
@@ -48,12 +44,12 @@
         </HBox>
 
         <!-- Champs du formulaire -->
-        <GridPane hgap="20" vgap="18">
+        <GridPane hgap="20" maxWidth="Infinity" vgap="18">
 
             <!-- Ligne 0 : Nom | Catégorie -->
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="0">
                 <Label styleClass="field-label" text="Nom" />
-                <TextField fx:id="champNom" promptText="Ex : Paracétamol 500mg" styleClass="input-control" />
+                <TextField maxWidth="Infinity" fx:id="champNom" promptText="Ex : Paracétamol 500mg" styleClass="input-control" />
             </VBox>
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="0">
                 <Label styleClass="field-label" text="Catégorie" />
@@ -63,7 +59,7 @@
             <!-- Ligne 1 : Description (pleine largeur) -->
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="1">
                 <Label styleClass="field-label" text="Description" />
-                <TextArea fx:id="champDescription" prefRowCount="3" promptText="Description du médicament" styleClass="input-control" wrapText="true" />
+                <TextArea maxWidth="Infinity" fx:id="champDescription" prefRowCount="3" promptText="Description du médicament" styleClass="input-control" wrapText="true" />
             </VBox>
 
             <!-- Ligne 2 : Fournisseur | Type de vente -->
@@ -79,21 +75,21 @@
             <!-- Ligne 3 : Prix d'achat | Prix de vente -->
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="3">
                 <Label styleClass="field-label" text="Prix d'achat" />
-                <TextField fx:id="champPrixAchat" promptText="0 F" styleClass="input-control" />
+                <TextField maxWidth="Infinity" fx:id="champPrixAchat" promptText="0 F" styleClass="input-control" />
             </VBox>
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="3">
                 <Label styleClass="field-label" text="Prix de vente" />
-                <TextField fx:id="champPrixVente" promptText="0 F" styleClass="input-control" />
+                <TextField maxWidth="Infinity" fx:id="champPrixVente" promptText="0 F" styleClass="input-control" />
             </VBox>
 
             <!-- Ligne 4 : Seuil minimal | Quantité initiale -->
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="4">
                 <Label styleClass="field-label" text="Seuil minimal" />
-                <TextField fx:id="champSeuilMinimal" promptText="Ex : 10" styleClass="input-control" />
+                <TextField maxWidth="Infinity" fx:id="champSeuilMinimal" promptText="Ex : 10" styleClass="input-control" />
             </VBox>
             <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="4">
                 <Label styleClass="field-label" text="Quantité initiale" />
-                <TextField fx:id="champQuantiteInitiale" promptText="Ex : 50" styleClass="input-control" />
+                <TextField maxWidth="Infinity" fx:id="champQuantiteInitiale" promptText="Ex : 50" styleClass="input-control" />
             </VBox>
 
             <!-- Ligne 5 : Date de fabrication | Date d'expiration -->
@@ -106,8 +102,8 @@
                 <DatePicker fx:id="datePickerExpiration" maxWidth="1.7976931348623157E308" styleClass="input-control" />
             </VBox>
          <columnConstraints>
-            <ColumnConstraints />
-            <ColumnConstraints />
+            <ColumnConstraints percentWidth="50" />
+            <ColumnConstraints percentWidth="50" />
          </columnConstraints>
          <rowConstraints>
             <RowConstraints />

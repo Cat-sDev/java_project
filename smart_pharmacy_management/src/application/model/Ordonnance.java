@@ -10,6 +10,7 @@ public class Ordonnance {
 
     private Integer idOrdonnance;
     private Integer idClient;
+    private Client client;
     private String nomOriginal;
     private String typeMime;
     private long taille;
@@ -35,6 +36,11 @@ public class Ordonnance {
     public void setIdOrdonnance(Integer idOrdonnance) { this.idOrdonnance = idOrdonnance; }
     public Integer getIdClient() { return idClient; }
     public void setIdClient(Integer idClient) { this.idClient = idClient; }
+    public Client getClient() { return client; }
+    public void setClient(Client client) { this.client = client; }
+    public String getNumero() {
+        return idOrdonnance == null ? "-" : "ORD-" + String.format("%04d", idOrdonnance);
+    }
     public String getNomOriginal() { return nomOriginal; }
     public void setNomOriginal(String nomOriginal) { this.nomOriginal = nomOriginal; }
     public String getTypeMime() { return typeMime; }

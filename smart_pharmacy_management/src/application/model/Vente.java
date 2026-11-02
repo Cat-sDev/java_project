@@ -8,6 +8,7 @@ public class Vente {
     private Pharmacien pharmacien;
     private Date dateVente;
     private double montantTotalVente;
+    private boolean issueCommande;
 
     public Vente() {}
 
@@ -34,4 +35,7 @@ public class Vente {
     public void setDateVente(Date dateVente) { this.dateVente = dateVente; }
     public double getMontantTotalVente() { return montantTotalVente; }
     public void setMontantTotalVente(double montantTotalVente) { this.montantTotalVente = montantTotalVente; }
+    public boolean isIssueCommande() { return issueCommande; }
+    public void setIssueCommande(boolean issueCommande) { this.issueCommande = issueCommande; }
+    public String getOrigineAffichee() { return issueCommande ? "Commande" : "Comptoir"; }
 }

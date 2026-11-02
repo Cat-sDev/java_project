@@ -44,4 +44,12 @@ public class JournalActiviteService {
         AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.SUPERVISER_SYSTEME);
         return journalDAO.lister(limite);
     }
+
+    /**
+     * Activité d'un utilisateur précis, pour la fiche client de l'administrateur.
+     */
+    public List<JournalEntree> listerParUtilisateur(Integer idUtilisateur, int limite) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.SUPERVISER_SYSTEME);
+        return journalDAO.listerParUtilisateur(idUtilisateur, limite);
+    }
 }

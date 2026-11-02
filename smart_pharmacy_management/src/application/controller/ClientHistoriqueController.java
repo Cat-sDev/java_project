@@ -3,10 +3,15 @@ package application.controller;
 import application.exception.DAOException;
 import application.model.Client;
 import application.model.DetailVente;
+import application.model.JournalEntree;
 import application.model.Vente;
+import application.service.JournalActiviteService;
 import application.service.VenteService;
+import application.util.AccessControl;
 import application.util.AlertUtil;
 import application.util.Log;
+import application.util.Permission;
+import application.util.SessionManager;
 
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -15,17 +20,25 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
 import java.net.URL;
 import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.ResourceBundle;
 
 public class ClientHistoriqueController implements Initializable {
 
+    private static final DateTimeFormatter FORMAT_DATE_HEURE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final int LIMITE_JOURNAL = 200;
+
     @FXML private Label titre;
+    @FXML private TabPane tabPaneActivite;
+    @FXML private Tab ongletJournal;
     @FXML private TableView<Vente> tableAchats;
     @FXML private TableColumn<Vente, String> colNumero;
     @FXML private TableColumn<Vente, String> colDate;
@@ -37,14 +50,19 @@ public class ClientHistoriqueController implements Initializable {
     @FXML private TableColumn<DetailVente, Number> colLigneQuantite;
     @FXML private TableColumn<DetailVente, String> colLignePrix;
     @FXML private TableColumn<DetailVente, String> colLigneMontant;
+    @FXML private TableView<JournalEntree> tableJournalClient;
+    @FXML private TableColumn<JournalEntree, String> colJournalDate;
+    @FXML private TableColumn<JournalEntree, String> colJournalAction;
 
     private final VenteService venteService = new VenteService();
+    private final JournalActiviteService journalActiviteService = new JournalActiviteService();
     private final ObservableList<Vente> achats = FXCollections.observableArrayList();
     private final ObservableList<DetailVente> lignes = FXCollections.observableArrayList();
+    private final ObservableList<JournalEntree> activites = FXCollections.observableArrayList();
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        Log.page("Ouverture de la fenêtre : Historique d'achats du client");
+        Log.page("Ouverture de la fenêtre : Activité du client");
         colNumero.setCellValueFactory(d -> new SimpleStringProperty(numero(d.getValue())));
         colDate.setCellValueFactory(d -> new SimpleStringProperty(formaterDate(d.getValue().getDateVente())));
         colMontant.setCellValueFactory(d -> new SimpleStringProperty(formaterMontant(d.getValue().getMontantTotalVente())));
@@ -64,15 +82,34 @@ public class ClientHistoriqueController implements Initializable {
         colLignePrix.setCellValueFactory(d -> new SimpleStringProperty(formaterMontant(d.getValue().getPrixUnitaire())));
         colLigneMontant.setCellValueFactory(d -> new SimpleStringProperty(formaterMontant(d.getValue().getMontantDetailVente())));
         tableLignes.setItems(lignes);
+
+        colJournalDate.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getDateHeure() != null ? d.getValue().getDateHeure().format(FORMAT_DATE_HEURE) : "—"));
+        colJournalAction.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getAction()));
+        tableJournalClient.setItems(activites);
+        tableJournalClient.setPlaceholder(new Label("Aucune activité enregistrée pour ce client."));
     }
 
     // Appelée par ClientController juste après le chargement du FXML.
     public void initialiser(Client client) {
-        titre.setText("Historique d'achats : " + client.getPrenom() + " " + client.getNom());
+        titre.setText("Activité de " + client.getPrenom() + " " + client.getNom());
         try {
             achats.setAll(venteService.trouverAchatsDuClient(client)); // exige GERER_CLIENTS
         } catch (DAOException e) {
             AlertUtil.erreur(e.getMessage());
+        }
+
+        boolean peutVoirJournal = AccessControl.possede(
+                SessionManager.getUtilisateurConnecte(), Permission.SUPERVISER_SYSTEME);
+        if (peutVoirJournal) {
+            try {
+                activites.setAll(journalActiviteService.listerParUtilisateur(
+                        client.getIdUser(), LIMITE_JOURNAL));
+            } catch (DAOException e) {
+                AlertUtil.erreur(e.getMessage());
+            }
+        } else {
+            tabPaneActivite.getTabs().remove(ongletJournal);
         }
     }
 

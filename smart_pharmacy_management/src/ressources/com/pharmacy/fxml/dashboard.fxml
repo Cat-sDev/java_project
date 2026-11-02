@@ -7,11 +7,17 @@
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 <ScrollPane fitToWidth="true" pannable="true" styleClass="main-scroll" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.DashboardController">
+    <fx:define>
+        <ToggleGroup fx:id="groupePeriode" />
+    </fx:define>
     <VBox spacing="12" styleClass="main-content">
 
         <HBox alignment="CENTER_LEFT" spacing="12">
@@ -20,38 +26,69 @@
                 <Label fx:id="labelDate" styleClass="dashboard-date" text="..." />
             </VBox>
             <Region HBox.hgrow="ALWAYS" />
-            <Button onAction="#actualiser" styleClass="btn-secondary btn-small" text="Actualiser" />
+            <HBox alignment="CENTER_LEFT" spacing="6">
+                <Label styleClass="kpi-caption" text="Période" />
+                <ToggleButton fx:id="periode7" selected="true" styleClass="filter-chip"
+                              text="7 jours" toggleGroup="$groupePeriode" />
+                <ToggleButton fx:id="periode30" styleClass="filter-chip"
+                              text="30 jours" toggleGroup="$groupePeriode" />
+                <ToggleButton fx:id="periode90" styleClass="filter-chip"
+                              text="90 jours" toggleGroup="$groupePeriode" />
+            </HBox>
+            <Button onAction="#actualiser" styleClass="btn-secondary, btn-small" text="Actualiser" />
         </HBox>
 
-        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="alert-banner alert-banner-ok" fx:id="bandeauAlertes">
-            <Label fx:id="badgeAlertes" styleClass="alert-banner-badge" text="⚠️" />
+        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="alert-banner, alert-banner-ok" fx:id="bandeauAlertes">
+            <Label fx:id="badgeAlertes" styleClass="alert-banner-badge" text="!" />
             <Label fx:id="labelAlertes" styleClass="alert-banner-text" text="Chargement des alertes..." />
         </HBox>
 
         <HBox spacing="12">
-            <VBox spacing="2" styleClass="panel-card" HBox.hgrow="ALWAYS">
-                <Label styleClass="kpi-caption" text="Ventes du jour" />
-                <Label fx:id="labelVentesJour" styleClass="kpi-value" text="—" />
-            </VBox>
-            <VBox spacing="2" styleClass="panel-card" HBox.hgrow="ALWAYS">
-                <Label styleClass="kpi-caption" text="Chiffre d'affaires (jour)" />
-                <Label fx:id="labelChiffreAffaires" styleClass="kpi-value" text="—" />
-            </VBox>
-            <VBox spacing="2" styleClass="panel-card" HBox.hgrow="ALWAYS">
-                <Label styleClass="kpi-caption" text="Médicaments" />
-                <Label fx:id="labelNombreMedicaments" styleClass="kpi-value" text="—" />
-                <Label styleClass="kpi-subtitle" text="au catalogue" />
-            </VBox>
-            <VBox spacing="2" styleClass="panel-card" HBox.hgrow="ALWAYS">
-                <Label styleClass="kpi-caption" text="Clients actifs" />
-                <Label fx:id="labelNombreClients" styleClass="kpi-value" text="—" />
-                <Label styleClass="kpi-subtitle" text="ayant déjà acheté" />
-            </VBox>
+            <HBox fx:id="carteVentes" alignment="CENTER_LEFT" spacing="12" styleClass="panel-card, kpi-card, panel-card-gold" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icon, kpi-icon-gold">
+                    <SVGPath content="M9 19a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z M19 19a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6" styleClass="kpi-glyph" />
+                </StackPane>
+                <VBox spacing="2">
+                    <Label fx:id="captionVentes" styleClass="kpi-caption" text="Ventes (7 j)" />
+                    <Label fx:id="labelVentesJour" styleClass="kpi-value" text="—" />
+                    <Label fx:id="sousTitreVentes" styleClass="kpi-subtitle" text="—" />
+                </VBox>
+            </HBox>
+            <HBox fx:id="carteChiffreAffaires" alignment="CENTER_LEFT" spacing="12" styleClass="panel-card, kpi-card, panel-card-mint" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icon">
+                    <SVGPath content="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z M9 7h6 M9 11h6 M9 15h4" styleClass="kpi-glyph" />
+                </StackPane>
+                <VBox spacing="2">
+                    <Label fx:id="captionChiffreAffaires" styleClass="kpi-caption" text="Chiffre d'affaires (7 j)" />
+                    <Label fx:id="labelChiffreAffaires" styleClass="kpi-value" text="—" />
+                    <Label fx:id="sousTitreChiffreAffaires" styleClass="kpi-subtitle" text="—" />
+                </VBox>
+            </HBox>
+            <HBox fx:id="carteMedicaments" alignment="CENTER_LEFT" spacing="12" styleClass="panel-card, kpi-card, panel-card-violet" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icon, kpi-icon-violet">
+                    <SVGPath content="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7Z M7 10l7 7" styleClass="kpi-glyph" />
+                </StackPane>
+                <VBox spacing="2">
+                    <Label styleClass="kpi-caption" text="Médicaments" />
+                    <Label fx:id="labelNombreMedicaments" styleClass="kpi-value" text="—" />
+                    <Label styleClass="kpi-subtitle" text="au catalogue" />
+                </VBox>
+            </HBox>
+            <HBox fx:id="carteClients" alignment="CENTER_LEFT" spacing="12" styleClass="panel-card, kpi-card, panel-card-blue" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icon, kpi-icon-blue">
+                    <SVGPath content="M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z M2.5 20a6.5 6.5 0 0 1 13 0 M16 5a3.5 3.5 0 0 1 0 6 M18 20a6.5 6.5 0 0 0-2-4.7" styleClass="kpi-glyph" />
+                </StackPane>
+                <VBox spacing="2">
+                    <Label styleClass="kpi-caption" text="Clients actifs" />
+                    <Label fx:id="labelNombreClients" styleClass="kpi-value" text="—" />
+                    <Label styleClass="kpi-subtitle" text="ayant déjà acheté" />
+                </VBox>
+            </HBox>
         </HBox>
 
         <HBox spacing="12" VBox.vgrow="ALWAYS">
-            <VBox spacing="6" styleClass="panel-card" HBox.hgrow="ALWAYS">
-                <Label styleClass="panel-title" text="Évolution des ventes (7 jours)" />
+            <VBox spacing="6" styleClass="panel-card, panel-card-sage" HBox.hgrow="ALWAYS">
+                <Label fx:id="titreEvolution" styleClass="panel-title" text="Évolution des ventes (7 jours)" />
                 <StackPane VBox.vgrow="ALWAYS">
                     <BarChart fx:id="chartVentes" prefHeight="260" legendVisible="false">
                         <xAxis>
@@ -66,7 +103,7 @@
                 </StackPane>
             </VBox>
 
-            <VBox prefWidth="340" spacing="8" styleClass="panel-card">
+            <VBox prefWidth="340" spacing="8" styleClass="panel-card, panel-card-blush">
                 <HBox alignment="CENTER_LEFT" spacing="8">
                     <Label styleClass="panel-title" text="Alertes de stock" HBox.hgrow="ALWAYS" />
                     <Label fx:id="labelNbAlertesStock" styleClass="kpi-caption" text="0" />
@@ -78,8 +115,8 @@
         </HBox>
 
         <VBox spacing="12" VBox.vgrow="ALWAYS">
-            <VBox spacing="6" styleClass="panel-card" HBox.hgrow="ALWAYS">
-                <Label styleClass="panel-title" text="Produits les plus vendus (5)" />
+            <VBox spacing="6" styleClass="panel-card, panel-card-sky" HBox.hgrow="ALWAYS">
+                <Label fx:id="titreTopVendus" styleClass="panel-title" text="Produits les plus vendus (5) — 7 j" />
                 <StackPane VBox.vgrow="ALWAYS">
                     <BarChart fx:id="chartTopVendus" prefHeight="280" legendVisible="false">
                         <xAxis>
@@ -94,8 +131,8 @@
                 </StackPane>
             </VBox>
 
-            <VBox spacing="6" styleClass="panel-card" HBox.hgrow="ALWAYS">
-                <Label styleClass="panel-title" text="Chiffre d'affaires par catégorie" />
+            <VBox spacing="6" styleClass="panel-card, panel-card-sand" HBox.hgrow="ALWAYS">
+                <Label fx:id="titreCategories" styleClass="panel-title" text="Chiffre d'affaires par catégorie — 7 j" />
                 <StackPane VBox.vgrow="ALWAYS">
                     <BarChart fx:id="chartVentesCategorie" prefHeight="400" legendVisible="false">
                         <xAxis>

@@ -43,8 +43,21 @@ public final class PanierDialog {
         fenetre.initModality(Modality.APPLICATION_MODAL);
         fenetre.setTitle("Mon panier");
 
-        VBox contenu = new VBox(12);
-        contenu.setPadding(new Insets(20));
+        VBox contenu = new VBox(10);
+        contenu.setPadding(new Insets(0, 2, 0, 0));
+
+        Label titre = new Label("Mon panier");
+        titre.getStyleClass().add("form-title");
+        int nombreLignes = panier.size();
+        Label sousTitre = new Label(nombreLignes == 0
+                ? "Aucun article sélectionné"
+                : nombreLignes + (nombreLignes > 1 ? " articles sélectionnés" : " article sélectionné"));
+        sousTitre.getStyleClass().add("form-subtitle");
+        VBox entete = new VBox(4, titre, sousTitre);
+
+        VBox etatVide = new VBox(6);
+        etatVide.setPadding(new Insets(22));
+        etatVide.getStyleClass().add("panier-vide");
 
         Label total = new Label();
         total.getStyleClass().add("medicine-price");
@@ -54,15 +67,22 @@ public final class PanierDialog {
                         .sum()));
 
         if (panier.isEmpty()) {
-            contenu.getChildren().add(new Label("Votre panier est vide."));
+            Label videTitre = new Label("Votre panier est vide");
+            videTitre.getStyleClass().add("section-title");
+            Label videAide = new Label("Parcourez le catalogue pour ajouter un médicament.");
+            videAide.getStyleClass().add("hint-label");
+            videAide.setWrapText(true);
+            etatVide.getChildren().addAll(videTitre, videAide);
         } else {
             for (Reservation ligne : new ArrayList<>(panier)) {
                 HBox rangee = new HBox(10);
                 Label nom = new Label(ligne.getMedicament().getNomMedicament());
+                nom.setWrapText(true);
                 HBox.setHgrow(nom, Priority.ALWAYS);
 
                 TextField champQuantite = new TextField(String.valueOf(ligne.getQuantite()));
-                champQuantite.setPrefWidth(60);
+                champQuantite.setPrefWidth(64);
+                champQuantite.getStyleClass().add("input-control");
                 champQuantite.setTextFormatter(new TextFormatter<>(change ->
                         change.getControlNewText().matches("\\d{0,4}") ? change : null));
                 champQuantite.textProperty().addListener((obs, ancien, nouveau) -> {
@@ -134,8 +154,6 @@ public final class PanierDialog {
 
         Button boutonValider = new Button("Valider ma demande");
         boutonValider.getStyleClass().add("btn-primary");
-        boutonValider.setDisable(panier.isEmpty());
-        boutonValider.setMaxWidth(Double.MAX_VALUE);
         boutonValider.setOnAction(e -> {
             try {
                 reservationService.creerDemande(new ArrayList<>(panier), ordonnance.get());
@@ -150,15 +168,31 @@ public final class PanierDialog {
 
         ScrollPane zoneDefilement = new ScrollPane(contenu);
         zoneDefilement.setFitToWidth(true);
-        zoneDefilement.setPrefHeight(200);
+        zoneDefilement.setPrefHeight(240);
+        zoneDefilement.getStyleClass().add("main-scroll");
+        VBox.setVgrow(zoneDefilement, Priority.ALWAYS);
 
-        HBox barreBouton = new HBox(boutonValider);
-        barreBouton.setAlignment(Pos.CENTER_RIGHT);
+        HBox barrePied = new HBox(12);
+        barrePied.setAlignment(Pos.CENTER_RIGHT);
+        if (panier.isEmpty()) {
+            Button boutonFermer = new Button("Fermer");
+            boutonFermer.getStyleClass().add("btn-secondary");
+            boutonFermer.setOnAction(e -> fenetre.close());
+            barrePied.getChildren().add(boutonFermer);
+        } else {
+            total.setMaxWidth(Double.MAX_VALUE);
+            total.setAlignment(Pos.CENTER_RIGHT);
+            HBox.setHgrow(total, Priority.ALWAYS);
+            barrePied.getChildren().addAll(total, boutonValider);
+        }
 
-        VBox racine = new VBox(12, zoneDefilement, sectionOrdonnance, total, barreBouton);
+        VBox racine = panier.isEmpty()
+                ? new VBox(14, entete, etatVide, barrePied)
+                : new VBox(14, entete, zoneDefilement, sectionOrdonnance, barrePied);
         racine.setPadding(new Insets(20));
+        racine.getStyleClass().add("root-app");
 
-        Scene scene = new Scene(racine, 480, 500);
+        Scene scene = new Scene(racine, 520, panier.isEmpty() ? 320 : 580);
         SceneUtil.appliquerCss(racine, SceneUtil.BASE_FXML + "public_home.fxml");
         SceneUtil.appliquerCss(scene, SceneUtil.BASE_FXML + "public_home.fxml");
 

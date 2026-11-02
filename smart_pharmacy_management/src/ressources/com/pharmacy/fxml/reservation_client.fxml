@@ -16,12 +16,33 @@
     </HBox>
 
     <Label fx:id="labelResume" styleClass="hint-label" text="" />
-    <Label styleClass="hint-label" text="Chaque réservation regroupe tous les médicaments demandés dans une même commande." />
-    <Label styleClass="hint-label" text="Le pharmacien valide chaque médicament séparément : un médicament peut être validé, non validé ou encore en attente." />
-    <Label styleClass="hint-label" text="Toute réservation encore active (En attente ou Confirmée) est annulée automatiquement après 3h." />
+
+    <VBox spacing="8">
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label styleClass="section-title" text="Mes ordonnances" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button onAction="#envoyerOrdonnance" styleClass="btn-primary" text="Envoyer une ordonnance" />
+        </HBox>
+        <TableView fx:id="tableOrdonnances" prefHeight="150.0" styleClass="data-table">
+            <columns>
+                <TableColumn fx:id="colOrdDate" prefWidth="160.0" text="Envoyée le" styleClass="col-texte" />
+                <TableColumn fx:id="colOrdFichier" prefWidth="300.0" text="Fichier" styleClass="col-texte" />
+                <TableColumn fx:id="colOrdStatut" prefWidth="200.0" text="Statut" styleClass="col-texte" />
+                <TableColumn fx:id="colOrdAction" prefWidth="110.0" text="" styleClass="col-actions" />
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+            </columnResizePolicy>
+        </TableView>
+    </VBox>
 
     <VBox spacing="8" VBox.vgrow="ALWAYS">
-        <Label styleClass="section-title" text="Mes réservations" />
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label styleClass="section-title" text="Mes réservations" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="boutonPayer" onAction="#payerCommande" styleClass="btn-primary" text="Payer ma commande" />
+            <Button fx:id="boutonFacture" onAction="#telechargerFacture" styleClass="btn-secondary" text="Télécharger la facture" />
+        </HBox>
         <TableView fx:id="tableReservations" prefHeight="220.0" styleClass="data-table" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colNumero" prefWidth="140.0" text="N° réservation" styleClass="col-texte" />
