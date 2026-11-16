@@ -9,9 +9,25 @@ import application.util.DatabaseConnection;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class StockDAOImp implements StockDAO {
+
+    // Jointure complète (stock + médicament + catégorie + fournisseur) : le
+    // dashboard liste les alertes de stock, et une requête par ligne de stock
+    // (N+1) rendait ce chargement inutilement lent.
+    private static final String SELECT_STOCK =
+            "SELECT s.IDSTOC, s.QUANTIEDISPONIBLE, " +
+                    "       m.IDMED, m.NOM, m.DESCRIPTION, m.PRIXACHAT, m.PRIXVENTE, m.SEUILMINIMAL, " +
+                    "       m.DATEEXPIRATION, m.DATEFABRICATION, m.TYPEVENTE, m.IMAGE, " +
+                    "       c.IDCAT, c.NOM AS NOMCAT, " +
+                    "       f.INFOUR, f.NOMENTREPRISE, f.NOMRESPONSABLE, f.TELEPHONE, f.ADRESSE, f.EMAIL " +
+                    "FROM STOCK s " +
+                    "JOIN MEDICAMENT m ON s.IDMED = m.IDMED " +
+                    "JOIN CATEGORIE c ON m.IDCAT = c.IDCAT " +
+                    "JOIN FOURNISSEUR f ON m.INFOUR = f.INFOUR ";
 
     @Override
     public void creerStockInitial(Medicament medicament, int quantiteInitiale) {
@@ -131,8 +147,7 @@ public class StockDAOImp implements StockDAO {
 
     @Override
     public Stock trouverParMedicament(Integer idMedicament) {
-        String sql = "SELECT s.IDSTOC, s.QUANTIEDISPONIBLE, m.IDMED " +
-                "FROM STOCK s JOIN MEDICAMENT m ON s.IDMED = m.IDMED WHERE m.IDMED = ?";
+        String sql = SELECT_STOCK + "WHERE s.IDMED = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -140,8 +155,9 @@ public class StockDAOImp implements StockDAO {
             ps.setInt(1, idMedicament);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return null;
-                Medicament medicament = new MedicamentDAOImp().trouverParId(rs.getInt("IDMED"));
-                return new Stock(rs.getInt("IDSTOC"), medicament, rs.getInt("QUANTIEDISPONIBLE"));
+                return new Stock(rs.getInt("IDSTOC"),
+                        MedicamentDAOImp.mapResultSetToMedicament(rs),
+                        rs.getInt("QUANTIEDISPONIBLE"));
             }
         } catch (SQLException e) {
             throw new DAOException("Erreur lors de la recherche du stock par médicament", e);
@@ -150,21 +166,19 @@ public class StockDAOImp implements StockDAO {
 
     @Override
     public List<Stock> trouverTous() {
-        String sql = "SELECT IDSTOC, IDMED, QUANTIEDISPONIBLE FROM STOCK";
-        return executerRequeteStock(sql, null);
+        return executerRequeteStock(SELECT_STOCK, null);
     }
 
     @Override
     public List<Stock> trouverStockFaible() {
-        String sql = "SELECT s.IDSTOC, s.IDMED, s.QUANTIEDISPONIBLE FROM STOCK s " +
-                "JOIN MEDICAMENT m ON s.IDMED = m.IDMED " +
-                "WHERE s.QUANTIEDISPONIBLE > 0 AND s.QUANTIEDISPONIBLE <= m.SEUILMINIMAL";
+        String sql = SELECT_STOCK
+                + "WHERE s.QUANTIEDISPONIBLE > 0 AND s.QUANTIEDISPONIBLE <= m.SEUILMINIMAL";
         return executerRequeteStock(sql, null);
     }
 
     @Override
     public List<Stock> trouverEnRupture() {
-        String sql = "SELECT IDSTOC, IDMED, QUANTIEDISPONIBLE FROM STOCK WHERE QUANTIEDISPONIBLE = 0";
+        String sql = SELECT_STOCK + "WHERE s.QUANTIEDISPONIBLE = 0";
         return executerRequeteStock(sql, null);
     }
 
@@ -177,8 +191,8 @@ public class StockDAOImp implements StockDAO {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Medicament medicament = new MedicamentDAOImp().trouverParId(rs.getInt("IDMED"));
-                    stocks.add(new Stock(rs.getInt("IDSTOC"), medicament,
+                    stocks.add(new Stock(rs.getInt("IDSTOC"),
+                            MedicamentDAOImp.mapResultSetToMedicament(rs),
                             obtenirQuantite(rs)));
                 }
             }
@@ -220,5 +234,23 @@ public class StockDAOImp implements StockDAO {
             throw new DAOException("Erreur lors de la récupération de l'historique des mouvements", e);
         }
         return mouvements;
+    }
+
+    @Override
+    public Map<Integer, Date> trouverDernieresDatesMouvements() {
+        String sql = "SELECT IDSTOC, MAX(DATEMOUV) AS DERNIERE_DATE FROM MOUVEMENT GROUP BY IDSTOC";
+
+        Map<Integer, Date> dates = new HashMap<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                dates.put(rs.getInt("IDSTOC"), rs.getDate("DERNIERE_DATE"));
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la récupération des dernières dates de mouvement", e);
+        }
+        return dates;
     }
 }

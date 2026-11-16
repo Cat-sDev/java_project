@@ -83,37 +83,24 @@ public class PharmacienDAOImp implements PharmacienDAO {
     }
 
     @Override
-    public void supprimer(Integer idUtilisateur) {
-        String sqlPharmacien = "DELETE FROM PHARMACIEN WHERE IDUTIL=?";
-        String sqlUtilisateur = "DELETE FROM UTILISATEUR WHERE IDUTIL=?";
+    public void modifierSuspension(Integer idUtilisateur, boolean suspendu) {
+        String sql = "UPDATE PHARMACIEN SET SUSPENDU = ? WHERE IDUTIL = ?";
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                try (PreparedStatement ps = conn.prepareStatement(sqlPharmacien)) {
-                    ps.setInt(1, idUtilisateur);
-                    ps.executeUpdate();
-                }
-                try (PreparedStatement ps = conn.prepareStatement(sqlUtilisateur)) {
-                    ps.setInt(1, idUtilisateur);
-                    ps.executeUpdate();
-                }
-                conn.commit();
-            } catch (SQLIntegrityConstraintViolationException e) {
-                conn.rollback();
-                throw new DAOException("Impossible de supprimer ce pharmacien : il a déjà enregistré des ventes.", e);
-            } catch (SQLException e) {
-                conn.rollback();
-                throw new DAOException("Erreur lors de la suppression du pharmacien", e);
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBoolean(1, suspendu);
+            ps.setInt(2, idUtilisateur);
+            if (ps.executeUpdate() == 0) {
+                throw new DAOException("Pharmacien introuvable.");
             }
         } catch (SQLException e) {
-            throw new DAOException("Erreur de connexion lors de la suppression du pharmacien", e);
+            throw new DAOException("Erreur lors de la modification de la suspension du pharmacien", e);
         }
     }
 
     @Override
     public Pharmacien trouverParId(Integer idUtilisateur) {
-        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, p.NUMEROORDRE, p.DATEEMBAUCHE " +
+        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, p.NUMEROORDRE, p.DATEEMBAUCHE, p.SUSPENDU " +
                 "FROM PHARMACIEN p JOIN UTILISATEUR u ON p.IDUTIL = u.IDUTIL WHERE p.IDUTIL = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -128,7 +115,7 @@ public class PharmacienDAOImp implements PharmacienDAO {
 
     @Override
     public List<Pharmacien> trouverTous() {
-        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, p.NUMEROORDRE, p.DATEEMBAUCHE " +
+        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, p.NUMEROORDRE, p.DATEEMBAUCHE, p.SUSPENDU " +
                 "FROM PHARMACIEN p JOIN UTILISATEUR u ON p.IDUTIL = u.IDUTIL";
         List<Pharmacien> pharmaciens = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
@@ -143,7 +130,7 @@ public class PharmacienDAOImp implements PharmacienDAO {
 
     @Override
     public List<Pharmacien> rechercherParNom(String motCle) {
-        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, p.NUMEROORDRE, p.DATEEMBAUCHE " +
+        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, p.NUMEROORDRE, p.DATEEMBAUCHE, p.SUSPENDU " +
                 "FROM PHARMACIEN p JOIN UTILISATEUR u ON p.IDUTIL = u.IDUTIL WHERE u.NOM LIKE ? OR u.PRENOM LIKE ?";
         List<Pharmacien> pharmaciens = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
@@ -170,6 +157,7 @@ public class PharmacienDAOImp implements PharmacienDAO {
         pharmacien.setMotDePasse(rs.getString("MOTDEPASS"));
         pharmacien.setNumeroOrdre(rs.getString("NUMEROORDRE"));
         pharmacien.setDateDEmbauche(rs.getDate("DATEEMBAUCHE"));
+        pharmacien.setSuspendu(rs.getBoolean("SUSPENDU"));
         return pharmacien;
     }
 }

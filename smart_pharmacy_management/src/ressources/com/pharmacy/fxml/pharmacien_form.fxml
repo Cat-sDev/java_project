@@ -1,41 +1,81 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<VBox spacing="12" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.PharmacienFormController">
-    <padding><Insets bottom="20" left="20" right="20" top="20" /></padding>
-    <Label fx:id="titreFormulaire" style="-fx-font-size: 20; -fx-font-weight: bold;" text="Ajouter un pharmacien" />
 
-    <GridPane hgap="10" vgap="10">
-        <Label text="Prénom" GridPane.rowIndex="0" GridPane.columnIndex="0" />
-        <TextField fx:id="champPrenom" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+<StackPane styleClass="root-app" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.PharmacienFormController">
 
-        <Label text="Nom" GridPane.rowIndex="1" GridPane.columnIndex="0" />
-        <TextField fx:id="champNom" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+    <VBox fx:id="formCard" maxWidth="620.0" spacing="22" styleClass="panel-card">
+        <padding>
+            <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+        </padding>
 
-        <Label text="Téléphone" GridPane.rowIndex="2" GridPane.columnIndex="0" />
-        <TextField fx:id="champTelephone" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+        <!-- En-tête -->
+        <VBox alignment="CENTER" prefHeight="68.0" prefWidth="532.0" spacing="4">
+            <Label fx:id="titreFormulaire" styleClass="form-title" text="Ajouter un pharmacien" />
+            <Label alignment="CENTER" styleClass="form-subtitle" text="Renseignez les informations du pharmacien" textAlignment="CENTER" />
+        </VBox>
 
-        <Label text="Numéro d'ordre" GridPane.rowIndex="3" GridPane.columnIndex="0" />
-        <TextField fx:id="champNumeroOrdre" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+        <!-- Champs du formulaire -->
+        <GridPane hgap="20" maxWidth="Infinity" vgap="18">
 
-        <Label text="Date d'embauche" GridPane.rowIndex="4" GridPane.columnIndex="0" />
-        <DatePicker fx:id="datePickerEmbauche" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Prénom" />
+                <TextField maxWidth="Infinity" fx:id="champPrenom" promptText="Ex : Awa Ndiaye" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Nom" />
+                <TextField maxWidth="Infinity" fx:id="champNom" promptText="Ex : Diop" styleClass="input-control" />
+            </VBox>
 
-        <Label fx:id="labelMotDePasse" text="Mot de passe" GridPane.rowIndex="5" GridPane.columnIndex="0" />
-        <PasswordField fx:id="champMotDePasse" GridPane.rowIndex="5" GridPane.columnIndex="1" />
-    </GridPane>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Téléphone" />
+                <TextField maxWidth="Infinity" fx:id="champTelephone" promptText="Ex : 77 123 45 67" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Numéro d'ordre" />
+                <TextField maxWidth="Infinity" fx:id="champNumeroOrdre" promptText="Ex : 1234" styleClass="input-control" />
+            </VBox>
 
-    <Label fx:id="labelErreur" style="-fx-text-fill: red;" wrapText="true" />
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                <Label styleClass="field-label" text="Date d'embauche" />
+                <DatePicker fx:id="datePickerEmbauche" maxWidth="1.7976931348623157E308" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" styleClass="field-block" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                <Label fx:id="labelMotDePasse" styleClass="field-label" text="Mot de passe" />
+                <PasswordField maxWidth="Infinity" fx:id="champMotDePasse" promptText="Mot de passe de connexion" styleClass="input-control" />
+            </VBox>
 
-    <HBox alignment="CENTER_RIGHT" spacing="10">
-        <Button text="Annuler" onAction="#annuler" />
-        <Button style="-fx-background-color: #03B000; -fx-text-fill: white;" text="Enregistrer" onAction="#enregistrer" />
-    </HBox>
-</VBox>
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" />
+                <ColumnConstraints percentWidth="50" />
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints />
+                <RowConstraints />
+                <RowConstraints />
+            </rowConstraints>
+        </GridPane>
+
+        <!-- Message d'erreur -->
+        <Label fx:id="labelErreur" styleClass="error-label" wrapText="true" />
+
+        <!-- Boutons -->
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Button onAction="#annuler" styleClass="btn-secondary" text="Annuler" />
+            <Button onAction="#enregistrer" styleClass="btn-primary" text="Enregistrer" />
+        </HBox>
+
+    </VBox>
+
+</StackPane>

@@ -1,0 +1,58 @@
+@startuml
+!pragma layout elk
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam classBackgroundColor #FDFDFD
+skinparam classBorderColor #5B6B84
+skinparam classHeaderBackgroundColor #E8EEF7
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+hide methods
+
+package "Stock et alertes" #F7F9FC {
+  class Stock {
+    - idStock : Integer
+    - quantiteStockDisponible : int
+  }
+  class Mouvement {
+    - idMouvement : Integer
+    - typeMouvement : String
+    - quantiteMouvement : int
+    - dateMouvement : Date
+  }
+  class ProduitAlerte <<record>> {
+    + nom : String
+    + quantite : int
+    + seuil : int
+    + expiration : LocalDate
+    + joursRestants : Integer
+    + valeurAchat : double
+    + statut : String
+  }
+  class ResumeStock <<record>> {
+    + valeurAchat : double
+    + valeurVente : double
+    + nombreProduits : int
+    + ruptures : int
+    + stockFaible : int
+    + perimes : int
+    + expirations30 : int
+    + alertes : List<ProduitAlerte>
+  }
+  class LigneStock <<record>> {
+    + nom : String
+    + quantite : int
+    + seuil : int
+    + expiration : LocalDate
+    + prixAchat : double
+    + prixVente : double
+  }
+}
+Medicament "1" -- "1" Stock : possède >
+Stock "1" -- "0..*" Mouvement : historise >
+Stock ..> LigneStock : projette >
+ResumeStock o-- "0..*" ProduitAlerte : agrège >
+@enduml

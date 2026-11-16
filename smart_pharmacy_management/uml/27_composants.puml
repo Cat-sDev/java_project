@@ -1,0 +1,56 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #F2F6FC
+  BorderColor #31456A
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #31456A
+}
+package "Présentation" {
+  [Vues JavaFX / FXML] as UI
+  [Contrôleurs] as CTRL
+}
+package "Métier" {
+  [Services métier] as SVC
+  [Contrôle d'accès] as ACL
+  [Planificateur d'expiration] as SCH
+}
+package "Persistance" {
+  [Interfaces DAO] as DAO
+  [Implémentations JDBC] as DAOIMPL
+  [Connexion MySQL] as DB
+}
+package "Domaine" {
+  [Modèles et records] as MODEL
+}
+package "Utilitaires" {
+  [Sécurité et session] as SEC
+  [PDF, CSV, e-mail, QR] as UTIL
+}
+database "MySQL 8" as MYSQL
+cloud "SMTP" as SMTP
+folder "Système de fichiers" as FS
+UI --> CTRL
+CTRL --> SVC
+CTRL --> ACL
+SVC --> ACL
+SVC --> MODEL
+SVC --> DAO
+SCH --> SVC
+DAO <|.. DAOIMPL
+DAOIMPL --> DB
+DB --> MYSQL
+SVC --> SEC
+SVC --> UTIL
+UTIL --> SMTP
+UTIL --> FS
+CTRL --> MODEL
+@enduml

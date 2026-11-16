@@ -3,6 +3,7 @@ package application.controller;
 import application.exception.DAOException;
 import application.model.Client;
 import application.service.ClientService;
+import application.service.JournalActiviteService;
 import application.util.SceneUtil;
 import application.util.SessionManager;
 
@@ -22,11 +23,12 @@ public class RegisterController {
     @FXML private Button boutonCreer;
 
     private final ClientService clientService = new ClientService();
+    private final JournalActiviteService journalActiviteService = new JournalActiviteService();
 
     @FXML
     private void creerCompte() {
         if (!champMotDePasse.getText().equals(champConfirmation.getText())) {
-            labelErreur.setText("Les mots de passe ne correspondent pas.");
+            afficherErreur("Les mots de passe ne correspondent pas.");
             return;
         }
 
@@ -42,14 +44,15 @@ public class RegisterController {
             Client clientCree = clientService.inscrire(client);
 
             SessionManager.connecter(clientCree);
+            journalActiviteService.enregistrer("Inscription client");
 
             SceneUtil.afficher(SceneUtil.stageDe(boutonCreer),
-                    SceneUtil.BASE_FXML + "public_home.fxml", "Espace public");
+                    SceneUtil.BASE_FXML + "public_home.fxml", "Tawfekh Pharmacie - Espace public");
 
         } catch (DAOException e) {
-            labelErreur.setText(e.getMessage());
+            afficherErreur(e.getMessage());
         } catch (Exception e) {
-            labelErreur.setText("Erreur lors de la création du compte : " + e.getMessage());
+            afficherErreur("Erreur lors de la création du compte : " + e.getMessage());
         }
     }
 
@@ -57,9 +60,15 @@ public class RegisterController {
     private void retourConnexion() {
         try {
             SceneUtil.afficher(SceneUtil.stageDe(boutonCreer),
-                    SceneUtil.BASE_FXML + "login.fxml", "Connexion");
+                    SceneUtil.BASE_FXML + "login.fxml", "Tawfekh Pharmacie - Connexion");
         } catch (Exception e) {
-            labelErreur.setText("Erreur : " + e.getMessage());
+            afficherErreur("Erreur : " + e.getMessage());
         }
+    }
+
+    private void afficherErreur(String message) {
+        labelErreur.setText(message);
+        labelErreur.setVisible(true);
+        labelErreur.setManaged(true);
     }
 }

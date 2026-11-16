@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #31456A
+  ActorBorderColor #31456A
+  LifeLineBorderColor #8C9BB3
+  ParticipantBackgroundColor #F2F6FC
+  ParticipantBorderColor #31456A
+  GroupBackgroundColor #F7F9FC
+  GroupBorderColor #8C9BB3
+}
+autonumber
+
+actor "Pharmacien" as P
+participant "VenteView" as V
+participant "VenteService" as S
+participant "ReservationDAO" as RD
+participant "PaiementDAO" as PD
+participant "VenteDAO" as VD
+P -> V : ouvrir une commande payée
+V -> S : vendreCommande(idLot, lignes)
+S -> RD : charger les lignes confirmées
+RD --> S : réservations
+S -> PD : charger le paiement du lot
+PD --> S : paiement
+alt paiement absent\nou non CONFIRME
+  S --> V : refus (RG-57)
+else paiement confirmé
+  S -> S : contrôler client,\nquantité et prix figé
+  S -> VD : créer la vente et les lignes\n(mouvements de stock)
+  VD --> S : idVente
+  S -> RD : passer les lignes à Vendue
+  S -> PD : lier le paiement à la vente
+  S --> V : vente de commande\nenregistrée
+  V --> P : reçu et facture
+end
+@enduml

@@ -6,6 +6,7 @@ public class Pharmacien extends Utilisateur {
     private Integer idPharmacien;
     private String numeroOrdre;
     private Date dateDEmbauche;
+    private boolean suspendu;
 
 
     public Pharmacien() {}
@@ -40,5 +41,13 @@ public class Pharmacien extends Utilisateur {
     }
     public void setDateDEmbauche (Date dateDEmbauche) {
         this.dateDEmbauche = dateDEmbauche;
+    }
+
+    public boolean isSuspendu() {
+        return suspendu;
+    }
+
+    public void setSuspendu(boolean suspendu) {
+        this.suspendu = suspendu;
     }
 }

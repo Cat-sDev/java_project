@@ -2,6 +2,9 @@ package application.service;
 
 import application.dao.UtilisateurDAOImp;
 import application.dao.impl.UtilisateurDAO;
+import application.exception.DAOException;
+import application.model.Client;
+import application.model.Pharmacien;
 import application.model.Utilisateur;
 import application.util.AccessControl;
 import application.util.PasswordUtil;
@@ -18,7 +21,16 @@ public class AuthService {
             return null;
         }
         boolean motDePasseValide = PasswordUtil.verifier(motDePasseClair, utilisateur.getMotDePasse());
-        return motDePasseValide ? utilisateur : null;
+        if (!motDePasseValide) {
+            return null;
+        }
+        if (utilisateur instanceof Pharmacien pharmacien && pharmacien.isSuspendu()) {
+            throw new DAOException("Votre compte pharmacien est suspendu. Contactez l'administrateur.");
+        }
+        if (utilisateur instanceof Client client && client.isSuspendu()) {
+            throw new DAOException("Votre compte client est suspendu. Contactez l'administrateur.");
+        }
+        return utilisateur;
     }
 
 }

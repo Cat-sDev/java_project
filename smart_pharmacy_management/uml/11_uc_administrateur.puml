@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecaseBackgroundColor #F2F6FC
+skinparam usecaseBorderColor #31456A
+skinparam packageStyle rectangle
+left to right direction
+
+actor "Administrateur" as A
+rectangle "Espace administrateur" {
+  usecase "UC-22\nGérer les utilisateurs" as UC22
+  usecase "UC-23\nGérer les clients" as UC23
+  usecase "UC-24\nConsulter les statistiques" as UC24
+  usecase "UC-25\nConsulter le journal d'activité" as UC25
+  usecase "UC-21\nConsulter le tableau de bord" as UC21
+  usecase "UC-14\nGérer le catalogue" as UC14
+  usecase "UC-15\nGérer le stock" as UC15
+  usecase "UC-19\nEncaisser un paiement" as UC19
+}
+A --> UC22
+A --> UC23
+A --> UC24
+A --> UC25
+A --> UC21
+A --> UC14
+A --> UC15
+A --> UC19
+@enduml

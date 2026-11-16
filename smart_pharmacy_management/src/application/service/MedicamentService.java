@@ -9,8 +9,9 @@ import application.util.Permission;
 import application.util.SessionManager;
 
 import java.sql.Date;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 public class MedicamentService {
 
@@ -52,6 +53,14 @@ public class MedicamentService {
         return medicamentDAO.trouverTous();
     }
 
+    /**
+     * Effectif du catalogue, calculé en base : charger tout le catalogue pour
+     * en compter les lignes était inutile et coûteux sur un grand catalogue.
+     */
+    public int compter() {
+        return medicamentDAO.compterMedicaments();
+    }
+
     public List<Medicament> rechercherParNom(String motCle) {
         return medicamentDAO.rechercherParNom(motCle);
     }
@@ -60,39 +69,50 @@ public class MedicamentService {
         return medicamentDAO.rechercheParCategorie(idCategorie);
     }
 
-    public List<Medicament> trouverExpirationProche() {
-        long alert = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(JOURS_ALERTE_EXPIRATION);
-        return medicamentDAO.trouverAvantExpiration(new Date(alert));
+    public List<Medicament> trouverPlusVendus(int limite) {
+        return medicamentDAO.trouverPlusVendus(limite);
     }
 
-    // Section 7 : filtre "Expirés". Complète trouverExpirationProche() par son
-    // symétrique : pas de limite basse, seuls les produits déjà périmés.
+    // Section 7 : filtre "Expirés" — pas de limite basse, seuls les produits
+    // déjà périmés.
     public List<Medicament> trouverExpires() {
         return medicamentDAO.trouverExpires();
     }
 
+    /**
+     * Expirations proches (30 jours ou moins) sans les produits déjà périmés :
+     * ces derniers sont comptés à part, sinon une même alerte serait comptée
+     * deux fois dans le tableau de bord. La borne haute est exclusive dans le
+     * DAO, d'où le +1 pour inclure le 30e jour.
+     */
+    public List<Medicament> trouverExpirationProcheValide() {
+        LocalDate dateLimite = LocalDate.now().plusDays(JOURS_ALERTE_EXPIRATION + 1L);
+        return medicamentDAO.trouverAvantExpirationNonExpiree(Date.valueOf(dateLimite));
+    }
+
     // Null-safe : le DAO garantit une date non nulle (NOT NULL en base) ; le garde
     // évite uniquement un NPE sur des objets construits en mémoire.
+    // Comparaison calendaire, comme les requêtes SQL (DATEEXPIRATION < CURDATE()) :
+    // un produit reste valide jusqu'à la fin de sa date d'expiration.
     public boolean estExpire(Medicament medicament) {
-        java.util.Date expiration = medicament == null ? null
-                : medicament.getDateDExpirationMedicament();
-        return expiration != null
-                && expiration.getTime() < System.currentTimeMillis();
+        return medicament != null
+                && medicament.getDateDExpirationMedicament() != null
+                && medicament.getDateDExpirationMedicament().toLocalDate().isBefore(LocalDate.now());
     }
 
 
     public String niveauExpiration(Medicament medicament) {
-        long aujourdHui = System.currentTimeMillis();
-        long expiration = medicament.getDateDExpirationMedicament().getTime();
+        long joursRestants = ChronoUnit.DAYS.between(
+                LocalDate.now(),
+                medicament.getDateDExpirationMedicament().toLocalDate());
 
-        if (expiration < aujourdHui) {
-            return "🔴 Expiré";
+        if (joursRestants < 0) {
+            return "Expiré";
         }
-        long joursRestants = TimeUnit.MILLISECONDS.toDays(expiration - aujourdHui);
         if (joursRestants <= JOURS_ALERTE_EXPIRATION) {
-            return "\uD83D\uDFE1 Expiration proche";
+            return "Expiration proche";
         }
-        return "🟢 Valide";
+        return "Valide";
     }
 
 

@@ -1,70 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<StackPane fx:id="rootPane" prefHeight="1080.0" prefWidth="1480.0" styleClass="root-background" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.LoginController">
-    <VBox fx:id="loginCard" alignment="TOP_CENTER" maxHeight="620.0" maxWidth="460.0"  styleClass="login-card">
-        <padding>
-            <Insets bottom="45.0" left="45.0" right="45.0" top="45.0"/>
-        </padding>
-        <StackPane styleClass="logo-badge">
-            <ImageView fitHeight="48.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
-                <Image url="@../../../../pictures/logo.png"/>
-            </ImageView>
+<?import javafx.scene.shape.SVGPath?>
+<?import application.util.Logo3D?>
+<HBox fx:id="rootPane" prefHeight="1000.0" prefWidth="1480.0" styleClass="auth-root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.LoginController">
+        <StackPane HBox.hgrow="ALWAYS" maxHeight="Infinity" maxWidth="Infinity" styleClass="auth-art">
+            <Region mouseTransparent="true" prefHeight="540.0" prefWidth="540.0" styleClass="auth-orbit, auth-orbit-one" StackPane.alignment="BOTTOM_RIGHT" translateX="170.0" translateY="180.0" />
+            <Region mouseTransparent="true" prefHeight="280.0" prefWidth="280.0" styleClass="auth-orbit, auth-orbit-two" StackPane.alignment="TOP_LEFT" translateX="-120.0" translateY="-150.0" />
+            <VBox maxHeight="Infinity" maxWidth="Infinity" spacing="0">
+                <padding>
+                    <Insets bottom="48.0" left="56.0" right="56.0" top="52.0" />
+                </padding>
+                <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="auth-brand">
+                    <Logo3D prefHeight="150.0" prefWidth="150.0" />
+                    <VBox spacing="1.0">
+                        <Label styleClass="auth-brand-name" text="Tawfekh" />
+                        <Label styleClass="auth-brand-label" text="PHARMACIE" />
+                    </VBox>
+                </HBox>
+                <VBox alignment="CENTER_LEFT" maxWidth="620.0" spacing="0.0" VBox.vgrow="ALWAYS">
+                    <Label styleClass="auth-eyebrow" text="TAWFEKH PHARMACIE" />
+                    <Label maxWidth="600.0" styleClass="auth-title" text="La pharmacie, plus simple et plus proche." wrapText="true" />
+                    <Label maxWidth="480.0" styleClass="auth-lead" text="Retrouvez votre catalogue, vos réservations et vos achats dans un espace sécurisé et pensé pour vous accompagner au quotidien." wrapText="true" />
+                    <VBox maxWidth="470.0" spacing="14.0" styleClass="auth-points">
+                        <HBox alignment="TOP_LEFT" spacing="12.0">
+                            <StackPane styleClass="auth-tick">
+                                <SVGPath content="m5 12 4 4L19 6" styleClass="auth-tick-glyph" />
+                            </StackPane>
+                            <Label styleClass="auth-point-text" text="Réservation en ligne avec suivi du statut en temps réel" wrapText="true" />
+                        </HBox>
+                        <HBox alignment="TOP_LEFT" spacing="12.0">
+                            <StackPane styleClass="auth-tick">
+                                <SVGPath content="m5 12 4 4L19 6" styleClass="auth-tick-glyph" />
+                            </StackPane>
+                            <Label styleClass="auth-point-text" text="Ordonnance jointe et validée par un pharmacien" wrapText="true" />
+                        </HBox>
+                        <HBox alignment="TOP_LEFT" spacing="12.0">
+                            <StackPane styleClass="auth-tick">
+                                <SVGPath content="m5 12 4 4L19 6" styleClass="auth-tick-glyph" />
+                            </StackPane>
+                            <Label styleClass="auth-point-text" text="Historique de vos achats et de vos factures" wrapText="true" />
+                        </HBox>
+                    </VBox>
+                </VBox>
+                <Label styleClass="auth-art-foot" text="ESPACE DE DÉMONSTRATION · DONNÉES LOCALES" />
+            </VBox>
         </StackPane>
-        <Label styleClass="app-title" text="Smart Pharmacy">
-            <VBox.margin>
-                <Insets top="15.0"/>
-            </VBox.margin>
-        </Label>
-        <Label styleClass="app-subtitle" text="Espace professionnel"/>
-        <VBox spacing="6" styleClass="field-block">
-            <VBox.margin>
-                <Insets top="40.0"/>
-            </VBox.margin>
-            <Label styleClass="field-label" text="Email"/>
-            <HBox alignment="CENTER_LEFT" styleClass="input-wrapper">
-                <ImageView fitHeight="28.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
-                    <Image url="@../../../../pictures/user_1.png"/>
-                </ImageView>
-                <TextField fx:id="emailField" promptText="Pharmacien01" styleClass="input-field"/>
-            </HBox>
-        </VBox>
-        <VBox spacing="6" styleClass="field-block">
-            <VBox.margin>
-                <Insets top="20.0"/>
-            </VBox.margin>
-            <Label styleClass="field-label" text="Mot de Passe"/>
-            <HBox alignment="CENTER_LEFT" styleClass="input-wrapper">
-                <ImageView fitHeight="28.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
-                    <Image url="@../../../../pictures/password.png"/>
-                </ImageView>
-                <PasswordField fx:id="passwordField" promptText="••••••••••••" styleClass="input-field"/>
-            </HBox>
-        </VBox>
-        <Label fx:id="labelErreur" styleClass="error-label" text="" wrapText="true" visible="false" managed="false">
-            <VBox.margin>
-                <Insets top="15.0"/>
-            </VBox.margin>
-        </Label>
-        <Button fx:id="loginButton" maxWidth="200"
-                styleClass="login-button" text="Connexion">
-            <VBox.margin>
-                <Insets top="30.0"/>
-            </VBox.margin>
-        </Button>
-        <Hyperlink fx:id="signUpButton" onAction="#ouvrirInscription" styleClass="back-link" text="&#8592; Créer un compte">
-            <VBox.margin>
-                <Insets top="12.0"/>
-            </VBox.margin>
-        </Hyperlink>
-    </VBox>
-</StackPane>
+
+        <StackPane HBox.hgrow="ALWAYS" maxHeight="Infinity" maxWidth="Infinity" styleClass="auth-side">
+            <VBox alignment="TOP_LEFT" maxHeight="-Infinity" maxWidth="450.0" spacing="0.0" styleClass="auth-form-wrap">
+                <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="10.0">
+                    <Hyperlink fx:id="returnHome" onAction="#returnToHome" styleClass="auth-back-link" text="← Retour au site" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <ComboBox fx:id="selecteurTailleTexte" accessibleText="Taille du texte" styleClass="selecteur-taille" />
+                    <Label styleClass="auth-badge" text="CONNEXION SÉCURISÉE" />
+                </HBox>
+                <Label styleClass="auth-form-title" text="Bon retour parmi nous" wrapText="true" />
+                <Label maxWidth="410.0" styleClass="auth-form-lead" text="Connectez-vous à votre espace client ou professionnel Tawfekh Pharmacie." wrapText="true" />
+                <Label fx:id="labelErreur" managed="false" styleClass="auth-error" text="" visible="false" wrapText="true" />
+                <VBox spacing="14.0" styleClass="auth-fields">
+                    <VBox spacing="6.0">
+                        <Label styleClass="field-label" text="Adresse email" />
+                        <TextField fx:id="emailField" maxWidth="Infinity" promptText="vous@exemple.com" styleClass="auth-input" />
+                    </VBox>
+                    <VBox spacing="6.0">
+                        <Label styleClass="field-label" text="Mot de passe" />
+                        <PasswordField fx:id="passwordField" maxWidth="Infinity" promptText="Votre mot de passe" styleClass="auth-input" />
+                    </VBox>
+                </VBox>
+                <Button fx:id="loginButton" defaultButton="true" maxWidth="Infinity" styleClass="auth-submit" text="Se connecter" contentDisplay="LEFT" graphicTextGap="9">
+                    <graphic>
+                        <SVGPath content="M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z M8 10V7a4 4 0 0 1 8 0v3" styleClass="auth-submit-glyph" />
+                    </graphic>
+                </Button>
+                <HBox alignment="CENTER" spacing="5.0" styleClass="auth-switch-row">
+                    <Label styleClass="auth-switch-text" text="Pas encore de compte ?" />
+                    <Hyperlink fx:id="signUpButton" onAction="#ouvrirInscription" styleClass="auth-switch-link" text="Créer un compte client" />
+                </HBox>
+                <HBox alignment="CENTER" spacing="5.0" styleClass="auth-switch-row">
+                    <Hyperlink fx:id="motDePasseOublieButton" onAction="#ouvrirMotDePasseOublie" styleClass="auth-switch-link" text="Mot de passe oublié ?" />
+                </HBox>
+<!--                <VBox spacing="5.0" styleClass="auth-demo">-->
+<!--                    <VBox.margin>-->
+<!--                        <Insets top="22.0" />-->
+<!--                    </VBox.margin>-->
+<!--                    <Label styleClass="auth-demo-title" text="COMPTE CLIENT DE DÉMONSTRATION" />-->
+<!--                    <Label styleClass="auth-demo-line" text="test.client001@pharmacie.sn  ·  Client@123" />-->
+<!--                    <Label styleClass="auth-demo-line" text="Les comptes professionnels sont fournis par l'administrateur." wrapText="true" />-->
+<!--                </VBox>-->
+<!--                <Label styleClass="auth-note" text="Démonstration locale : les données restent sur votre poste." wrapText="true" />-->
+            </VBox>
+        </StackPane>
+</HBox>

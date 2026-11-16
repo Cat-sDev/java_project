@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecaseBackgroundColor #F2F6FC
+skinparam usecaseBorderColor #31456A
+skinparam packageStyle rectangle
+left to right direction
+
+actor "Visiteur" as V
+actor "Client" as C
+actor "Pharmacien" as P
+actor "Administrateur" as A
+rectangle "Smart Pharmacy Management" {
+  usecase "Consulter le catalogue" as U1
+  usecase "Commander et payer" as U2
+  usecase "Vendre au comptoir" as U3
+  usecase "Traiter les commandes" as U4
+  usecase "Gérer le stock" as U5
+  usecase "Administrer le système" as U6
+  usecase "Piloter l'officine" as U7
+}
+V --> U1
+C --> U1
+C --> U2
+P --> U3
+P --> U4
+P --> U5
+A --> U5
+A --> U6
+A --> U7
+P --> U7
+@enduml

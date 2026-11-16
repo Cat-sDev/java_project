@@ -3,6 +3,7 @@ package application.controller;
 import application.exception.DAOException;
 import application.model.Pharmacien;
 import application.service.UtilisateurService;
+import application.util.AlertUtil;
 import application.util.Log;
 
 import javafx.fxml.FXML;
@@ -70,9 +71,8 @@ public class PharmacienFormController implements Initializable {
 
                 String emailGenere = utilisateurService.creerComptePharmacien(pharmacien, champMotDePasse.getText());
 
-                new Alert(Alert.AlertType.INFORMATION,
-                        "Pharmacien créé.\n\nIdentifiants à communiquer :\nEmail : " + emailGenere +
-                                "\nMot de passe : " + champMotDePasse.getText()).showAndWait();
+                AlertUtil.info("Pharmacien créé.\n\nIdentifiants à communiquer :\nEmail : " + emailGenere +
+                        "\nMot de passe : " + champMotDePasse.getText());
 
             } else {
                 pharmacienEnCours.setPrenom(champPrenom.getText());

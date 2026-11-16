@@ -5,35 +5,39 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.StockController">
     <HBox alignment="CENTER_LEFT">
         <Label styleClass="page-title" text="Stock" />
     </HBox>
-    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alert-banner">
-        <Label styleClass="alert-baner-badge" text="⚠️" />
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alert-banner, alert-banner-warning">
+        <StackPane styleClass="alert-banner-badge">
+            <SVGPath content="M12 3 2.6 20h18.8L12 3Z M12 9v5 M12 17.5v.1" styleClass="alert-banner-glyph" />
+        </StackPane>
         <Label fx:id="alertLabel" styleClass="alert-banner-text" text="" />
     </HBox>
 
     <!-- Barre d'actions : Entrée/Sortie, actifs seulement si une ligne est sélectionnée -->
     <HBox alignment="CENTER_LEFT" spacing="10">
-        <Label text="Sélectionnez un médicament dans le tableau pour enregistrer un mouvement :" />
+        <Label styleClass="hint-label" text="Sélectionnez un médicament dans le tableau pour enregistrer un mouvement :" />
         <Region HBox.hgrow="ALWAYS" />
-        <Button fx:id="boutonEntree" text="+ Entrée de stock" onAction="#ouvrirEntree" disable="true" />
-        <Button fx:id="boutonSortie" text="- Sortie de stock" onAction="#ouvrirSortie" disable="true" />
-        <Button fx:id="boutonPeremption" style="-fx-background-color: #d9534f; -fx-text-fill: white;" text="Sortie péremption" onAction="#ouvrirPeremption" disable="true" />
-        <Button fx:id="boutonHistorique" text="Historique" onAction="#ouvrirHistorique" disable="true" />
+        <Button fx:id="boutonEntree" styleClass="btn-primary" text="+ Entrée de stock" onAction="#ouvrirEntree" disable="true" />
+        <Button fx:id="boutonSortie" styleClass="btn-secondary" text="- Sortie de stock" onAction="#ouvrirSortie" disable="true" />
+        <Button fx:id="boutonPeremption" styleClass="btn-danger" text="Sortie péremption" onAction="#ouvrirPeremption" disable="true" />
+        <Button fx:id="boutonHistorique" styleClass="btn-secondary" text="Historique" onAction="#ouvrirHistorique" disable="true" />
     </HBox>
 
     <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
         <TableView fx:id="stockTable" styleClass="data-table" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colMedicament" prefWidth="220.0" text="Médicament" />
-                <TableColumn fx:id="colType" prefWidth="120.0" text="Type" />
-                <TableColumn fx:id="colQuantite" prefWidth="100.0" text="Qté" />
-                <TableColumn fx:id="colDate" prefWidth="140.0" text="Date" />
-                <TableColumn fx:id="colStatut" prefWidth="120.0" text="Statut" />
+                <TableColumn fx:id="colMedicament" prefWidth="220.0" text="Médicament" styleClass="col-texte" />
+                <TableColumn fx:id="colType" prefWidth="120.0" text="Type" styleClass="col-texte" />
+                <TableColumn fx:id="colQuantite" prefWidth="100.0" text="Qté" styleClass="col-nombre" />
+                <TableColumn fx:id="colDate" prefWidth="140.0" text="Date" styleClass="col-texte" />
+                <TableColumn fx:id="colStatut" prefWidth="120.0" text="Statut" styleClass="col-centrer" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

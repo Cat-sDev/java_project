@@ -1,0 +1,50 @@
+@startuml
+!pragma layout elk
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam classBackgroundColor #FDFDFD
+skinparam classBorderColor #5B6B84
+skinparam classHeaderBackgroundColor #E8EEF7
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+hide methods
+
+package "Utilisateurs et sécurité" #F7F9FC {
+  abstract class Utilisateur {
+    - idUser : Integer
+    - prenom : String
+    - nom : String
+    - motDePasse : String
+    - email : String
+    - telephone : String
+  }
+  class Client {
+    - idClient : Integer
+    - adresse : String
+    - suspendu : boolean
+  }
+  class Pharmacien {
+    - idPharmacien : Integer
+    - numeroOrdre : String
+    - dateDEmbauche : Date
+    - suspendu : boolean
+  }
+  class Administrateur {
+    - dateDerniereSupervision : Timestamp
+  }
+  class TokenReinitialisation {
+    - idToken : Integer
+    - idUtil : Integer
+    - tokenHache : String
+    - dateExpiration : LocalDateTime
+    - utilise : boolean
+  }
+}
+Utilisateur <|-- Client
+Utilisateur <|-- Pharmacien
+Utilisateur <|-- Administrateur
+Utilisateur "1" -- "0..1" TokenReinitialisation : réinitialise >
+@enduml

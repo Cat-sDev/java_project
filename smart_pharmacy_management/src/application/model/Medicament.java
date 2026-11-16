@@ -12,6 +12,7 @@ public class Medicament {
     private Date dateDExpirationMedicament;
     private Date dateDeFabricationMedicament;
     private String typeVente;
+    private String image;
     private Fournisseur fournisseurMedicament;
     private Categorie categorieMedicament;
 
@@ -28,6 +29,17 @@ public class Medicament {
             String descriptionMedicament, double prixDAchatMedicament,
             double prixDeVenteMedicament, int seuilMinimalMedicament, Date dateDExpirationMedicament,
             Date dateDeFabricationMedicament, Fournisseur fournisseurMedicament, String typeVente) {
+        this(idMedicament, nomMedicament, categorieMedicament, descriptionMedicament,
+                prixDAchatMedicament, prixDeVenteMedicament, seuilMinimalMedicament,
+                dateDExpirationMedicament, dateDeFabricationMedicament,
+                fournisseurMedicament, typeVente, null);
+    }
+
+    public Medicament(Integer idMedicament, String nomMedicament, Categorie categorieMedicament,
+            String descriptionMedicament, double prixDAchatMedicament,
+            double prixDeVenteMedicament, int seuilMinimalMedicament, Date dateDExpirationMedicament,
+            Date dateDeFabricationMedicament, Fournisseur fournisseurMedicament, String typeVente,
+            String image) {
         this.idMedicament = idMedicament;
         this.nomMedicament = nomMedicament;
         this.descriptionMedicament = descriptionMedicament;
@@ -39,6 +51,7 @@ public class Medicament {
         this.fournisseurMedicament = fournisseurMedicament;
         this.categorieMedicament = categorieMedicament;
         this.typeVente = typeVente;
+        this.image = image;
     }
 
     public Integer getIdMedicament() {
@@ -109,6 +122,13 @@ public class Medicament {
     }
     public void setTypeVente(String typeVente) {
         this.typeVente = typeVente;
+    }
+
+    public String getImage() {
+        return image;
+    }
+    public void setImage(String image) {
+        this.image = image;
     }
 
     public Fournisseur getFournisseurMedicament() {

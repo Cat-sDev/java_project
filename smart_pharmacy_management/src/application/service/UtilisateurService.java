@@ -65,12 +65,15 @@ public class UtilisateurService {
         journalActiviteService.enregistrer("Compte pharmacien modifié : " + pharmacien.getPrenom() + " " + pharmacien.getNom());
     }
 
-    public void supprimerComptePharmacien(Integer idUtil) {
+    public void modifierSuspensionPharmacien(Integer idUtil, boolean suspendu) {
         verifierDroitsAdministrateur();
         Pharmacien pharmacien = pharmacienDAO.trouverParId(idUtil);
-        pharmacienDAO.supprimer(idUtil);
-        journalActiviteService.enregistrer("Compte pharmacien supprimé : "
-                + (pharmacien != null ? pharmacien.getPrenom() + " " + pharmacien.getNom() : "#" + idUtil));
+        if (pharmacien == null) {
+            throw new DAOException("Pharmacien introuvable.");
+        }
+        pharmacienDAO.modifierSuspension(idUtil, suspendu);
+        journalActiviteService.enregistrer("Compte pharmacien " + (suspendu ? "suspendu" : "réactivé")
+                + " : " + pharmacien.getPrenom() + " " + pharmacien.getNom());
     }
 
     public List<Utilisateur> listerTousLesComptes() {
@@ -81,6 +84,23 @@ public class UtilisateurService {
     public Utilisateur trouverParId(Integer idUtil) {
         verifierDroitsAdministrateur();
         return utilisateurDAO.trouverParId(idUtil);
+    }
+
+    public Utilisateur trouverParEmailSansDroits(String email) {
+        return utilisateurDAO.trouverParEmail(email);
+    }
+
+    public Utilisateur trouverParIdSansDroits(Integer idUtil) {
+        return utilisateurDAO.trouverParId(idUtil);
+    }
+
+    public void modifierMotDePasseSansDroits(Utilisateur utilisateur) {
+        if (utilisateur.getIdUser() == null) {
+            throw new DAOException("Identifiant utilisateur manquant.");
+        }
+        utilisateurDAO.mettreAJourMotDePasse(
+                utilisateur.getIdUser(),
+                PasswordUtil.hacher(utilisateur.getMotDePasse()));
     }
 
     private void verifierDroitsAdministrateur() {

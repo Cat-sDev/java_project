@@ -15,4 +15,9 @@ public interface JournalActiviteDAO {
      * Retourne les derniers événements, du plus récent au plus ancien.
      */
     List<JournalEntree> lister(int limite);
+
+    /**
+     * Retourne les derniers événements d'un utilisateur donné.
+     */
+    List<JournalEntree> listerParUtilisateur(Integer idUtilisateur, int limite);
 }

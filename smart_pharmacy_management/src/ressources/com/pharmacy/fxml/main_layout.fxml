@@ -1,139 +1,162 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<BorderPane prefHeight="900.0" prefWidth="1400.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.MainLayoutController">
+<?import javafx.scene.shape.SVGPath?>
+<?import application.util.LogoPilule?>
+<BorderPane prefHeight="1000.0" prefWidth="1480.0" styleClass="root-app" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.MainLayoutController">
 
     <left>
         <VBox styleClass="sidebar">
-            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="sidebar-logo-box">
-                <StackPane styleClass="sidebar-logo-badge">
-                    <children>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/logo.png" /></image>
-                        </ImageView>
-                    </children>
-                </StackPane>
-                <Label styleClass="sidebar-title" text="Smart Pharmacy" />
+            <HBox alignment="CENTER_LEFT" spacing="11.0" styleClass="sidebar-logo-box">
+                <LogoPilule prefHeight="46.0" prefWidth="46.0" />
+                <VBox spacing="0.0">
+                    <Label styleClass="sidebar-brand-name" text="Tawfekh" />
+                    <Label styleClass="sidebar-brand-label" text="PHARMACIE" />
+                </VBox>
             </HBox>
 
-            <VBox spacing="4">
-                <Hyperlink fx:id="linkDashboard" styleClass="hl-item"  text="Dashboard" onAction="#loadDashboard"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" pannable="true" styleClass="sidebar-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="2.0" styleClass="side-nav">
+                <Label fx:id="labelGroupePilotage" styleClass="side-label" text="PILOTAGE" />
+                <Hyperlink fx:id="linkDashboard" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadDashboard" styleClass="hl-item" text="Dashboard">
                     <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/dashboard.png" /></image>
-                        </ImageView>
+                        <SVGPath content="M4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4A1.5 1.5 0 0 1 4.5 3Z M14.5 3h4A1.5 1.5 0 0 1 20 4.5v4A1.5 1.5 0 0 1 18.5 10h-4A1.5 1.5 0 0 1 13 8.5v-4A1.5 1.5 0 0 1 14.5 3Z M4.5 14h4A1.5 1.5 0 0 1 10 15.5v4A1.5 1.5 0 0 1 8.5 21h-4A1.5 1.5 0 0 1 3 19.5v-4A1.5 1.5 0 0 1 4.5 14Z M14.5 14h4A1.5 1.5 0 0 1 20 15.5v4A1.5 1.5 0 0 1 18.5 21h-4A1.5 1.5 0 0 1 13 19.5v-4A1.5 1.5 0 0 1 14.5 14Z" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkStatistiques" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadStatistiques" styleClass="hl-item" text="Statistiques">
+                    <graphic>
+                        <SVGPath content="M4 20V10 M10 20V4 M16 20v-7 M22 20H2" styleClass="nav-icon" />
                     </graphic>
                 </Hyperlink>
 
-                <Hyperlink fx:id="linkMedicaments" styleClass="hl-item" text="Médicaments" onAction="#loadMedicaments"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                <Label fx:id="labelGroupeGestion" styleClass="side-label" text="GESTION" />
+                <Hyperlink fx:id="linkMedicaments" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadMedicaments" styleClass="hl-item" text="Médicaments">
                     <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/drugs.png" /></image>
-                        </ImageView>
+                        <SVGPath content="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7Z M7 10l7 7" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkFournisseurs" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadFournisseurs" styleClass="hl-item" text="Fournisseurs">
+                    <graphic>
+                        <SVGPath content="M3 6h11v11H3z M14 10h4l3 3v4h-7z M7 16.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z M18 16.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkStock" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadStock" styleClass="hl-item" text="Stock">
+                    <graphic>
+                        <SVGPath content="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z M4 7.5l8 4.5 8-4.5 M12 12v9" styleClass="nav-icon" />
                     </graphic>
                 </Hyperlink>
 
-                <Hyperlink fx:id="linkCategories" styleClass="hl-item" text="Catégories" onAction="#loadCategories"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                <Label fx:id="labelGroupeRelation" styleClass="side-label" text="RELATION CLIENT" />
+                <Hyperlink fx:id="linkClients" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadClients" styleClass="hl-item" text="Clients">
                     <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/category.png" /></image>
-                        </ImageView>
+                        <SVGPath content="M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z M2.5 20a6.5 6.5 0 0 1 13 0 M16 5a3.5 3.5 0 0 1 0 6 M18 20a6.5 6.5 0 0 0-2-4.7" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkVente" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadVente" styleClass="hl-item" text="Vente">
+                    <graphic>
+                        <SVGPath content="M9 19a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z M19 19a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkOrdonnances" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadOrdonnances" styleClass="hl-item" text="Ordonnances">
+                    <graphic>
+                        <SVGPath content="M7 3h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-3-2V5a2 2 0 0 1 2-2Z M9 8h6 M9 12h6 M9 16h4" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkFactures" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadFactures" styleClass="hl-item" text="Factures">
+                    <graphic>
+                        <SVGPath content="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z M9 7h6 M9 11h6 M9 15h4" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkVentesCommandes" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadVentesCommandes" styleClass="hl-item" text="Ventes &amp; commandes">
+                    <graphic>
+                        <SVGPath content="M8 6h11 M8 12h11 M8 18h7 M3 5l1.5 1.5L7 4 M3 11l1.5 1.5L7 10 M3 17l1.5 1.5L7 16" styleClass="nav-icon" />
                     </graphic>
                 </Hyperlink>
 
-                <Hyperlink fx:id="linkFournisseurs" styleClass="hl-item" text="Fournisseurs" onAction="#loadFournisseurs"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                <Label fx:id="labelGroupeAdmin" styleClass="side-label" text="ADMINISTRATION" />
+                <Hyperlink fx:id="linkUtilisateurs" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadUtilisateurs" styleClass="hl-item" text="Utilisateurs">
                     <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/truck.png" /></image>
-                        </ImageView>
+                        <SVGPath content="M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z M2.5 20a6.5 6.5 0 0 1 13 0 M16 5a3.5 3.5 0 0 1 0 6 M18 20a6.5 6.5 0 0 0-2-4.7" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkJournal" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadJournal" styleClass="hl-item" text="Journal d'activité">
+                    <graphic>
+                        <SVGPath content="M8 4h8a2 2 0 0 1 2 2v14H6V6a2 2 0 0 1 2-2Z M9 3h6v3H9z M9 10h6 M9 14h6 M9 18h4" styleClass="nav-icon" />
                     </graphic>
                 </Hyperlink>
 
-                <Hyperlink fx:id="linkStock" styleClass="hl-item" text="Stock" onAction="#loadStock"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
+                <Label fx:id="labelGroupeClient" styleClass="side-label" text="MON ESPACE" />
+                <Hyperlink fx:id="linkCatalogue" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadCatalogueClient" styleClass="hl-item" text="Catalogue">
                     <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/container.png" /></image>
-                        </ImageView>
+                        <SVGPath content="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7Z M7 10l7 7" styleClass="nav-icon" />
                     </graphic>
                 </Hyperlink>
+                <Hyperlink fx:id="linkMesReservations" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadMesReservations" styleClass="hl-item" text="Mes réservations">
+                    <graphic>
+                        <SVGPath content="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M16 3v4 M8 3v4 M3 10h18" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkMesAchats" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadMesAchats" styleClass="hl-item" text="Mes achats">
+                    <graphic>
+                        <SVGPath content="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z M9 7h6 M9 11h6 M9 15h4" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                <Hyperlink fx:id="linkProfilClient" contentDisplay="LEFT" graphicTextGap="10.0" maxWidth="Infinity" onAction="#loadProfilClient" styleClass="hl-item" text="Mon profil">
+                    <graphic>
+                        <SVGPath content="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M4 21a8 8 0 0 1 16 0" styleClass="nav-icon" />
+                    </graphic>
+                </Hyperlink>
+                    </VBox>
+                </content>
+            </ScrollPane>
 
-                <Hyperlink fx:id="linkClients" styleClass="hl-item" text="Clients" onAction="#loadClients"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
-                    <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/clients.png" /></image>
-                        </ImageView>
-                    </graphic>
-                </Hyperlink>
-
-                <Hyperlink fx:id="linkVente" styleClass="hl-item" text="Vente" onAction="#loadVente"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
-                    <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/sell-stock.png" /></image>
-                        </ImageView>
-                    </graphic>
-                </Hyperlink>
-
-                <Hyperlink fx:id="linkFactures" styleClass="hl-item" text="Factures" onAction="#loadFactures"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
-                    <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/invoice.png" /></image>
-                        </ImageView>
-                    </graphic>
-                </Hyperlink>
-
-                <Hyperlink fx:id="linkStatistiques" styleClass="hl-item" text="Statistiques" onAction="#loadStatistiques"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
-                    <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/statistic.png" /></image>
-                        </ImageView>
-                    </graphic>
-                </Hyperlink>
-
-                <Hyperlink fx:id="linkUtilisateurs" styleClass="hl-item" text="Utilisateurs" onAction="#loadUtilisateurs"
-                           contentDisplay="LEFT" graphicTextGap="10" maxWidth="Infinity">
-                    <graphic>
-                        <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                            <image><Image url="@../../../../pictures/user_3.png" /></image>
-                        </ImageView>
-                    </graphic>
-                </Hyperlink>
+            <VBox spacing="10.0" styleClass="sidebar-foot">
+                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="sidebar-user">
+                    <StackPane styleClass="avatar, avatar-sm">
+                        <Label fx:id="labelInitialesUtilisateur" styleClass="avatar-text" text="RP" />
+                    </StackPane>
+                    <VBox maxWidth="Infinity" spacing="1.0">
+                        <Label fx:id="labelUtilisateurConnecte" maxWidth="Infinity" styleClass="sidebar-user-name" text="..." />
+                        <Label fx:id="labelRoleUtilisateur" styleClass="sidebar-user-role" text="..." />
+                    </VBox>
+                </HBox>
+                <VBox spacing="5.0">
+                    <Label styleClass="sidebar-text-size-label" text="TAILLE DU TEXTE" />
+                    <ComboBox fx:id="selecteurTailleTexte" accessibleText="Taille du texte" maxWidth="Infinity" styleClass="selecteur-taille" />
+                </VBox>
+                <Hyperlink maxWidth="Infinity" onAction="#seDeconnecter" styleClass="logout-btn" text="Se déconnecter" />
             </VBox>
-
-            <Region VBox.vgrow="ALWAYS" />
-
-            <HBox alignment="CENTER_LEFT" spacing="0.0" styleClass="sidebar-user-box">
-                <StackPane><children>
-                    <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-                        <image><Image url="@../../../../pictures/user_2.png" /></image>
-                    </ImageView>
-                </children></StackPane>
-                <Label fx:id="labelUtilisateurConnecte" styleClass="sidebar-user-name" text="..." />
-            </HBox>
-            <Hyperlink text="Se déconnecter" onAction="#seDeconnecter" styleClass="logout-btn">
-                <VBox.margin><Insets left="15.0" top="6.0" bottom="10.0" /></VBox.margin>
-            </Hyperlink>
         </VBox>
     </left>
 
     <center>
-        <!-- SEULE zone dynamique : LayoutController y injecte chaque vue -->
-        <StackPane fx:id="contentArea" />
+        <VBox styleClass="app-main">
+            <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="topbar">
+                <VBox maxHeight="-Infinity" spacing="2.0">
+                    <Label fx:id="labelTopbarTitle" styleClass="topbar-title" text="Espace professionnel" />
+                    <Label fx:id="labelTopbarSub" styleClass="topbar-sub" text="Tawfekh Pharmacie" />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button accessibleText="Actualiser la vue" onAction="#actualiserVue" styleClass="icon-btn">
+                    <graphic>
+                        <SVGPath content="M20 11a8 8 0 0 0-14.9-4L3 10m0 0V4m0 6h6M4 13a8 8 0 0 0 14.9 4L21 14m0 0v6m0-6h-6" styleClass="topbar-glyph" />
+                    </graphic>
+                </Button>
+                <StackPane styleClass="avatar">
+                    <Label fx:id="labelAvatarTopbar" styleClass="avatar-text" text="RP" />
+                </StackPane>
+            </HBox>
+            <StackPane fx:id="contentArea" styleClass="app-content-host" VBox.vgrow="ALWAYS" />
+        </VBox>
     </center>
 </BorderPane>

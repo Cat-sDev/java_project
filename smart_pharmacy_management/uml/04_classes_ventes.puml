@@ -1,0 +1,48 @@
+@startuml
+!pragma layout elk
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam classBackgroundColor #FDFDFD
+skinparam classBorderColor #5B6B84
+skinparam classHeaderBackgroundColor #E8EEF7
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+hide methods
+package "Ventes et facturation" #F7F9FC {
+  class Vente {
+    - idVente : Integer
+    - dateVente : Date
+    - montantTotalVente : double
+    - issueCommande : boolean
+  }
+  class DetailVente {
+    - idDetailVente : Integer
+    - quantiteDetailVente : int
+    - prixUnitaire : double
+    - montantDetailVente : double
+    - ordonnanceVerifiee : boolean
+  }
+  class Facture {
+    - idFacture : Integer
+    - idVente : Integer
+    - numero : String
+    - dateFacture : Timestamp
+    - montantTotal : double
+    - editee : boolean
+    - dateEdition : Timestamp
+  }
+  class IndicateursVentes <<record>> {
+    + chiffreAffaires : double
+    + nombreVentes : int
+    + panierMoyen : double
+    + marge : double
+    + tauxMarge : double
+  }
+}
+Vente "1" *-- "1..*" DetailVente : compose >
+Vente "1" -- "0..1" Facture : facture >
+Vente --> IndicateursVentes : alimente >
+@enduml

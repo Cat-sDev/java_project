@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import application.util.LogoPilule?>
+
+<HBox fx:id="rootPane" prefHeight="1000.0" prefWidth="1480.0" styleClass="auth-root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.NouveauMotDePasseController">
+    <StackPane HBox.hgrow="ALWAYS" maxHeight="Infinity" maxWidth="Infinity" styleClass="auth-art">
+        <VBox maxHeight="Infinity" maxWidth="Infinity" spacing="0">
+            <padding>
+                <Insets bottom="48.0" left="56.0" right="56.0" top="52.0" />
+            </padding>
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="auth-brand">
+                <LogoPilule prefHeight="54.0" prefWidth="54.0" />
+                <VBox spacing="0.0">
+                    <Label styleClass="auth-brand-name" text="Tawfekh" />
+                    <Label styleClass="auth-brand-label" text="PHARMACIE" />
+                </VBox>
+            </HBox>
+            <VBox alignment="CENTER_LEFT" maxWidth="620.0" spacing="0.0" VBox.vgrow="ALWAYS">
+                <Label styleClass="auth-eyebrow" text="TAWFEKH PHARMACIE" />
+                <Label maxWidth="600.0" styleClass="auth-title" text="Nouveau mot de passe" />
+                <Label maxWidth="480.0" styleClass="auth-lead" text="Entrez le code reçu par email et définissez votre nouveau mot de passe." wrapText="true" />
+            </VBox>
+        </VBox>
+    </StackPane>
+
+    <StackPane HBox.hgrow="ALWAYS" maxHeight="Infinity" maxWidth="Infinity" styleClass="auth-side">
+        <VBox alignment="TOP_LEFT" maxHeight="-Infinity" maxWidth="450.0" spacing="0.0" styleClass="auth-form-wrap">
+            <HBox alignment="CENTER_LEFT" maxWidth="Infinity">
+                <Hyperlink fx:id="retourConnexion" onAction="#retourConnexion" styleClass="auth-back-link" text="← Retour à la connexion" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label styleClass="auth-badge" text="NOUVEAU MOT DE PASSE" />
+            </HBox>
+            <Label styleClass="auth-form-title" text="Définir votre nouveau mot de passe" />
+            <Label maxWidth="410.0" styleClass="auth-form-lead" text="Le code de réinitialisation est valable 30 minutes et ne peut être utilisé qu'une seule fois." wrapText="true" />
+            <Label fx:id="labelErreur" managed="false" styleClass="auth-error" text="" visible="false" wrapText="true" />
+            <VBox spacing="14.0" styleClass="auth-fields">
+                <VBox spacing="6.0">
+                    <Label styleClass="field-label" text="Code de réinitialisation *" />
+                    <TextField fx:id="champToken" maxWidth="Infinity" promptText="Collez le code reçu par email" styleClass="auth-input" />
+                </VBox>
+                <VBox spacing="6.0">
+                    <Label styleClass="field-label" text="Nouveau mot de passe *" />
+                    <PasswordField fx:id="champMotDePasse" maxWidth="Infinity" promptText="Au moins 8 caractères" styleClass="auth-input" />
+                </VBox>
+                <VBox spacing="6.0">
+                    <Label styleClass="field-label" text="Confirmer le mot de passe *" />
+                    <PasswordField fx:id="champConfirmation" maxWidth="Infinity" promptText="Tapez à nouveau le mot de passe" styleClass="auth-input" />
+                </VBox>
+            </VBox>
+            <Button fx:id="boutonReinitialiser" defaultButton="true" maxWidth="Infinity" styleClass="auth-submit" text="Réinitialiser le mot de passe" />
+            <VBox spacing="5.0" styleClass="auth-demo">
+                <VBox.margin>
+                    <Insets top="22.0" />
+                </VBox.margin>
+                <Label styleClass="auth-note" text="Ce code ne peut être utilisé qu'une seule fois." wrapText="true" />
+            </VBox>
+        </VBox>
+    </StackPane>
+</HBox>

@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 <VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.FournisseurController">
         <HBox alignment="CENTER_LEFT">
             <Label styleClass="page-title" text="Fournisseurs" />
@@ -14,19 +15,19 @@
             <Button fx:id="addFournisseurButton" styleClass="btn-primary" text="+ Ajouter un fournisseur" />
         </HBox>
         <HBox alignment="CENTER_LEFT" spacing="8" styleClass="search-bar">
-            <Label styleClass="input-icon" text="🔍" />
+            <SVGPath content="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z M20 20l-3.6-3.6" styleClass="input-glyph" />
             <TextField fx:id="searchField" promptText="Rechercher par nom ou ville ..." styleClass="search-field" HBox.hgrow="ALWAYS" />
         </HBox>
         <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="fournisseursTable" styleClass="data-table" VBox.vgrow="ALWAYS">
-                <columns>
-                    <TableColumn fx:id="colNomEntreprise" prefWidth="200.0" text="Nom Entreprise" />
-                    <TableColumn fx:id="colNomResponsable" prefWidth="160.0" text="Nom Responsable" />
-                    <TableColumn fx:id="colTelephone" prefWidth="120.0" text="Telephone" />
-                    <TableColumn fx:id="colAdresse" prefWidth="150.0" text="Adresse" />
-                    <TableColumn fx:id="colEmail" prefWidth="150.0" text="Email" />
-                    <TableColumn fx:id="colActions" prefWidth="120.0" text="Actions" />
-                </columns>
+            <columns>
+                <TableColumn fx:id="colNomEntreprise" prefWidth="200.0" text="Nom Entreprise" styleClass="col-texte" />
+                <TableColumn fx:id="colNomResponsable" prefWidth="160.0" text="Nom Responsable" styleClass="col-texte" />
+                <TableColumn fx:id="colTelephone" prefWidth="120.0" text="Telephone" styleClass="col-texte" />
+                <TableColumn fx:id="colAdresse" prefWidth="150.0" text="Adresse" styleClass="col-texte" />
+                <TableColumn fx:id="colEmail" prefWidth="150.0" text="Email" styleClass="col-texte" />
+                <TableColumn fx:id="colActions" prefWidth="120.0" text="Actions" styleClass="col-actions" />
+            </columns>
                 <columnResizePolicy>
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                 </columnResizePolicy>

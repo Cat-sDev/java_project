@@ -7,7 +7,9 @@ import application.model.Medicament;
 import application.model.Mouvement;
 import application.model.Stock;
 
+import java.sql.Date;
 import java.util.List;
+import java.util.Map;
 
 public class StockService {
 
@@ -72,13 +74,17 @@ public class StockService {
         return stockDAO.trouverHistoriqueMouvements(idStock);
     }
 
+    public Map<Integer, Date> trouverDernieresDatesMouvements() {
+        return stockDAO.trouverDernieresDatesMouvements();
+    }
+
     // Utile pour la colonne "Statut" du tableau de bord/stock (section 4.5, 6).
     public String niveauStock(Stock stock) {
         int quantite = stock.getQuantiteStockDisponible();
         int seuil = stock.getMedicament().getSeuilMinimalMedicament();
-        if (quantite == 0) return "🔴 Rupture";
-        if (quantite <= seuil) return "🟠 Stock faible";
-        return "🟢 Disponible";
+        if (quantite == 0) return "Rupture";
+        if (quantite <= seuil) return "Stock faible";
+        return "Disponible";
     }
 
     private void validerQuantite(int quantite) {

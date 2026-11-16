@@ -46,19 +46,40 @@ public class JournalActiviteDAOImp implements JournalActiviteDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, limite);
             try (ResultSet rs = ps.executeQuery()) {
-                List<JournalEntree> entrées = new ArrayList<>();
-                while (rs.next()) {
-                    Timestamp dateHeure = rs.getTimestamp("DATEHEURE");
-                    String utilisateur = rs.getString("PRENOM") + " " + rs.getString("NOM");
-                    entrées.add(new JournalEntree(
-                            rs.getInt("IDJOURNAL"), utilisateur,
-                            rs.getString("ACTION"),
-                            dateHeure != null ? dateHeure.toLocalDateTime() : null));
-                }
-                return entrées;
+                return lireEntrees(rs);
             }
         } catch (SQLException e) {
             throw new DAOException("Erreur lors de la lecture du journal d'activité", e);
         }
+    }
+
+    @Override
+    public List<JournalEntree> listerParUtilisateur(Integer idUtilisateur, int limite) {
+        String sql = "SELECT j.IDJOURNAL, j.ACTION, j.DATEHEURE, u.PRENOM, u.NOM " +
+                "FROM JOURNALACTIVITE j JOIN UTILISATEUR u ON u.IDUTIL = j.IDUTIL " +
+                "WHERE j.IDUTIL = ? ORDER BY j.DATEHEURE DESC, j.IDJOURNAL DESC LIMIT ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idUtilisateur);
+            ps.setInt(2, limite);
+            try (ResultSet rs = ps.executeQuery()) {
+                return lireEntrees(rs);
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la lecture du journal d'activité du client", e);
+        }
+    }
+
+    private List<JournalEntree> lireEntrees(ResultSet rs) throws SQLException {
+        List<JournalEntree> entrées = new ArrayList<>();
+        while (rs.next()) {
+            Timestamp dateHeure = rs.getTimestamp("DATEHEURE");
+            String utilisateur = rs.getString("PRENOM") + " " + rs.getString("NOM");
+            entrées.add(new JournalEntree(
+                    rs.getInt("IDJOURNAL"), utilisateur,
+                    rs.getString("ACTION"),
+                    dateHeure != null ? dateHeure.toLocalDateTime() : null));
+        }
+        return entrées;
     }
 }

@@ -18,6 +18,8 @@ import javafx.print.PrinterJob;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.VBox;
@@ -35,12 +37,22 @@ import java.util.ResourceBundle;
 
 public class FactureController implements Initializable {
 
-    // Sélection de la vente
-    @FXML private TableView<Vente> tableVentes;
-    @FXML private TableColumn<Vente, String> colVenteNumero;
-    @FXML private TableColumn<Vente, String> colVenteDate;
-    @FXML private TableColumn<Vente, String> colVenteClient;
-    @FXML private TableColumn<Vente, String> colVenteMontant;
+    // Sélection : deux listes (nouvelles / anciennes)
+    @FXML private TabPane tabPane;
+    @FXML private Tab tabNouvelles;
+    @FXML private Tab tabAnciennes;
+
+    @FXML private TableView<Vente> tableNouvelles;
+    @FXML private TableColumn<Vente, String> colNouvNumero;
+    @FXML private TableColumn<Vente, String> colNouvDate;
+    @FXML private TableColumn<Vente, String> colNouvClient;
+    @FXML private TableColumn<Vente, String> colNouvMontant;
+
+    @FXML private TableView<Vente> tableAnciennes;
+    @FXML private TableColumn<Vente, String> colAncNumero;
+    @FXML private TableColumn<Vente, String> colAncDate;
+    @FXML private TableColumn<Vente, String> colAncClient;
+    @FXML private TableColumn<Vente, String> colAncMontant;
 
     // Aperçu de la facture
     @FXML private VBox factureZone;
@@ -54,6 +66,10 @@ public class FactureController implements Initializable {
     @FXML private Label lblNomPharmacie;
     @FXML private Label lblAdressePharmacie;
     @FXML private Label lblTelephonePharmacie;
+    @FXML private Label lblSignaturePharmacien;
+    @FXML private Label lblCachetNom;
+    @FXML private Label lblCachetDate;
+    @FXML private Label lblStatutEdition;
     @FXML private TableView<LigneFacture> tableFacture;
     @FXML private TableColumn<LigneFacture, String> colMedicament;
     @FXML private TableColumn<LigneFacture, String> colQuantite;
@@ -65,44 +81,64 @@ public class FactureController implements Initializable {
     private static final String FORMAT_DATE = "dd/MM/yyyy HH:mm";
 
     private final FactureService factureService = new FactureService();
-    private final ObservableList<Vente> ventes = FXCollections.observableArrayList();
+    private final ObservableList<Vente> nouvelles = FXCollections.observableArrayList();
+    private final ObservableList<Vente> anciennes = FXCollections.observableArrayList();
 
     private FactureDetailService factureAffichee;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        configurerTableVentes();
+        configurerTableVentes(tableNouvelles, nouvelles, colNouvNumero, colNouvDate, colNouvClient, colNouvMontant,
+                "Aucune nouvelle facture.");
+        configurerTableVentes(tableAnciennes, anciennes, colAncNumero, colAncDate, colAncClient, colAncMontant,
+                "Aucune facture déjà éditée.");
         configurerTableFacture();
         chargerInformationsPharmacie();
         viderApercu();
         chargerVentes();
+
+        // Une seule sélection active à la fois, tous onglets confondus.
+        tableNouvelles.getSelectionModel().selectedItemProperty().addListener((obs, ancienne, selectionnee) -> {
+            if (selectionnee != null) {
+                tableAnciennes.getSelectionModel().clearSelection();
+                afficherFacture(selectionnee.getIdVente());
+            }
+        });
+        tableAnciennes.getSelectionModel().selectedItemProperty().addListener((obs, ancienne, selectionnee) -> {
+            if (selectionnee != null) {
+                tableNouvelles.getSelectionModel().clearSelection();
+                afficherFacture(selectionnee.getIdVente());
+            }
+        });
     }
 
-    // ---------- Sélection ----------
+    // ---------- Listes ----------
 
-    private void configurerTableVentes() {
-        colVenteNumero.setCellValueFactory(data ->
+    private void configurerTableVentes(TableView<Vente> table, ObservableList<Vente> donnees,
+                                       TableColumn<Vente, String> colNumero, TableColumn<Vente, String> colDate,
+                                       TableColumn<Vente, String> colClient, TableColumn<Vente, String> colMontant,
+                                       String messageVide) {
+        colNumero.setCellValueFactory(data ->
                 new SimpleStringProperty("VT-" + data.getValue().getIdVente()));
-        colVenteDate.setCellValueFactory(data ->
+        colDate.setCellValueFactory(data ->
                 new SimpleStringProperty(formaterDate(data.getValue().getDateVente())));
-        colVenteClient.setCellValueFactory(data -> new SimpleStringProperty(
+        colClient.setCellValueFactory(data -> new SimpleStringProperty(
                 data.getValue().getClient() != null ? data.getValue().getClient().getNomComplet() : ""));
-        colVenteMontant.setCellValueFactory(data ->
+        colMontant.setCellValueFactory(data ->
                 new SimpleStringProperty(formaterMontant(data.getValue().getMontantTotalVente())));
 
-        tableVentes.setItems(ventes);
-        tableVentes.setPlaceholder(new Label("Aucune vente enregistrée."));
-        tableVentes.getSelectionModel().selectedItemProperty()
-                .addListener((obs, ancienne, selectionnee) -> {
-                    if (selectionnee != null) afficherFacture(selectionnee.getIdVente());
-                });
+        table.setItems(donnees);
+        table.setPlaceholder(new Label(messageVide));
     }
 
     private void chargerVentes() {
         try {
-            ventes.setAll(factureService.trouverToutesLesVentes());
+            nouvelles.setAll(factureService.trouverVentesNouvelles());
+            anciennes.setAll(factureService.trouverVentesAnciennes());
+            tabNouvelles.setText("Nouvelles (" + nouvelles.size() + ")");
+            tabAnciennes.setText("Anciennes (" + anciennes.size() + ")");
         } catch (Exception e) {
-            AlertUtil.erreur("Erreur lors du chargement des ventes : " + e.getMessage());
+            AlertUtil.erreur("Erreur lors du chargement des factures : " + e.getMessage());
         }
     }
 
@@ -119,7 +155,8 @@ public class FactureController implements Initializable {
         lblNomPharmacie.setText(PharmacyConfig.getNom());
         lblAdressePharmacie.setText(PharmacyConfig.getAdresse());
         String telephone = PharmacyConfig.getTelephone();
-        lblTelephonePharmacie.setText(telephone.isBlank() ? "" : "Tel : " + telephone);
+        lblTelephonePharmacie.setText(telephone.isBlank() ? "" : "Tél : " + telephone);
+        lblCachetNom.setText(PharmacyConfig.getNom());
     }
 
     private void afficherFacture(Integer idVente) {
@@ -131,9 +168,12 @@ public class FactureController implements Initializable {
             lblNumeroFacture.setText(factureAffichee.getFacture().getNumero());
             lblFacture.setText(factureAffichee.getFacture().getNumero());
             lblDate.setText(formaterDate(factureAffichee.getFacture().getDateFacture()));
+            String pharmacien = vente.getPharmacien() != null
+                    ? vente.getPharmacien().getPrenom() + " " + vente.getPharmacien().getNom() : "";
             lblClient.setText(vente.getClient() != null ? vente.getClient().getNomComplet() : "");
-            lblPharmacien.setText(vente.getPharmacien() != null
-                    ? vente.getPharmacien().getPrenom() + " " + vente.getPharmacien().getNom() : "");
+            lblPharmacien.setText(pharmacien);
+            lblSignaturePharmacien.setText(pharmacien);
+            lblCachetDate.setText(formaterDateCourte(factureAffichee.getFacture().getDateFacture()));
             lblMontantTotal.setText(formaterMontant(vente.getMontantTotalVente()));
 
             ObservableList<LigneFacture> lignes = FXCollections.observableArrayList();
@@ -145,6 +185,10 @@ public class FactureController implements Initializable {
                         detail.getMontantDetailVente()));
             }
             tableFacture.setItems(lignes);
+
+            lblStatutEdition.setText(factureAffichee.getFacture().isEditee()
+                    ? "Déjà éditée le " + formaterDate(factureAffichee.getFacture().getDateEdition())
+                    : "Nouvelle facture : jamais imprimée ni exportée.");
 
             btnImprimer.setDisable(false);
             btnExporter.setDisable(false);
@@ -162,7 +206,10 @@ public class FactureController implements Initializable {
         lblDate.setText("");
         lblClient.setText("");
         lblPharmacien.setText("");
+        lblSignaturePharmacien.setText("");
+        lblCachetDate.setText("");
         lblMontantTotal.setText("0 F");
+        lblStatutEdition.setText("Sélectionnez une facture.");
         tableFacture.getItems().clear();
         btnImprimer.setDisable(true);
         btnExporter.setDisable(true);
@@ -173,7 +220,7 @@ public class FactureController implements Initializable {
     @FXML
     private void imprimerFacture(ActionEvent event) {
         if (factureAffichee == null) {
-            AlertUtil.erreur("Sélectionnez d'abord une vente.");
+            AlertUtil.erreur("Sélectionnez d'abord une facture.");
             return;
         }
 
@@ -196,12 +243,21 @@ public class FactureController implements Initializable {
             miseAEchelle = new Scale(facteur, facteur);
         }
 
+        boolean reussi = false;
         factureZone.getTransforms().add(miseAEchelle);
         try {
-            if (travail.printPage(factureZone)) travail.endJob();
-            else travail.cancelJob();
+            if (travail.printPage(factureZone)) {
+                reussi = travail.endJob();
+            } else {
+                travail.cancelJob();
+            }
         } finally {
             factureZone.getTransforms().remove(miseAEchelle);
+        }
+
+        // La facture ne devient "ancienne" que si l'impression a réellement abouti.
+        if (reussi) {
+            marquerEditeeEtActualiser();
         }
     }
 
@@ -210,7 +266,7 @@ public class FactureController implements Initializable {
     @FXML
     private void exporterPdf(ActionEvent event) {
         if (factureAffichee == null) {
-            AlertUtil.erreur("Sélectionnez d'abord une vente.");
+            AlertUtil.erreur("Sélectionnez d'abord une facture.");
             return;
         }
 
@@ -248,11 +304,35 @@ public class FactureController implements Initializable {
                     lblPharmacien.getText(),
                     lblMontantTotal.getText(),
                     lignes);
-
-            AlertUtil.info("Facture exportée avec succès :\n" + fichier.getAbsolutePath());
-
         } catch (IOException e) {
             AlertUtil.erreur("Impossible d'écrire le fichier PDF.\n\n" + e.getMessage());
+            return; // échec : la facture reste "nouvelle"
+        }
+
+        marquerEditeeEtActualiser();
+        AlertUtil.info("Facture exportée avec succès :\n" + fichier.getAbsolutePath());
+    }
+
+    // ---------- Passage nouvelle -> ancienne ----------
+
+    private void marquerEditeeEtActualiser() {
+        try {
+            Integer idFacture = factureAffichee.getFacture().getIdFacture();
+            Integer idVente = factureAffichee.getVente().getIdVente();
+
+            factureService.marquerEditee(idFacture);
+            chargerVentes();
+
+            // On suit la facture dans l'onglet "Anciennes" ; la sélection recharge l'aperçu
+            // (le libellé de statut est alors mis à jour).
+            tabPane.getSelectionModel().select(tabAnciennes);
+            anciennes.stream()
+                    .filter(v -> v.getIdVente().equals(idVente))
+                    .findFirst()
+                    .ifPresent(v -> tableAnciennes.getSelectionModel().select(v));
+        } catch (Exception e) {
+            AlertUtil.erreur("L'édition a réussi mais la facture n'a pas pu être marquée comme éditée : "
+                    + e.getMessage());
         }
     }
 
@@ -265,6 +345,10 @@ public class FactureController implements Initializable {
 
     private String formaterDate(java.util.Date date) {
         return date == null ? "-" : new SimpleDateFormat(FORMAT_DATE).format(date);
+    }
+
+    private String formaterDateCourte(java.util.Date date) {
+        return date == null ? "-" : new SimpleDateFormat("dd/MM/yyyy").format(date);
     }
 
     private String formaterMontant(double montant) {

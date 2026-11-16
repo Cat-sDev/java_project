@@ -4,6 +4,7 @@ import application.dao.ClientDAOImpl;
 import application.dao.impl.ClientDAO;
 import application.exception.DAOException;
 import application.model.Client;
+import application.model.Utilisateur;
 import application.util.AccessControl;
 import application.util.Permission;
 import application.util.SessionManager;
@@ -22,22 +23,61 @@ public class ClientService {
         journalActiviteService.enregistrer("Client ajouté : " + client.getPrenom() + " " + client.getNom());
     }
 
-    public void modifier(Client client) {
+    public Client trouverParTelephone(String telephone) {
         AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
+        String numero = normaliserTelephone(telephone);
+        if (numero.isBlank()) {
+            return null;
+        }
+        return clientDAO.trouverParTelephone(numero);
+    }
+
+    public Client ajouterClientComptoir(Client client) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
+        if (client == null) {
+            throw new DAOException("Client invalide.");
+        }
+
+        String numero = normaliserTelephone(client.getTelephone());
+        client.setTelephone(numero);
+        client.setEmail(null);
+        client.setMotDePasse(null);
+        client.setAdresse(null);
+        validerClient(client);
+
+        if (clientDAO.trouverParTelephone(numero) != null) {
+            throw new DAOException("Un client avec ce numéro de téléphone existe déjà.");
+        }
+
+        clientDAO.ajouter(client);
+        journalActiviteService.enregistrer("Client comptoir ajouté : "
+                + client.getPrenom() + " " + client.getNom());
+        return client;
+    }
+
+    public void modifier(Client client) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.MODIFIER_CLIENT);
         validerClient(client);
         if (client.getIdClient() == null) {
             throw new DAOException("Impossible de modifier un client sans id.");
+        }
+        if ((client.getEmail() == null || client.getEmail().isBlank())
+                && client.getMotDePasse() != null && !client.getMotDePasse().isBlank()) {
+            throw new DAOException("L'email est obligatoire pour un compte client.");
         }
         clientDAO.modifier(client);
         journalActiviteService.enregistrer("Client modifié : " + client.getPrenom() + " " + client.getNom());
     }
 
-    public void supprimer(Integer idClient) {
-        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
+    public void modifierSuspensionClient(Integer idClient, boolean suspendu) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_UTILISATEURS);
         Client client = clientDAO.trouverParId(idClient);
-        clientDAO.supprimer(idClient);
-        journalActiviteService.enregistrer("Client supprimé : "
-                + (client != null ? client.getPrenom() + " " + client.getNom() : "#" + idClient));
+        if (client == null) {
+            throw new DAOException("Client introuvable.");
+        }
+        clientDAO.modifierSuspension(idClient, suspendu);
+        journalActiviteService.enregistrer("Compte client " + (suspendu ? "suspendu" : "réactivé")
+                + " : " + client.getPrenom() + " " + client.getNom());
     }
 
     public Client trouverParId(Integer idClient) {
@@ -53,6 +93,56 @@ public class ClientService {
     public List<Client> rechercherParNom(String motCle) {
         AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
         return clientDAO.rechercherParNom(motCle);
+    }
+
+    public List<Client> rechercherClients(String motCle) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
+        return clientDAO.rechercherClients(motCle);
+    }
+
+    public Client trouverMonProfil() {
+        Client client = clientConnecte();
+        AccessControl.exiger(client, Permission.GERER_PROFIL);
+        Client profil = clientDAO.trouverParId(client.getIdClient());
+        if (profil == null) {
+            throw new DAOException("Profil client introuvable.");
+        }
+        return profil;
+    }
+
+    public void modifierMonProfil(Client client) {
+        Client connecte = clientConnecte();
+        AccessControl.exiger(connecte, Permission.GERER_PROFIL);
+        if (client == null || client.getIdClient() == null
+                || !connecte.getIdClient().equals(client.getIdClient())) {
+            throw new DAOException("Vous ne pouvez modifier que votre propre profil.");
+        }
+        validerClient(client);
+        if (client.getEmail() == null || client.getEmail().isBlank()) {
+            throw new DAOException("L'email est obligatoire.");
+        }
+
+        client.setIdUser(connecte.getIdUser());
+        clientDAO.modifier(client);
+
+        connecte.setPrenom(client.getPrenom());
+        connecte.setNom(client.getNom());
+        connecte.setEmail(client.getEmail());
+        connecte.setTelephone(client.getTelephone());
+        connecte.setAdresse(client.getAdresse());
+        journalActiviteService.enregistrer("Profil client modifié");
+    }
+
+    private Client clientConnecte() {
+        Utilisateur utilisateur = SessionManager.getUtilisateurConnecte();
+        if (!(utilisateur instanceof Client client)) {
+            throw new DAOException("Cette action est réservée aux clients connectés.");
+        }
+        return client;
+    }
+
+    private String normaliserTelephone(String telephone) {
+        return telephone == null ? "" : telephone.replaceAll("[\\s.()-]", "");
     }
 
     private void validerClient(Client client) {

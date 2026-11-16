@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecaseBackgroundColor #F2F6FC
+skinparam usecaseBorderColor #31456A
+skinparam packageStyle rectangle
+left to right direction
+
+actor "Visiteur" as V
+rectangle "Espace public" {
+  usecase "UC-01\nConsulter le catalogue public" as UC01
+  usecase "UC-02\nRechercher un médicament" as UC02
+  usecase "UC-03\nCréer un compte client" as UC03
+  usecase "UC-04\nSe connecter" as UC04
+  usecase "UC-05\nRéinitialiser le mot de passe" as UC05
+}
+V --> UC01
+V --> UC02
+V --> UC03
+V --> UC04
+V --> UC05
+@enduml

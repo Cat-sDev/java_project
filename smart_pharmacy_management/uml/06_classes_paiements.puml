@@ -1,0 +1,54 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam classBackgroundColor #FDFDFD
+skinparam classBorderColor #5B6B84
+skinparam classHeaderBackgroundColor #E8EEF7
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+hide methods
+
+package "Paiements et facture de commande" #F7F9FC {
+  class Paiement {
+    - idPaiement : Integer
+    - idLot : Integer
+    - idClient : Integer
+    - numeroFacture : String
+    - montant : double
+    - moyen : String
+    - statut : String
+    - reference : String
+    - dateCreation : Timestamp
+    - dateExpiration : Timestamp
+    - dateConfirmation : Timestamp
+    - idPharmacien : Integer
+    - idVente : Integer
+  }
+  class FactureCommande <<record>> {
+    + idLot : Integer
+    + numero : String
+    + date : Timestamp
+    + client : String
+    + pharmacien : String
+    + montantTotal : double
+    + partielle : boolean
+    + payee : boolean
+    + moyenPaiement : String
+    + noteLigne1 : String
+    + noteLigne2 : String
+  }
+  class Ligne <<record>> {
+    + medicament : String
+    + quantite : int
+    + prixUnitaire : double
+    + montant : double
+  }
+}
+Paiement "0..1" -- "1" FactureCommande : justifie >
+FactureCommande "1" *-- "1..*" Ligne : détaille >
+@enduml

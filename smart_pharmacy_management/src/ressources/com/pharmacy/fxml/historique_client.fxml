@@ -1,39 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox spacing="15" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.ClientHistoriqueController">
-    <Label fx:id="titre" styleClass="page-title" text="Historique d'achats" />
+    <Label fx:id="titre" styleClass="page-title" text="Activité du client" />
+<!--    <Label styleClass="page-subtitle" text="Achats et actions enregistrées pour ce client, du plus récent au plus ancien." />-->
 
-    <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
-        <TableView fx:id="tableAchats" styleClass="data-table" VBox.vgrow="ALWAYS">
-            <columns>
-                <TableColumn fx:id="colNumero" prefWidth="130.0" text="N° de vente" />
-                <TableColumn fx:id="colDate" prefWidth="160.0" text="Date" />
-                <TableColumn fx:id="colMontant" prefWidth="130.0" text="Montant" />
-                <TableColumn fx:id="colPharmacien" prefWidth="200.0" text="Pharmacien" />
-            </columns>
-            <columnResizePolicy>
-                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-            </columnResizePolicy>
-        </TableView>
-    </VBox>
+    <TabPane fx:id="tabPaneActivite" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab fx:id="ongletAchats" text="Achats">
+            <VBox spacing="10" styleClass="main-content">
+                <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
+                    <TableView fx:id="tableAchats" styleClass="data-table" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colNumero" prefWidth="130.0" text="N° de vente" styleClass="col-texte" />
+                            <TableColumn fx:id="colDate" prefWidth="160.0" text="Date" styleClass="col-texte" />
+                            <TableColumn fx:id="colMontant" prefWidth="130.0" text="Montant" styleClass="col-nombre" />
+                            <TableColumn fx:id="colPharmacien" prefWidth="200.0" text="Pharmacien" styleClass="col-texte" />
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
 
-    <Label fx:id="labelDetail" text="Sélectionnez un achat pour voir son détail." />
+                <Label fx:id="labelDetail" styleClass="hint-label" text="Sélectionnez un achat pour voir son détail." />
 
-    <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
-        <TableView fx:id="tableLignes" styleClass="data-table" VBox.vgrow="ALWAYS">
-            <columns>
-                <TableColumn fx:id="colLigneMedicament" prefWidth="250.0" text="Médicament" />
-                <TableColumn fx:id="colLigneQuantite" prefWidth="90.0" text="Quantité" />
-                <TableColumn fx:id="colLignePrix" prefWidth="130.0" text="Prix unitaire" />
-                <TableColumn fx:id="colLigneMontant" prefWidth="130.0" text="Montant" />
-            </columns>
-            <columnResizePolicy>
-                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-            </columnResizePolicy>
-        </TableView>
-    </VBox>
+                <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
+                    <TableView fx:id="tableLignes" styleClass="data-table" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colLigneMedicament" prefWidth="250.0" text="Médicament" styleClass="col-texte" />
+                            <TableColumn fx:id="colLigneQuantite" prefWidth="90.0" text="Quantité" styleClass="col-nombre" />
+                            <TableColumn fx:id="colLignePrix" prefWidth="130.0" text="Prix unitaire" styleClass="col-nombre" />
+                            <TableColumn fx:id="colLigneMontant" prefWidth="130.0" text="Montant" styleClass="col-nombre" />
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </Tab>
+
+        <Tab fx:id="ongletJournal" text="Journal d'activité">
+            <VBox spacing="10" styleClass="main-content">
+<!--                <Label styleClass="hint-label" text="Actions tracées lors des connexions et opérations de ce client." wrapText="true" />-->
+                <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
+                    <TableView fx:id="tableJournalClient" styleClass="data-table" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colJournalDate" prefWidth="170.0" text="Date et heure" styleClass="col-texte" />
+                            <TableColumn fx:id="colJournalAction" prefWidth="520.0" text="Action" styleClass="col-texte" />
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </Tab>
+    </TabPane>
 </VBox>

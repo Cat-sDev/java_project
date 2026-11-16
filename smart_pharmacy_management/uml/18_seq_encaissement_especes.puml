@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #31456A
+  ActorBorderColor #31456A
+  LifeLineBorderColor #8C9BB3
+  ParticipantBackgroundColor #F2F6FC
+  ParticipantBorderColor #31456A
+  GroupBackgroundColor #F7F9FC
+  GroupBorderColor #8C9BB3
+}
+autonumber
+
+actor "Pharmacien" as P
+participant "VentesCommandesView" as V
+participant "PaiementService" as S
+participant "AccessControl" as AC
+participant "PaiementDAO" as D
+participant "FactureCommandeService" as FS
+P -> V : sélectionner une commande\nà encaisser
+V -> S : confirmerEspeces(idLot, pharmacien)
+S -> AC : exiger(ENCAISSER_PAIEMENT)
+AC --> S : autorisé
+S -> D : charger le paiement du lot
+D --> S : paiement EN_ATTENTE\nou absent
+alt commande déjà payée
+  S --> V : refus
+else paiement en espèces
+  S -> D : statut CONFIRME\net identifiant du pharmacien
+  D --> S : paiement confirmé
+  S -> FS : préparer la facture\nacquittée
+  FS --> S : FAC-R-xxxxx
+  S --> V : encaissement enregistré
+  V --> P : reçu affiché
+end
+@enduml

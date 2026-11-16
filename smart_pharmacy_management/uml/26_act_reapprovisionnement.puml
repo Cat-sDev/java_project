@@ -1,0 +1,41 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F2F6FC
+  BorderColor #31456A
+  ArrowColor #31456A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #8C6D1F
+}
+skinparam partition {
+  BorderColor #8C9BB3
+  BackgroundColor #FBFCFE
+}
+
+start
+:choisir un médicament;
+:choisir le type d'opération;
+if (entrée de stock ?) then (oui)
+  :saisir la quantité reçue;
+  :augmenter le stock;
+else (non)
+  if (sortie pour péremption ?) then (oui)
+    :solder le stock restant;
+  else (non)
+    :saisir la quantité sortie;
+    :diminuer le stock;
+  endif
+endif
+if (quantité strictement positive ?) then (oui)
+  :enregistrer le mouvement;
+  :recalculer les alertes;
+  :journaliser l'opération;
+else (non)
+  :refuser RG-16;
+endif
+stop
+@enduml

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="15" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.ProfilClientController">
+
+    <HBox alignment="CENTER_LEFT">
+        <Label styleClass="page-title" text="Mon profil" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button onAction="#reinitialiser" styleClass="btn-secondary" text="Réinitialiser" />
+    </HBox>
+
+    <Label styleClass="hint-label" text="Mettez à jour vos informations personnelles. Votre email sert d'identifiant de connexion." />
+
+    <VBox spacing="18" styleClass="panel-card" maxWidth="760">
+        <HBox spacing="20">
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label styleClass="field-label" text="Prénom" />
+                <TextField fx:id="champPrenom" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label styleClass="field-label" text="Nom" />
+                <TextField fx:id="champNom" styleClass="input-control" />
+            </VBox>
+        </HBox>
+
+        <HBox spacing="20">
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label styleClass="field-label" text="Email" />
+                <TextField fx:id="champEmail" styleClass="input-control" />
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label styleClass="field-label" text="Téléphone" />
+                <TextField fx:id="champTelephone" styleClass="input-control" />
+            </VBox>
+        </HBox>
+
+        <VBox spacing="6">
+            <Label styleClass="field-label" text="Adresse" />
+            <TextField fx:id="champAdresse" styleClass="input-control" />
+        </VBox>
+
+        <Label fx:id="labelErreur" styleClass="error-label" wrapText="true" />
+
+        <HBox alignment="CENTER_RIGHT">
+            <Button onAction="#enregistrer" styleClass="btn-primary" text="Enregistrer les modifications" />
+        </HBox>
+    </VBox>
+</VBox>

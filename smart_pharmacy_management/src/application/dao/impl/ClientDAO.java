@@ -10,11 +10,15 @@ public interface ClientDAO {
 
     void modifier(Client client);
 
-    void supprimer(Integer idClient);
+    void modifierSuspension(Integer idClient, boolean suspendu);
 
     Client trouverParId(Integer idClient);
+
+    Client trouverParTelephone(String telephone);
 
     List<Client> trouverTous();
 
     List<Client> rechercherParNom(String motCle);
+
+    List<Client> rechercherClients(String motCle);
 }

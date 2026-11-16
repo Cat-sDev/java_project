@@ -1,8 +1,6 @@
 @import "style.css";
 
-/* Styles propres à la page Fournisseurs */
-
 .input-icon {
-    -fx-font-size: 13px;
-    -fx-text-fill: #9ca3af;
+    -fx-font-size: 0.929em;
+    -fx-text-fill: -fx-muted-light;
 }

@@ -4,6 +4,7 @@ public class Client extends Utilisateur {
 
     private Integer idClient;   // clé propre à CLIENT (IDCL) — Integer, cohérent avec le pattern
     private String adresse;
+    private boolean suspendu;
 
     public Client() {}
 
@@ -23,6 +24,8 @@ public class Client extends Utilisateur {
     public void setIdClient(Integer idClient) { this.idClient = idClient; }
     public String getAdresse() { return adresse; }
     public void setAdresse(String adresse) { this.adresse = adresse; }
+    public boolean isSuspendu() { return suspendu; }
+    public void setSuspendu(boolean suspendu) { this.suspendu = suspendu; }
 
     public String getNomComplet() {
         return (getPrenom() == null ? "" : getPrenom()) + " " + (getNom() == null ? "" : getNom());

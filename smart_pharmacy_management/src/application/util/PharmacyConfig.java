@@ -1,5 +1,9 @@
 package application.util;
 
+import application.model.Reservation;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
@@ -23,7 +27,7 @@ public final class PharmacyConfig {
         } catch (IOException e) {
             // Pas bloquant : l'en-tête de facture restera vide plutôt que planter l'appli.
         }
-        nom = props.getProperty("pharmacie.nom", "Pharmacie");
+        nom = props.getProperty("pharmacie.nom", "Tawfekh Pharmacie");
         adresse = props.getProperty("pharmacie.adresse", "");
         telephone = props.getProperty("pharmacie.telephone", "");
     }

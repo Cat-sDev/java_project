@@ -1,0 +1,29 @@
+CREATE TABLE LOTRESERVATION
+(
+   IDLOT                int not null AUTO_INCREMENT,
+   IDCL                 int not null,
+   DATERES              timestamp not null default current_timestamp,
+   primary key (IDLOT),
+   constraint FK_LOT_CLIENT foreign key (IDCL) references CLIENT (IDCL)
+      on delete restrict on update restrict
+);
+
+INSERT INTO LOTRESERVATION (IDLOT, IDCL, DATERES)
+SELECT MIN(IDRES), IDCL, COALESCE(MIN(DATERES), CURRENT_TIMESTAMP)
+FROM RESERVATION
+GROUP BY IDCL, DATERES, IDORD;
+
+ALTER TABLE RESERVATION ADD COLUMN IDLOT int null AFTER IDRES;
+
+UPDATE RESERVATION r
+JOIN (
+   SELECT MIN(IDRES) AS IDLOT, IDCL, DATERES, IDORD
+   FROM RESERVATION
+   GROUP BY IDCL, DATERES, IDORD
+) g ON r.IDCL = g.IDCL AND r.DATERES <=> g.DATERES AND r.IDORD <=> g.IDORD
+SET r.IDLOT = g.IDLOT;
+
+ALTER TABLE RESERVATION MODIFY IDLOT int not null;
+
+ALTER TABLE RESERVATION ADD CONSTRAINT FK_RES_LOT foreign key (IDLOT)
+   references LOTRESERVATION (IDLOT) on delete restrict on update restrict;

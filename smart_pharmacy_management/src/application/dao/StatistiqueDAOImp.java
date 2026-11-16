@@ -3,7 +3,10 @@ package application.dao;
 import application.dao.impl.StatistiqueDAO;
 import application.exception.DAOException;
 import application.model.CategorieVente;
+import application.model.LigneStock;
 import application.model.ProduitVendu;
+import application.model.RepartitionVente;
+import application.model.ResumeVentes;
 import application.model.VenteJournaliere;
 import application.util.DatabaseConnection;
 
@@ -68,17 +71,34 @@ public class StatistiqueDAOImp implements StatistiqueDAO {
     }
 
     @Override
+    public int nombreClientsAcheteurs() {
+        String sql = "SELECT COUNT(DISTINCT IDCL) FROM VENTE";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors du comptage des clients acheteurs", e);
+        }
+    }
+
+    @Override
     public List<VenteJournaliere> ventesParJour(int nombreJours) {
+        LocalDate finExcl = LocalDate.now().plusDays(1);
+        return ventesParJour(finExcl.minusDays(nombreJours), finExcl);
+    }
+
+    @Override
+    public List<VenteJournaliere> ventesParJour(LocalDate debut, LocalDate finExcl) {
         String sql = "SELECT DATE(DATEVENTE) AS JOUR, COUNT(*) AS NBVENTES, " +
                 "COALESCE(SUM(MONTANTTOTAL), 0) AS CA " +
                 "FROM VENTE WHERE DATEVENTE >= ? AND DATEVENTE < ? " +
                 "GROUP BY DATE(DATEVENTE) ORDER BY JOUR";
 
-        LocalDate debut = LocalDate.now().minusDays(nombreJours - 1L);
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setTimestamp(1, Timestamp.valueOf(debut.atStartOfDay()));
-            ps.setTimestamp(2, Timestamp.valueOf(LocalDate.now().plusDays(1).atStartOfDay()));
+            ps.setTimestamp(2, Timestamp.valueOf(finExcl.atStartOfDay()));
 
             List<VenteJournaliere> resultats = new ArrayList<>();
             try (ResultSet rs = ps.executeQuery()) {
@@ -93,7 +113,84 @@ public class StatistiqueDAOImp implements StatistiqueDAO {
             }
             return resultats;
         } catch (SQLException e) {
-            throw new DAOException("Erreur lors du chargement de l'évolution des ventes sur " + nombreJours + " jour(s)", e);
+            throw new DAOException("Erreur lors du chargement de l'évolution des ventes sur [" + debut + ", " + finExcl + ")", e);
+        }
+    }
+
+    @Override
+    public ResumeVentes resumeVentes(LocalDate debut, LocalDate finExcl) {
+        String sql = "SELECT COUNT(*) AS NBVENTES, " +
+                "COALESCE(SUM(v.MONTANTTOTAL), 0) AS CA, " +
+                "COALESCE(SUM(c.COUT), 0) AS COUT " +
+                "FROM VENTE v " +
+                "LEFT JOIN (SELECT d.IDVENT, SUM(d.QUANTITE * m.PRIXACHAT) AS COUT " +
+                "           FROM DETAILVENTE d " +
+                "           JOIN MEDICAMENT m ON m.IDMED = d.IDMED " +
+                "           GROUP BY d.IDVENT) c ON c.IDVENT = v.IDVENT " +
+                "WHERE v.DATEVENTE >= ? AND v.DATEVENTE < ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setTimestamp(1, Timestamp.valueOf(debut.atStartOfDay()));
+            ps.setTimestamp(2, Timestamp.valueOf(finExcl.atStartOfDay()));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new ResumeVentes(
+                            rs.getDouble("CA"), rs.getInt("NBVENTES"), rs.getDouble("COUT"));
+                }
+                return new ResumeVentes(0d, 0, 0d);
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors du calcul des indicateurs de vente sur [" + debut + ", " + finExcl + ")", e);
+        }
+    }
+
+    @Override
+    public List<RepartitionVente> ventesParHeure(LocalDate debut, LocalDate finExcl) {
+        String sql = "SELECT HOUR(DATEVENTE) AS CRENEAU, COUNT(*) AS NBVENTES, " +
+                "COALESCE(SUM(MONTANTTOTAL), 0) AS CA " +
+                "FROM VENTE WHERE DATEVENTE >= ? AND DATEVENTE < ? " +
+                "GROUP BY HOUR(DATEVENTE) ORDER BY CRENEAU";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setTimestamp(1, Timestamp.valueOf(debut.atStartOfDay()));
+            ps.setTimestamp(2, Timestamp.valueOf(finExcl.atStartOfDay()));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<RepartitionVente> resultats = new ArrayList<>();
+                while (rs.next()) {
+                    int heure = rs.getInt("CRENEAU");
+                    resultats.add(new RepartitionVente(
+                            heure, String.format("%02dh", heure),
+                            rs.getInt("NBVENTES"), rs.getDouble("CA")));
+                }
+                return resultats;
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors du calcul des ventes par heure sur [" + debut + ", " + finExcl + ")", e);
+        }
+    }
+
+    @Override
+    public List<RepartitionVente> ventesParJourSemaine(LocalDate debut, LocalDate finExcl) {
+        String sql = "SELECT WEEKDAY(DATEVENTE) AS JOUR, COUNT(*) AS NBVENTES, " +
+                "COALESCE(SUM(MONTANTTOTAL), 0) AS CA " +
+                "FROM VENTE WHERE DATEVENTE >= ? AND DATEVENTE < ? " +
+                "GROUP BY WEEKDAY(DATEVENTE) ORDER BY JOUR";
+        String[] jours = {"Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"};
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setTimestamp(1, Timestamp.valueOf(debut.atStartOfDay()));
+            ps.setTimestamp(2, Timestamp.valueOf(finExcl.atStartOfDay()));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<RepartitionVente> resultats = new ArrayList<>();
+                while (rs.next()) {
+                    int jour = rs.getInt("JOUR");
+                    resultats.add(new RepartitionVente(
+                            jour, jours[jour], rs.getInt("NBVENTES"), rs.getDouble("CA")));
+                }
+                return resultats;
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors du calcul des ventes par jour de la semaine sur [" + debut + ", " + finExcl + ")", e);
         }
     }
 
@@ -187,6 +284,32 @@ public class StatistiqueDAOImp implements StatistiqueDAO {
             }
         } catch (SQLException e) {
             throw new DAOException("Erreur lors du calcul des ventes par catégorie", e);
+        }
+    }
+
+    @Override
+    public List<LigneStock> listerStock() {
+        String sql = "SELECT m.NOM, s.QUANTIEDISPONIBLE, m.SEUILMINIMAL, " +
+                "m.DATEEXPIRATION, m.PRIXACHAT, m.PRIXVENTE " +
+                "FROM STOCK s JOIN MEDICAMENT m ON m.IDMED = s.IDMED " +
+                "ORDER BY m.NOM";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            List<LigneStock> resultats = new ArrayList<>();
+            while (rs.next()) {
+                java.sql.Date expiration = rs.getDate("DATEEXPIRATION");
+                resultats.add(new LigneStock(
+                        rs.getString("NOM"),
+                        rs.getInt("QUANTIEDISPONIBLE"),
+                        rs.getInt("SEUILMINIMAL"),
+                        expiration == null ? null : expiration.toLocalDate(),
+                        rs.getDouble("PRIXACHAT"),
+                        rs.getDouble("PRIXVENTE")));
+            }
+            return resultats;
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors du chargement du stock pour les statistiques", e);
         }
     }
 

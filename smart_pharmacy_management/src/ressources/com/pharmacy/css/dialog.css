@@ -1,0 +1,143 @@
+@import "style.css";
+
+.dialog-pane {
+    -fx-background-color: -fx-surface;
+    -fx-font-family: "Noto Sans";
+    -fx-font-size: 0.893em;
+}
+
+.dialog-pane > *.label.content {
+    -fx-text-fill: -fx-ink-soft;
+    -fx-font-size: 0.893em;
+    -fx-padding: 24 26 20 14;
+}
+
+.dialog-pane:no-header .graphic-container {
+    -fx-padding: 22 4 22 24;
+    -fx-alignment: center;
+}
+
+.dialog-pane .button-bar .container {
+    -fx-background-color: -fx-slate-50;
+    -fx-padding: 12 20 12 20;
+    -fx-border-color: -fx-line transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.dialog-pane .button-bar .button {
+    -fx-background-color: -fx-surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+    -fx-border-color: -fx-line;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+    -fx-text-fill: -fx-slate-600;
+    -fx-font-size: 0.821em;
+    -fx-font-weight: bold;
+    -fx-padding: 8 20 8 20;
+    -fx-min-width: 84;
+    -fx-min-height: 38;
+    -fx-cursor: hand;
+    -fx-effect: none;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.dialog-pane .button-bar .button:hover {
+    -fx-background-color: -fx-slate-100;
+    -fx-border-color: -fx-slate-300;
+}
+
+.dialog-pane .button-bar .button:focused {
+    -fx-effect: dropshadow(gaussian, -fx-focus-ring, 10, 0.18, 0, 0);
+}
+
+.dialog-pane .button-bar .button.bouton-principal {
+    -fx-background-color: linear-gradient(to right, -fx-green-600, -fx-green-700);
+    -fx-border-color: transparent;
+    -fx-text-fill: -fx-surface;
+    -fx-effect: dropshadow(gaussian, -fx-focus-ring, 12, 0, 0, 4);
+}
+
+.dialog-pane .button-bar .button.bouton-principal:hover {
+    -fx-background-color: linear-gradient(to right, -fx-green-700, -fx-green-800);
+}
+
+.dialog-pane .button-bar .button.bouton-danger {
+    -fx-background-color: -fx-red-25;
+    -fx-border-color: -fx-red-line;
+    -fx-text-fill: -fx-red-dark;
+}
+
+.dialog-pane .button-bar .button.bouton-danger:hover {
+    -fx-background-color: -fx-red-soft;
+    -fx-border-color: -fx-red-300;
+}
+
+.dialog-icone {
+    -fx-min-width: 44;
+    -fx-min-height: 44;
+    -fx-max-width: 44;
+    -fx-max-height: 44;
+    -fx-background-radius: 999;
+    -fx-alignment: center;
+}
+
+.dialog-icone-info {
+    -fx-background-color: -fx-blue;
+}
+
+.dialog-icone-erreur {
+    -fx-background-color: -fx-red;
+}
+
+.dialog-icone-avertissement {
+    -fx-background-color: -fx-orange;
+}
+
+.dialog-icone-question {
+    -fx-background-color: -fx-green-600;
+}
+
+.dialog-icone-glyph {
+    -fx-fill: transparent;
+    -fx-stroke: -fx-surface;
+    -fx-stroke-width: 2;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-scale-x: 0.78;
+    -fx-scale-y: 0.78;
+}
+
+.dialog-contenu {
+    -fx-background-color: -fx-surface;
+    -fx-padding: 4;
+    -fx-spacing: 8;
+}
+
+.dialog-champ-label {
+    -fx-font-size: 0.821em;
+    -fx-text-fill: -fx-slate-600;
+}
+
+.dialog-soustitre {
+    -fx-font-size: 1em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-ink;
+}
+
+.toast {
+    -fx-background-color: -fx-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -fx-green-500;
+    -fx-border-width: 0 0 0 4;
+    -fx-border-radius: 12;
+    -fx-padding: 13 18 13 16;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-lg, 18, 0, 0, 7);
+}
+
+.toast-texte {
+    -fx-text-fill: -fx-ink;
+    -fx-font-size: 0.857em;
+    -fx-font-weight: bold;
+}

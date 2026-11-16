@@ -28,7 +28,11 @@ public class ClientDAOImpl implements ClientDAO {
                     ps.setString(2, client.getNom());
                     ps.setString(3, client.getEmail());
                     ps.setString(4, client.getTelephone());
-                    ps.setString(5, PasswordUtil.hacher(client.getMotDePasse())); // TODO: hacher le mot de passe avant d'arriver ici
+                    if (client.getMotDePasse() == null || client.getMotDePasse().isBlank()) {
+                        ps.setNull(5, Types.VARCHAR);
+                    } else {
+                        ps.setString(5, PasswordUtil.hacher(client.getMotDePasse()));
+                    }
                     ps.executeUpdate();
 
                     try (ResultSet keys = ps.getGeneratedKeys()) {
@@ -95,55 +99,24 @@ public class ClientDAOImpl implements ClientDAO {
     }
 
     @Override
-    public void supprimer(Integer idClient) {
-        // Ordre important : on supprime CLIENT avant UTILISATEUR à cause de FK_HERITAGE_3
-        // (contrainte "on delete restrict" dans database.sql : impossible de supprimer
-        // un UTILISATEUR tant qu'une ligne CLIENT le référence).
-        String selectIdUtil = "SELECT IDUTIL FROM CLIENT WHERE IDCL=?";
-        String sqlClient = "DELETE FROM CLIENT WHERE IDCL=?";
-        String sqlUtilisateur = "DELETE FROM UTILISATEUR WHERE IDUTIL=?";
+    public void modifierSuspension(Integer idClient, boolean suspendu) {
+        String sql = "UPDATE CLIENT SET SUSPENDU = ? WHERE IDCL = ?";
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                int idUtil;
-                try (PreparedStatement ps = conn.prepareStatement(selectIdUtil)) {
-                    ps.setInt(1, idClient);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) {
-                            throw new DAOException("Aucun client trouvé avec l'id " + idClient);
-                        }
-                        idUtil = rs.getInt("IDUTIL");
-                    }
-                }
-                try (PreparedStatement ps = conn.prepareStatement(sqlClient)) {
-                    ps.setInt(1, idClient);
-                    ps.executeUpdate();
-                }
-                try (PreparedStatement ps = conn.prepareStatement(sqlUtilisateur)) {
-                    ps.setInt(1, idUtil);
-                    ps.executeUpdate();
-                }
-                conn.commit();
-            } catch (SQLIntegrityConstraintViolationException e) {
-                conn.rollback();
-                // Se déclenche si le client a des ventes (FK_EFFECTUE, on delete restrict) :
-                // cahier des charges section 10, "les informations supprimées doivent être
-                // contrôlées afin d'éviter les incohérences dans la base de données".
-                throw new DAOException(
-                        "Impossible de supprimer ce client : il possède un historique de ventes.", e);
-            } catch (SQLException e) {
-                conn.rollback();
-                throw new DAOException("Erreur lors de la suppression du client", e);
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBoolean(1, suspendu);
+            ps.setInt(2, idClient);
+            if (ps.executeUpdate() == 0) {
+                throw new DAOException("Client introuvable.");
             }
         } catch (SQLException e) {
-            throw new DAOException("Erreur de connexion lors de la suppression du client", e);
+            throw new DAOException("Erreur lors de la modification de la suspension du client", e);
         }
     }
 
     @Override
     public Client trouverParId(Integer idClient) {
-        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, c.IDCL, c.ADRESSE " +
+        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, c.IDCL, c.ADRESSE, c.SUSPENDU " +
                 "FROM CLIENT c JOIN UTILISATEUR u ON c.IDUTIL = u.IDUTIL WHERE c.IDCL = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
@@ -158,8 +131,26 @@ public class ClientDAOImpl implements ClientDAO {
     }
 
     @Override
+    public Client trouverParTelephone(String telephone) {
+        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, c.IDCL, c.ADRESSE, c.SUSPENDU " +
+                "FROM CLIENT c JOIN UTILISATEUR u ON c.IDUTIL = u.IDUTIL " +
+                "WHERE REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(u.TELEPHONE, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') = ? " +
+                "LIMIT 1";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, telephone);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapResultSetToClient(rs) : null;
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la recherche du client par téléphone", e);
+        }
+    }
+
+    @Override
     public List<Client> trouverTous() {
-        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, c.IDCL, c.ADRESSE " +
+        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, c.IDCL, c.ADRESSE, c.SUSPENDU " +
                 "FROM CLIENT c JOIN UTILISATEUR u ON c.IDUTIL = u.IDUTIL";
 
         List<Client> clients = new ArrayList<>();
@@ -177,7 +168,7 @@ public class ClientDAOImpl implements ClientDAO {
 
     @Override
     public List<Client> rechercherParNom(String motCle) {
-        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, c.IDCL, c.ADRESSE " +
+        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, c.IDCL, c.ADRESSE, c.SUSPENDU " +
                 "FROM CLIENT c JOIN UTILISATEUR u ON c.IDUTIL = u.IDUTIL " +
                 "WHERE u.NOM LIKE ? OR u.PRENOM LIKE ?";
 
@@ -198,6 +189,49 @@ public class ClientDAOImpl implements ClientDAO {
         return clients;
     }
 
+    @Override
+    public List<Client> rechercherClients(String motCle) {
+        String recherche = motCle == null ? "" : motCle.trim();
+        String pattern = "%" + echapperLike(recherche) + "%";
+        String patternTelephone = "%" + echapperLike(normaliserTelephone(recherche)) + "%";
+        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, c.IDCL, c.ADRESSE, c.SUSPENDU " +
+                "FROM CLIENT c JOIN UTILISATEUR u ON c.IDUTIL = u.IDUTIL " +
+                "WHERE u.NOM LIKE ? ESCAPE '!' " +
+                "OR u.PRENOM LIKE ? ESCAPE '!' " +
+                "OR CONCAT(u.PRENOM, ' ', u.NOM) LIKE ? ESCAPE '!' " +
+                "OR CONCAT(u.NOM, ' ', u.PRENOM) LIKE ? ESCAPE '!' " +
+                "OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(u.TELEPHONE, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') LIKE ? ESCAPE '!' " +
+                "OR u.EMAIL LIKE ? ESCAPE '!' " +
+                "ORDER BY u.NOM, u.PRENOM LIMIT 20";
+
+        List<Client> clients = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, pattern);
+            ps.setString(2, pattern);
+            ps.setString(3, pattern);
+            ps.setString(4, pattern);
+            ps.setString(5, patternTelephone);
+            ps.setString(6, pattern);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    clients.add(mapResultSetToClient(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la recherche des clients", e);
+        }
+        return clients;
+    }
+
+    private String normaliserTelephone(String telephone) {
+        return telephone == null ? "" : telephone.replaceAll("[\\s.()-]", "");
+    }
+
+    private String echapperLike(String valeur) {
+        return valeur.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+    }
+
     // Méthode privée pour éviter de dupliquer le mapping ResultSet -> Client
     // dans trouverParId, trouverTous et rechercherParNom.
     private Client mapResultSetToClient(ResultSet rs) throws SQLException {
@@ -210,6 +244,7 @@ public class ClientDAOImpl implements ClientDAO {
         client.setMotDePasse(rs.getString("MOTDEPASS"));
         client.setIdClient(rs.getInt("IDCL"));
         client.setAdresse(rs.getString("ADRESSE"));
+        client.setSuspendu(rs.getBoolean("SUSPENDU"));
         return client;
     }
 }

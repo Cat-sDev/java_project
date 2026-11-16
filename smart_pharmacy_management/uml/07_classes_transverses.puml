@@ -1,0 +1,54 @@
+@startuml
+!pragma layout elk
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam classBackgroundColor #FDFDFD
+skinparam classBorderColor #5B6B84
+skinparam classHeaderBackgroundColor #E8EEF7
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+hide methods
+
+package "Transverse" #F7F9FC {
+  class Ordonnance {
+    - idOrdonnance : Integer
+    - idClient : Integer
+    - nomOriginal : String
+    - typeMime : String
+    - taille : long
+    - contenu : byte[]
+    - dateUpload : Timestamp
+    - statut : String
+    - idPharmacien : Integer
+    - dateControle : Timestamp
+  }
+  class JournalActivite {
+    - idJournal : int
+    - idUtil : int
+    - action : String
+    - dateHeure : Timestamp
+  }
+  class JournalEntree {
+    - idJournal : Integer
+    - utilisateur : String
+    - action : String
+    - dateHeure : LocalDateTime
+  }
+  class InfoPharmacie {
+    - nomPharmacie : String
+    - adresse : String
+    - telephone : String
+  }
+  class PeriodeStatistique <<record>> {
+    + debut : LocalDate
+    + finExcl : LocalDate
+  }
+}
+Client "1" -- "0..*" Ordonnance : dépose >
+Pharmacien "0..1" -- "0..*" Ordonnance : contrôle >
+Utilisateur "1" -- "0..*" JournalActivite : produit >
+JournalActivite ..> JournalEntree : projeté en >
+@enduml

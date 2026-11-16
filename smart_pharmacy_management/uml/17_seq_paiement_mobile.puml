@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #31456A
+  ActorBorderColor #31456A
+  LifeLineBorderColor #8C9BB3
+  ParticipantBackgroundColor #F2F6FC
+  ParticipantBorderColor #31456A
+  GroupBackgroundColor #F7F9FC
+  GroupBorderColor #8C9BB3
+}
+autonumber
+
+actor "Client" as C
+participant "ReservationClientView" as V
+participant "PaiementService" as S
+participant "ReservationDAO" as RD
+participant "PaiementDAO" as PD
+participant "FactureCommandeService" as FS
+C -> V : choisir Wave\nou Orange Money
+V -> S : initier(idLot, moyen, client)
+S -> RD : charger le lot
+RD --> S : réservations
+S -> S : vérifier propriétaire,\nlot traité et non vendu
+S -> PD : créer EN_ATTENTE\navec expiration +15 min
+PD --> S : PAY-xxxxx-XXXXXXXX
+S -> FS : préparer FAC-R-xxxxx
+FS --> S : facture de commande
+S --> V : montant et référence
+C -> V : confirmer la simulation
+V -> S : confirmer(reference, client)
+S -> PD : charger le paiement
+PD --> S : paiement
+alt expiré ou non propriétaire
+  S --> V : refus (RG-53 / RG-55)
+else paiement valide
+  S -> PD : statut CONFIRME\net date de confirmation
+  S --> V : commande payée
+end
+@enduml

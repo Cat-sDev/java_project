@@ -1,0 +1,34 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam node {
+  BackgroundColor #F2F6FC
+  BorderColor #31456A
+}
+skinparam database {
+  BackgroundColor #FFF4D6
+  BorderColor #8C6D1F
+}
+node "Poste de l'officine" {
+  node "JVM Java 21" {
+    artifact "SmartPharmacy.jar" as APP
+    artifact "JavaFX 21.0.11" as FX
+    artifact "PlantUML (documentation)" as DOC
+  }
+  node "Navigateur PDF" as PDF
+}
+node "Serveur de base de données" {
+  database "MySQL 8 — InnoDB" as DB
+}
+cloud "Serveur SMTP" as SMTP
+node "Imprimante / dossier d'export" as PRINT
+APP --> DB : JDBC/TCP 3306
+APP --> SMTP : SMTP/TLS
+APP --> PRINT : PDF / impression
+FX --> APP
+PDF --> PRINT
+@enduml

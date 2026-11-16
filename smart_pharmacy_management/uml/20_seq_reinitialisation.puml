@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #31456A
+  ActorBorderColor #31456A
+  LifeLineBorderColor #8C9BB3
+  ParticipantBackgroundColor #F2F6FC
+  ParticipantBorderColor #31456A
+  GroupBackgroundColor #F7F9FC
+  GroupBorderColor #8C9BB3
+}
+autonumber
+
+actor "Visiteur" as U
+participant "MotDePasseOublieView" as V
+participant "MotDePasseService" as S
+participant "UtilisateurDAO" as UD
+participant "TokenDAO" as TD
+participant "EmailUtil" as E
+U -> V : saisir l'adresse e-mail
+V -> S : demander(email)
+S -> UD : trouverParEmail(email)
+UD --> S : utilisateur ou null
+S --> V : réponse générique
+S -> S : générer 32 octets\net hacher SHA-256
+S -> TD : enregistrer le hachage,\n+30 min, non utilisé
+S -> E : envoyer le lien
+alt SMTP configuré
+  E --> S : message envoyé
+else mode simulation
+  S --> V : afficher le code
+end
+U -> V : saisir le token\net le nouveau mot de passe
+V -> S : réinitialiser(token, nouveau)
+S -> TD : trouver par hachage
+TD --> S : token valide ou expiré
+alt token inconnu, utilisé ou expiré
+  S --> V : refus (RG-07)
+else token valide
+  S -> UD : mettre à jour le mot de passe
+  S -> TD : marquer le token utilisé
+  S --> V : mot de passe modifié
+end
+@enduml
