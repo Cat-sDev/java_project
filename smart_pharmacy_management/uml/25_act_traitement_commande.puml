@@ -1,0 +1,39 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F2F6FC
+  BorderColor #31456A
+  ArrowColor #31456A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #8C6D1F
+}
+skinparam partition {
+  BorderColor #8C9BB3
+  BackgroundColor #FBFCFE
+}
+
+start
+:lister les lignes en attente;
+:exécuter le contrôle d'expiration à 3 heures;
+if (ligne expirée et sans paiement ?) then (oui)
+  :passer la ligne à Annulée;
+else (non)
+  :charger le stock et l'ordonnance;
+  if (stock suffisant, produit non expiré\net ordonnance valide ?) then (oui)
+    :confirmer la ligne;
+    :figer le prix unitaire et la date;
+  else (non)
+    :refuser la ligne;
+  endif
+endif
+if (toutes les lignes du lot sont traitées ?) then (oui)
+  :proposer le paiement au client;
+else (non)
+  :attendre les autres lignes;
+endif
+stop
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #31456A
+  ActorBorderColor #31456A
+  LifeLineBorderColor #8C9BB3
+  ParticipantBackgroundColor #F2F6FC
+  ParticipantBorderColor #31456A
+  GroupBackgroundColor #F7F9FC
+  GroupBorderColor #8C9BB3
+}
+autonumber
+
+actor "Pharmacien" as P
+participant "OrdonnanceView" as V
+participant "OrdonnanceService" as S
+participant "AccessControl" as AC
+participant "OrdonnanceDAO" as D
+participant "JournalService" as J
+P -> V : ouvrir une ordonnance\nen attente
+V -> S : valider(idOrdonnance, pharmacien)
+S -> AC : exiger(GERER_ORDONNANCE)
+AC --> S : autorisé
+S -> D : charger(idOrdonnance)
+D --> S : ordonnance
+alt statut différent de En attente
+  S --> V : refus (RG-61)
+else ordonnance en attente
+  S -> D : statut Validée,\npharmacien et date
+  D --> S : mise à jour
+  S -> J : journaliser la validation
+  S --> V : ordonnance validée
+  V --> P : liste rafraîchie
+end
+@enduml

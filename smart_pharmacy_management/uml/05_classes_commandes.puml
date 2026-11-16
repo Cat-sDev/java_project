@@ -1,0 +1,49 @@
+@startuml
+!pragma layout elk
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam classBackgroundColor #FDFDFD
+skinparam classBorderColor #5B6B84
+skinparam classHeaderBackgroundColor #E8EEF7
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+hide methods
+
+package "Commandes et réservations" #F7F9FC {
+  class Reservation {
+    - idReservation : Integer
+    - idLot : Integer
+    - dateReservation : Timestamp
+    - quantite : int
+    - statut : String
+    - idOrdonnance : Integer
+    - prixUnitaire : Double
+    - dateValidation : Timestamp
+  }
+  class ReservationGroupe {
+    - idLot : Integer
+    - lignes : List<Reservation>
+  }
+  class ResumeCommande {
+    - idLot : int
+    - date : Timestamp
+    - nombreLignes : int
+    - nombreArticles : int
+    - lignesEnAttente : int
+    - lignesConfirmees : int
+    - lignesVendues : int
+    - montantConfirme : double
+  }
+  class ResumeDemandesClient {
+    - enAttente : int
+    - confirmees : int
+    - plusAncienne : Timestamp
+  }
+}
+ReservationGroupe "1" *-- "1..*" Reservation : regroupe >
+Reservation "0..*" --> "1" ResumeCommande : agrège >
+Reservation "0..*" --> "1" ResumeDemandesClient : agrège >
+@enduml

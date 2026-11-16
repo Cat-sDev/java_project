@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #31456A
+  ActorBorderColor #31456A
+  LifeLineBorderColor #8C9BB3
+  ParticipantBackgroundColor #F2F6FC
+  ParticipantBorderColor #31456A
+  GroupBackgroundColor #F7F9FC
+  GroupBorderColor #8C9BB3
+}
+autonumber
+
+actor "Utilisateur" as U
+participant "LoginController" as C
+participant "AuthService" as S
+participant "UtilisateurDAO" as D
+participant "SessionManager" as SM
+U -> C : saisir l'e-mail et le mot de passe
+C -> S : authentifier(email, motDePasse)
+S -> D : trouverParEmail(email)
+D --> S : utilisateur ou null
+alt compte inexistant
+  S --> C : échec générique
+else compte trouvé
+  S -> S : contrôler la suspension
+  alt compte suspendu
+    S --> C : compte suspendu
+  else compte actif
+    S -> S : vérifier le sel et le hachage SHA-256
+    alt mot de passe valide
+      S -> SM : ouvrirSession(utilisateur)
+      S --> C : utilisateur authentifié
+      C --> U : ouvrir l'espace du rôle
+    else mot de passe invalide
+      S --> C : échec générique
+    end
+  end
+end
+@enduml

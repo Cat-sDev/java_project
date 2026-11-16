@@ -1,0 +1,21 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F2F6FC
+  BorderColor #31456A
+  ArrowColor #31456A
+}
+
+state "En attente" as ATT
+state "Validée" as VAL
+state "Refusée" as REF
+[*] --> ATT : téléversement du client
+ATT --> VAL : validation du pharmacien
+ATT --> REF : refus du pharmacien
+VAL --> [*] : rattachement possible\naux réservations
+REF --> [*] : usage interdit
+@enduml

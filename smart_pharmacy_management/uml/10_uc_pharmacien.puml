@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecaseBackgroundColor #F2F6FC
+skinparam usecaseBorderColor #31456A
+skinparam packageStyle rectangle
+left to right direction
+
+actor "Pharmacien" as P
+rectangle "Espace pharmacien" {
+  usecase "UC-14\nGérer le catalogue" as UC14
+  usecase "UC-15\nGérer le stock" as UC15
+  usecase "UC-16\nEnregistrer une vente" as UC16
+  usecase "UC-17\nTraiter les commandes" as UC17
+  usecase "UC-18\nContrôler les ordonnances" as UC18
+  usecase "UC-19\nEncaisser un paiement" as UC19
+  usecase "UC-20\nÉditer une facture" as UC20
+  usecase "UC-21\nConsulter le tableau de bord" as UC21
+}
+P --> UC14
+P --> UC15
+P --> UC16
+P --> UC17
+P --> UC18
+P --> UC19
+P --> UC20
+P --> UC21
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #31456A
+  ActorBorderColor #31456A
+  LifeLineBorderColor #8C9BB3
+  ParticipantBackgroundColor #F2F6FC
+  ParticipantBorderColor #31456A
+  GroupBackgroundColor #F7F9FC
+  GroupBorderColor #8C9BB3
+}
+autonumber
+
+actor "Client" as C
+participant "CatalogueClientView" as V
+participant "ReservationService" as S
+participant "StockService" as SS
+participant "OrdonnanceService" as OS
+participant "ReservationDAO" as D
+C -> V : ajouter des médicaments\nau panier
+V -> S : créerCommande(client, lignes)
+S -> SS : vérifier disponibilité\net expiration
+SS --> S : stock suffisant
+alt stock insuffisant ou expiré
+  S --> V : refus (RG-40)
+else médicament sur ordonnance
+  S -> OS : exiger une ordonnance\nvalidée
+  OS --> S : ordonnance conforme
+end
+S -> D : créer le lot et les lignes\nau statut En attente
+D --> S : idLot
+S --> V : numéro R-xxxxx
+V --> C : demande transmise\nau pharmacien
+@enduml

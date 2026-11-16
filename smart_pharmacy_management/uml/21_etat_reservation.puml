@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F2F6FC
+  BorderColor #31456A
+  ArrowColor #31456A
+}
+
+state "En attente" as ATT
+state "Confirmée" as CONF
+state "Refusée" as REF
+state "Vendue" as VEND
+state "Annulée" as ANN
+[*] --> ATT : création de la ligne
+ATT --> CONF : confirmation du pharmacien\nstock et ordonnance vérifiés
+ATT --> REF : refus du pharmacien
+ATT --> ANN : 3 heures sans traitement\nsauf paiement en attente/confirmé
+CONF --> VEND : vente de retrait\npaiement confirmé
+CONF --> REF : retrait de la vente\nsans paiement bloquant
+VEND --> [*]
+REF --> [*]
+ANN --> [*]
+@enduml

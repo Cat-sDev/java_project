@@ -1,0 +1,43 @@
+@startuml
+!pragma layout elk
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam classBackgroundColor #FDFDFD
+skinparam classBorderColor #5B6B84
+skinparam classHeaderBackgroundColor #E8EEF7
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+hide methods
+
+package "Catalogue" #F7F9FC {
+  class Categorie {
+    - idCategorie : Integer
+    - nomCategorie : String
+  }
+  class Fournisseur {
+    - idFournisseur : Integer
+    - nomEntrepriseFournisseur : String
+    - nomResponsableFournisseur : String
+    - telephoneFournisseur : String
+    - emailFournisseur : String
+    - adresseFournisseur : String
+  }
+  class Medicament {
+    - idMedicament : Integer
+    - nomMedicament : String
+    - descriptionMedicament : String
+    - prixDAchatMedicament : double
+    - prixDeVenteMedicament : double
+    - seuilMinimalMedicament : int
+    - dateDeFabricationMedicament : Date
+    - dateDExpirationMedicament : Date
+    - typeVente : String
+    - image : String
+  }
+}
+Categorie "1" -- "0..*" Medicament : classe >
+Fournisseur "1" -- "0..*" Medicament : fournit >
+@enduml

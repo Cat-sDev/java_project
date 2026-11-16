@@ -1,0 +1,21 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F2F6FC
+  BorderColor #31456A
+  ArrowColor #31456A
+}
+
+state "EN_ATTENTE" as ATT
+state "CONFIRME" as CONF
+state "EXPIRE" as EXP
+[*] --> ATT : initiation du paiement\nWave, Orange Money ou espèces
+ATT --> CONF : confirmation mobile simulée\nou encaissement par le pharmacien
+ATT --> EXP : 15 minutes (mobile)\nou 24 heures (espèces)
+CONF --> [*] : vente autorisée
+EXP --> [*] : commande à relancer
+@enduml

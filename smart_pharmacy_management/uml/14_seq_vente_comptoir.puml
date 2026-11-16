@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #31456A
+  ActorBorderColor #31456A
+  LifeLineBorderColor #8C9BB3
+  ParticipantBackgroundColor #F2F6FC
+  ParticipantBorderColor #31456A
+  GroupBackgroundColor #F7F9FC
+  GroupBorderColor #8C9BB3
+}
+autonumber
+
+actor "Pharmacien" as P
+participant "VenteView" as V
+participant "VenteService" as S
+participant "AccessControl" as AC
+participant "StockService" as SS
+participant "VenteDAO" as VD
+P -> V : sélectionner le client\net les lignes
+V -> S : enregistrerVente(client, lignes)
+S -> AC : exiger(ENREGISTRER_VENTE)
+AC --> S : autorisé
+S -> S : valider quantités, prix\net ordonnances
+S -> SS : vérifier stock\net expiration
+SS --> S : lignes conformes
+alt contrôle en échec
+  S --> V : refus (RG-26 à RG-29)
+else contrôles satisfaits
+  S -> VD : créer vente, lignes\net mouvements
+  VD --> S : idVente
+  S -> S : créer la facture\net journaliser
+  S --> V : vente enregistrée
+  V --> P : ticket et facture PDF
+end
+@enduml

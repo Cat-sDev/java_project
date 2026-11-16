@@ -1,0 +1,54 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F2F6FC
+  BorderColor #31456A
+  ArrowColor #31456A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #8C6D1F
+}
+skinparam partition {
+  BorderColor #8C9BB3
+  BackgroundColor #FBFCFE
+}
+
+start
+:identifier le client;
+:ajouter une ou plusieurs lignes;
+partition "Système — contrôles" {
+  :vérifier permission ENREGISTRER_VENTE;
+  if (quantité > 0 et prix >= 0 ?) then (oui)
+    if (médicament expiré ?) then (oui)
+      :refuser la ligne;
+      stop
+    else (non)
+      if (médicament sur ordonnance ?) then (oui)
+        if (ordonnance vérifiée ?) then (oui)
+          :poursuivre;
+        else (non)
+          :refuser RG-29;
+          stop
+        endif
+      else (non)
+        :poursuivre;
+      endif
+    endif
+  else (non)
+    :refuser RG-26 / RG-27;
+    stop
+  endif
+}
+partition "Système — transaction" {
+  :créer la vente et les lignes;
+  :décrémenter le stock;
+  :enregistrer les mouvements SORTIE;
+  :clôturer les réservations liées;
+  :créer la facture;
+}
+:éditer le ticket ou la facture PDF;
+stop
+@enduml

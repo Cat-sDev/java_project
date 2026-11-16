@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecaseBackgroundColor #F2F6FC
+skinparam usecaseBorderColor #31456A
+skinparam packageStyle rectangle
+left to right direction
+
+actor "Client" as C
+rectangle "Espace client" {
+  usecase "UC-06\nGérer son panier" as UC06
+  usecase "UC-07\nPasser une commande" as UC07
+  usecase "UC-08\nTéléverser une ordonnance" as UC08
+  usecase "UC-09\nPayer une commande" as UC09
+  usecase "UC-10\nSuivre ses réservations" as UC10
+  usecase "UC-11\nConsulter ses achats" as UC11
+  usecase "UC-12\nTélécharger une facture" as UC12
+  usecase "UC-13\nGérer son profil" as UC13
+}
+C --> UC06
+C --> UC07
+C --> UC09
+C --> UC10
+C --> UC11
+C --> UC12
+C --> UC13
+@enduml
