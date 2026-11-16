@@ -30,10 +30,13 @@ import application.util.Permission;
 import application.util.SceneUtil;
 import application.util.SessionManager;
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -56,7 +59,6 @@ import javafx.scene.shape.SVGPath;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import javafx.util.StringConverter;
 import javafx.util.converter.IntegerStringConverter;
 
 import java.net.URL;
@@ -72,6 +74,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.ResourceBundle;
 
@@ -82,10 +85,11 @@ public class VenteController implements Initializable {
     private static final String FILTRE_A_VENDRE = "À vendre";
     private static final int AJOUT_RAPIDE_TAILLE = 5;
     private static final int MAX_SUGGESTIONS = 60;
+    private static final int MAX_RESULTATS_CLIENT = 20;
 
     @FXML private Label labelNumeroVente;
     @FXML private Label labelClientCourant;
-    @FXML private ComboBox<Client> comboClient;
+    @FXML private TextField champRechercheClient;
     @FXML private ComboBox<Categorie> comboCategorie;
     @FXML private Button boutonAjouter;
     @FXML private HBox conteneurAjoutRapide;
@@ -149,6 +153,14 @@ public class VenteController implements Initializable {
     private final Spinner<Integer> spinnerQuantiteSuggestion = new Spinner<>();
     private final Label labelDisponibiliteSuggestion = new Label("Sélectionnez un médicament");
     private final Button boutonAjouterSuggestion = new Button("Ajouter au panier");
+
+    private final ObjectProperty<Client> clientCourant = new SimpleObjectProperty<>();
+    private final ObservableList<Client> clientsTrouves = FXCollections.observableArrayList();
+    private final Popup popupClients = new Popup();
+    private final VBox contenuPopupClients = new VBox(6);
+    private final ListView<Client> listeClients = new ListView<>();
+    private final PauseTransition delaiRechercheClient = new PauseTransition(Duration.millis(250));
+    private boolean majChampClientAutomatique;
     private boolean conserverPanierAuChangementClient;
     private final Timeline rafraichissementDelais =
             new Timeline(new KeyFrame(Duration.seconds(30), e -> rafraichirDelais()));
@@ -159,13 +171,9 @@ public class VenteController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        comboClient.setItems(FXCollections.observableArrayList(clientService.trouverTous()));
-        comboClient.setConverter(new StringConverter<>() {
-            @Override public String toString(Client c) { return c == null ? "" : nomComplet(c); }
-            @Override public Client fromString(String s) { return null; }
-        });
-        comboClient.valueProperty().addListener((obs, ancien, nouveau) -> changerDeClient());
+        clientCourant.addListener((obs, ancien, nouveau) -> changerDeClient());
 
+        initialiserRechercheClient();
         initialiserAutocompletion();
         initialiserCategories();
         chargerDonneesVente();
@@ -182,7 +190,7 @@ public class VenteController implements Initializable {
 
         // La vente ne peut être validée qu'avec un client et au moins une ligne au panier.
         boutonValider.disableProperty().bind(
-                Bindings.isNull(comboClient.valueProperty()).or(Bindings.isEmpty(panier)));
+                Bindings.isNull(clientCourant).or(Bindings.isEmpty(panier)));
 
         rafraichissementDelais.setCycleCount(Timeline.INDEFINITE);
         tableDemandes.sceneProperty().addListener((obs, ancienne, nouvelle) -> {
@@ -192,6 +200,211 @@ public class VenteController implements Initializable {
                 rafraichissementDelais.play();
             }
         });
+    }
+
+    private void initialiserRechercheClient() {
+        listeClients.setItems(clientsTrouves);
+        listeClients.setFixedCellSize(56);
+        listeClients.getStyleClass().add("autocomplete-list");
+        listeClients.setPlaceholder(new Label("Aucun client ne correspond à la recherche."));
+        listeClients.setCellFactory(colonne -> new ListCell<>() {
+            private final Label nom = new Label();
+            private final Label details = new Label();
+            private final Label badge = new Label("Suspendu");
+            private final HBox contenu;
+
+            {
+                nom.getStyleClass().add("autocomplete-name");
+                details.getStyleClass().add("autocomplete-meta");
+                badge.getStyleClass().addAll("badge", "badge-danger");
+                VBox textes = new VBox(2, nom, details);
+                HBox.setHgrow(textes, Priority.ALWAYS);
+                contenu = new HBox(10, textes);
+                contenu.setAlignment(Pos.CENTER_LEFT);
+            }
+
+            @Override
+            protected void updateItem(Client client, boolean vide) {
+                super.updateItem(client, vide);
+                if (vide || client == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+                nom.setText(nomComplet(client).trim());
+                List<String> informations = new ArrayList<>();
+                if (client.getTelephone() != null && !client.getTelephone().isBlank()) {
+                    informations.add(client.getTelephone());
+                }
+                if (client.getEmail() != null && !client.getEmail().isBlank()) {
+                    informations.add(client.getEmail());
+                }
+                details.setText(String.join(" · ", informations));
+                contenu.getChildren().remove(badge);
+                if (client.isSuspendu()) {
+                    contenu.getChildren().add(badge);
+                }
+                setText(null);
+                setGraphic(contenu);
+            }
+        });
+        listeClients.setOnMouseClicked(evenement -> {
+            Client client = listeClients.getSelectionModel().getSelectedItem();
+            if (client != null) {
+                selectionnerClient(client);
+            }
+        });
+        listeClients.addEventFilter(KeyEvent.KEY_PRESSED, evenement -> {
+            if (evenement.getCode() == KeyCode.ENTER) {
+                Client client = listeClients.getSelectionModel().getSelectedItem();
+                if (client == null && !clientsTrouves.isEmpty()) {
+                    client = clientsTrouves.get(0);
+                }
+                if (client != null) {
+                    selectionnerClient(client);
+                }
+                evenement.consume();
+            } else if (evenement.getCode() == KeyCode.ESCAPE) {
+                fermerPopupClients();
+                synchroniserChampClient();
+                evenement.consume();
+            }
+        });
+
+        contenuPopupClients.getChildren().setAll(listeClients);
+        contenuPopupClients.getStyleClass().add("autocomplete-popup");
+        URL css = VenteController.class.getResource(SceneUtil.BASE_CSS + "style.css");
+        if (css != null) {
+            contenuPopupClients.getStylesheets().add(css.toExternalForm());
+        }
+        popupClients.getContent().add(contenuPopupClients);
+        popupClients.setAutoHide(true);
+        popupClients.setAutoFix(true);
+        popupClients.setHideOnEscape(true);
+
+        delaiRechercheClient.setOnFinished(evenement -> executerRechercheClient());
+
+        champRechercheClient.textProperty().addListener((obs, ancien, nouveau) -> {
+            if (majChampClientAutomatique) return;
+            delaiRechercheClient.playFromStart();
+        });
+        champRechercheClient.focusedProperty().addListener((obs, ancien, focus) -> {
+            if (!focus) return;
+            champRechercheClient.selectAll();
+            Client client = clientCourant.get();
+            boolean nomCourant = client != null
+                    && nomComplet(client).trim().equals(champRechercheClient.getText());
+            if (!nomCourant) {
+                executerRechercheClient();
+            }
+        });
+        champRechercheClient.addEventFilter(KeyEvent.KEY_PRESSED, evenement -> {
+            switch (evenement.getCode()) {
+                case DOWN -> {
+                    if (!popupClients.isShowing()) {
+                        delaiRechercheClient.stop();
+                        executerRechercheClient();
+                    }
+                    deplacerSelectionClient(1);
+                    evenement.consume();
+                }
+                case UP -> {
+                    if (!popupClients.isShowing()) {
+                        delaiRechercheClient.stop();
+                        executerRechercheClient();
+                    }
+                    deplacerSelectionClient(-1);
+                    evenement.consume();
+                }
+                case ENTER -> {
+                    if (!popupClients.isShowing()) {
+                        delaiRechercheClient.stop();
+                        executerRechercheClient();
+                    }
+                    Client client = listeClients.getSelectionModel().getSelectedItem();
+                    if (client == null && !clientsTrouves.isEmpty()) {
+                        client = clientsTrouves.get(0);
+                    }
+                    if (client != null) {
+                        selectionnerClient(client);
+                    }
+                    evenement.consume();
+                }
+                case ESCAPE -> {
+                    if (popupClients.isShowing()) {
+                        fermerPopupClients();
+                        synchroniserChampClient();
+                        evenement.consume();
+                    }
+                }
+                default -> {
+                }
+            }
+        });
+    }
+
+    private void executerRechercheClient() {
+        try {
+            List<Client> resultats = clientService.rechercherClients(champRechercheClient.getText());
+            clientsTrouves.setAll(resultats.subList(0, Math.min(resultats.size(), MAX_RESULTATS_CLIENT)));
+            listeClients.getSelectionModel().clearSelection();
+            if (champRechercheClient.isFocused()) {
+                afficherPopupClients();
+            }
+        } catch (DAOException e) {
+            clientsTrouves.clear();
+            fermerPopupClients();
+            Log.erreur("Recherche de client impossible : " + e.getMessage());
+        }
+    }
+
+    private void afficherPopupClients() {
+        if (popupClients.isShowing()) {
+            ajusterTaillePopupClients();
+            return;
+        }
+        Bounds bornes = champRechercheClient.localToScreen(
+                champRechercheClient.getBoundsInLocal());
+        if (bornes == null) {
+            return;
+        }
+        ajusterTaillePopupClients();
+        popupClients.show(champRechercheClient, bornes.getMinX(), bornes.getMaxY() + 4);
+    }
+
+    private void ajusterTaillePopupClients() {
+        contenuPopupClients.setPrefWidth(Math.max(420, champRechercheClient.getWidth()));
+        int lignes = Math.max(1, Math.min(6, clientsTrouves.size()));
+        listeClients.setPrefHeight(lignes * 56 + 2);
+    }
+
+    private void fermerPopupClients() {
+        delaiRechercheClient.stop();
+        popupClients.hide();
+    }
+
+    private void deplacerSelectionClient(int direction) {
+        int taille = clientsTrouves.size();
+        if (taille == 0) {
+            return;
+        }
+        int index = listeClients.getSelectionModel().getSelectedIndex();
+        if (index < 0) {
+            index = direction > 0 ? -1 : 0;
+        }
+        index = Math.floorMod(index + direction, taille);
+        listeClients.getSelectionModel().select(index);
+        listeClients.scrollTo(index);
+    }
+
+    private void synchroniserChampClient() {
+        majChampClientAutomatique = true;
+        try {
+            Client client = clientCourant.get();
+            champRechercheClient.setText(client == null ? "" : nomComplet(client).trim());
+        } finally {
+            majChampClientAutomatique = false;
+        }
     }
 
     private void initialiserAutocompletion() {
@@ -748,25 +961,48 @@ public class VenteController implements Initializable {
         if (selection == null) return;
 
         Integer idCible = selection.getClient().getIdClient();
-        Client actuel = comboClient.getValue();
+        Client actuel = clientCourant.get();
 
         // Déjà sur ce client : on recharge simplement ses demandes.
         if (actuel != null && actuel.getIdClient().equals(idCible)) {
             rechargerDemandes();
             return;
         }
-        // Un panier est en cours pour quelqu'un d'autre : on demande avant de l'abandonner.
-        if (!panier.isEmpty() && !confirmerAbandon()) return;
+        selectionnerClient(selection.getClient());
+    }
 
-        Client aSelectionner = comboClient.getItems().stream()
-                .filter(c -> c.getIdClient().equals(idCible))
-                .findFirst().orElse(selection.getClient());
-        // Le listener de comboClient (changerDeClient) charge ses demandes et son panier.
-        comboClient.setValue(aSelectionner);
+    private void selectionnerClient(Client client) {
+        selectionnerClient(client, false);
+    }
+
+    private void selectionnerClient(Client client, boolean conserverPanier) {
+        if (client == null) return;
+        delaiRechercheClient.stop();
+
+        Client actuel = clientCourant.get();
+        if (actuel != null && Objects.equals(actuel.getIdClient(), client.getIdClient())) {
+            fermerPopupClients();
+            synchroniserChampClient();
+            return;
+        }
+        if (!conserverPanier && !panier.isEmpty() && !confirmerAbandon()) {
+            fermerPopupClients();
+            synchroniserChampClient();
+            return;
+        }
+
+        fermerPopupClients();
+        conserverPanierAuChangementClient = conserverPanier;
+        try {
+            clientCourant.set(client);
+        } finally {
+            conserverPanierAuChangementClient = false;
+        }
     }
 
     @FXML
     private void ajouterClient() {
+        fermerPopupClients();
         boolean lignesReservation = panier.stream().anyMatch(l -> l.getSource() != null);
         if (lignesReservation
                 && !AlertUtil.confirmer("Une vente est en cours. L'abandonner pour créer un nouveau client ?")) {
@@ -781,26 +1017,18 @@ public class VenteController implements Initializable {
             ClientRapideController formulaire = loader.getController();
 
             Stage fenetre = SceneUtil.fenetreModale(root, cheminFxml, "Nouveau client",
-                    comboClient.getScene().getWindow(), 520, 420);
+                    champRechercheClient.getScene().getWindow(), 520, 420);
             fenetre.showAndWait();
 
             Client client = formulaire.getClient();
             if (client == null) return;
 
-            Client aSelectionner = comboClient.getItems().stream()
-                    .filter(c -> c.getIdClient().equals(client.getIdClient()))
-                    .findFirst().orElse(null);
-            if (aSelectionner == null) {
-                aSelectionner = client;
-                comboClient.getItems().add(client);
+            if (!conserverPanier) {
+                panier.clear();
+                recalculerTotal();
+                rafraichirAjoutRapide();
             }
-
-            conserverPanierAuChangementClient = conserverPanier;
-            try {
-                comboClient.setValue(aSelectionner);
-            } finally {
-                conserverPanierAuChangementClient = false;
-            }
+            selectionnerClient(client, conserverPanier);
 
             if (formulaire.estExistant()) {
                 AlertUtil.info("Ce numéro correspond déjà à " + nomComplet(client)
@@ -862,11 +1090,12 @@ public class VenteController implements Initializable {
         demandesConfirmeesChargees.clear();
         recalculerTotal();
         rafraichirAjoutRapide();
+        synchroniserChampClient();
 
-        Client client = comboClient.getValue();
+        Client client = clientCourant.get();
         labelClientCourant.setText(client == null
                 ? "Aucun client sélectionné"
-                : "Vente pour : " + nomComplet(client));
+                : "Vente pour : " + nomComplet(client).trim());
         if (client != null) {
             rechargerDemandes();
         }
@@ -877,7 +1106,7 @@ public class VenteController implements Initializable {
     }
 
     private void rechargerDemandes(boolean silencieux) {
-        Client client = comboClient.getValue();
+        Client client = clientCourant.get();
         if (client == null) return;
 
         Reservation selection = tableDemandes.getSelectionModel().getSelectedItem();
@@ -938,7 +1167,7 @@ public class VenteController implements Initializable {
 
     private void rafraichirDelais() {
         tableFile.refresh();
-        if (comboClient.getValue() == null) return;
+        if (clientCourant.get() == null) return;
         rechargerDemandes(true);
     }
 
@@ -1209,11 +1438,11 @@ public class VenteController implements Initializable {
         try {
             List<DetailVente> lignes = panier.stream().map(LignePanier::versDetailVente).toList();
             Vente vente = venteService.enregistrerVente(
-                    comboClient.getValue(), lignes, new ArrayList<>(demandesConfirmeesChargees));
+                    clientCourant.get(), lignes, new ArrayList<>(demandesConfirmeesChargees));
 
             labelNumeroVente.setText("VT-" + Year.now().getValue() + "-" + String.format("%04d", vente.getIdVente()));
             AlertUtil.info("Vente enregistrée avec succès.");
-            comboClient.setValue(null); // remet l'écran à zéro via changerDeClient()
+            clientCourant.set(null);
             champRechercheMedicament.clear();
             fermerSuggestions();
             chargerDonneesVente();

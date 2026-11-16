@@ -19,4 +19,6 @@ public interface ClientDAO {
     List<Client> trouverTous();
 
     List<Client> rechercherParNom(String motCle);
+
+    List<Client> rechercherClients(String motCle);
 }

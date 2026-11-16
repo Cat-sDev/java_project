@@ -56,7 +56,7 @@ public class ClientService {
     }
 
     public void modifier(Client client) {
-        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.MODIFIER_CLIENT);
         validerClient(client);
         if (client.getIdClient() == null) {
             throw new DAOException("Impossible de modifier un client sans id.");
@@ -93,6 +93,11 @@ public class ClientService {
     public List<Client> rechercherParNom(String motCle) {
         AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
         return clientDAO.rechercherParNom(motCle);
+    }
+
+    public List<Client> rechercherClients(String motCle) {
+        AccessControl.exiger(SessionManager.getUtilisateurConnecte(), Permission.GERER_CLIENTS);
+        return clientDAO.rechercherClients(motCle);
     }
 
     public Client trouverMonProfil() {

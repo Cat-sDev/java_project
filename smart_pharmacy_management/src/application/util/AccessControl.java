@@ -18,6 +18,7 @@ public final class AccessControl {
                     Permission.GERER_STOCK,
                     Permission.GERER_CATALOGUE,
                     Permission.GERER_CLIENTS,
+                    Permission.MODIFIER_CLIENT,
                     Permission.GERER_FOURNISSEUR,
                     Permission.CONSULTER_FACTURE,
                     Permission.CONSULTER_MEDICAMENT,

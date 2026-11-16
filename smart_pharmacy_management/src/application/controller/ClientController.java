@@ -46,6 +46,8 @@ public class ClientController implements Initializable {
     private final ObservableList<Client> donnees = FXCollections.observableArrayList();
     private final boolean administrateur = AccessControl.possede(
             SessionManager.getUtilisateurConnecte(), Permission.GERER_UTILISATEURS);
+    private final boolean peutModifier = AccessControl.possede(
+            SessionManager.getUtilisateurConnecte(), Permission.MODIFIER_CLIENT);
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -125,6 +127,8 @@ public class ClientController implements Initializable {
                     iconeSuspendre.setContent(suspendu ? "M8 5l11 7-11 7z" : "M9 5v14 M15 5v14");
                     infoSuspendre.setText(suspendu ? "Réactiver" : "Suspendre");
                     btnSuspendre.setAccessibleText(suspendu ? "Réactiver le client" : "Suspendre le client");
+                    btnModifier.setVisible(peutModifier);
+                    btnModifier.setManaged(peutModifier);
                     btnSuspendre.setVisible(administrateur);
                     btnSuspendre.setManaged(administrateur);
                     setGraphic(conteneur);

@@ -49,7 +49,7 @@
             <VBox spacing="10" styleClass="panel-card">
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label text="Client :" />
-                    <ComboBox fx:id="comboClient" prefWidth="300" promptText="Sélectionner un client" />
+                    <TextField fx:id="champRechercheClient" prefWidth="360" promptText="Rechercher par nom, téléphone ou email..." HBox.hgrow="ALWAYS" />
                     <Button fx:id="boutonNouveauClient" onAction="#ajouterClient" styleClass="btn-secondary" text="+ Nouveau client" />
                 </HBox>
 

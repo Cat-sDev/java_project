@@ -189,6 +189,49 @@ public class ClientDAOImpl implements ClientDAO {
         return clients;
     }
 
+    @Override
+    public List<Client> rechercherClients(String motCle) {
+        String recherche = motCle == null ? "" : motCle.trim();
+        String pattern = "%" + echapperLike(recherche) + "%";
+        String patternTelephone = "%" + echapperLike(normaliserTelephone(recherche)) + "%";
+        String sql = "SELECT u.IDUTIL, u.PRENOM, u.NOM, u.EMAIL, u.TELEPHONE, u.MOTDEPASS, c.IDCL, c.ADRESSE, c.SUSPENDU " +
+                "FROM CLIENT c JOIN UTILISATEUR u ON c.IDUTIL = u.IDUTIL " +
+                "WHERE u.NOM LIKE ? ESCAPE '!' " +
+                "OR u.PRENOM LIKE ? ESCAPE '!' " +
+                "OR CONCAT(u.PRENOM, ' ', u.NOM) LIKE ? ESCAPE '!' " +
+                "OR CONCAT(u.NOM, ' ', u.PRENOM) LIKE ? ESCAPE '!' " +
+                "OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(u.TELEPHONE, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') LIKE ? ESCAPE '!' " +
+                "OR u.EMAIL LIKE ? ESCAPE '!' " +
+                "ORDER BY u.NOM, u.PRENOM LIMIT 20";
+
+        List<Client> clients = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, pattern);
+            ps.setString(2, pattern);
+            ps.setString(3, pattern);
+            ps.setString(4, pattern);
+            ps.setString(5, patternTelephone);
+            ps.setString(6, pattern);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    clients.add(mapResultSetToClient(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erreur lors de la recherche des clients", e);
+        }
+        return clients;
+    }
+
+    private String normaliserTelephone(String telephone) {
+        return telephone == null ? "" : telephone.replaceAll("[\\s.()-]", "");
+    }
+
+    private String echapperLike(String valeur) {
+        return valeur.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+    }
+
     // Méthode privée pour éviter de dupliquer le mapping ResultSet -> Client
     // dans trouverParId, trouverTous et rechercherParNom.
     private Client mapResultSetToClient(ResultSet rs) throws SQLException {
