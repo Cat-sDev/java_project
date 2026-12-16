@@ -842,6 +842,13 @@
     -fx-text-fill: -fx-green-700;
 }
 
+.filter-chip:selected {
+    -fx-background-color: -fx-green-50;
+    -fx-border-color: -fx-green-150;
+    -fx-text-fill: -fx-green-700;
+    -fx-font-weight: bold;
+}
+
 .panel-card {
     -fx-background-color: -fx-surface;
     -fx-background-radius: 16;
@@ -1227,6 +1234,18 @@
 }
 
 .data-table .table-row-cell:selected {
+    -fx-background-color: -fx-green-50;
+}
+
+.data-table .table-row-cell:urgent {
+    -fx-background-color: -fx-red-soft;
+}
+
+.data-table .table-row-cell:urgent:hover {
+    -fx-background-color: #fee2e2;
+}
+
+.data-table .table-row-cell:urgent:selected {
     -fx-background-color: -fx-green-50;
 }
 

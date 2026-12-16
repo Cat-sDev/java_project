@@ -5,6 +5,7 @@
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -22,6 +23,7 @@
         <!-- Onglet 1 : réservations -->
         <Tab text="Mes demandes">
             <VBox spacing="10" styleClass="panel-card">
+                <TextField fx:id="champRechercheDemandes" promptText="Rechercher un médicament ou un statut..." />
                 <TableView fx:id="tableDemandes" styleClass="data-table" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colDemandeMedicament" prefWidth="260.0" text="Médicament" />
@@ -39,6 +41,7 @@
         <!-- Onglet 2 : achats + détail -->
         <Tab text="Mes achats">
             <VBox spacing="10" styleClass="panel-card">
+                <TextField fx:id="champRechercheAchats" promptText="Rechercher par date ou montant..." />
                 <TableView fx:id="tableAchats" styleClass="data-table" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colAchatDate" prefWidth="220.0" text="Date" />

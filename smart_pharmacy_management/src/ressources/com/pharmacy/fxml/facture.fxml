@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
@@ -15,6 +16,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 
 <VBox spacing="15"
       styleClass="main-content"
@@ -25,6 +27,11 @@
     <HBox alignment="CENTER_LEFT">
         <Label styleClass="page-title" text="Factures" />
         <Region HBox.hgrow="ALWAYS" />
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="8" styleClass="search-bar">
+        <SVGPath content="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z M20 20l-3.6-3.6" styleClass="input-glyph" />
+        <TextField fx:id="champRecherche" promptText="Rechercher un n° de vente ou un client..." styleClass="search-field" HBox.hgrow="ALWAYS" />
     </HBox>
 
     <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" prefHeight="240" minHeight="220" maxHeight="320">

@@ -9,6 +9,7 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
@@ -24,6 +25,7 @@ import java.util.ResourceBundle;
 public class StockController implements Initializable {
 
     @FXML private Label alertLabel;
+    @FXML private TextField champRecherche;
     @FXML private TableView<Stock> stockTable;
     @FXML private TableColumn<Stock, String> colMedicament;
     @FXML private TableColumn<Stock, String> colType;
@@ -37,6 +39,7 @@ public class StockController implements Initializable {
 
     private final StockService stockService = new StockService();
     private final ObservableList<Stock> donnees = FXCollections.observableArrayList();
+    private final FilteredList<Stock> donneesFiltrees = new FilteredList<>(donnees, stock -> true);
     // Dates pré-formatées, chargées en une requête : évite une requête SQL par
     // cellule (et donc par ligne recréée à chaque défilement du tableau).
     private final Map<Integer, String> datesDernierMouvement = new HashMap<>();
@@ -45,6 +48,7 @@ public class StockController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         configurerColonnes();
         configurerBoutonsSelonSelection();
+        champRecherche.textProperty().addListener((obs, ancien, nouveau) -> filtrerStock(nouveau));
         chargerDonnees();
     }
 
@@ -78,7 +82,28 @@ public class StockController implements Initializable {
             }
         });
 
-        stockTable.setItems(donnees);
+        stockTable.setItems(donneesFiltrees);
+        stockTable.setPlaceholder(new Label("Aucun médicament ne correspond à la recherche."));
+    }
+
+    private void filtrerStock(String motCle) {
+        String filtre = motCle == null ? "" : motCle.trim().toLowerCase();
+        donneesFiltrees.setPredicate(stock -> filtre.isEmpty()
+                || contient(stock.getMedicament().getNomMedicament(), filtre)
+                || contient(stock.getMedicament().getTypeVente(), filtre)
+                || contient(stockService.niveauStock(stock), filtre));
+    }
+
+    private boolean contient(String valeur, String filtre) {
+        return valeur != null && valeur.toLowerCase().contains(filtre);
+    }
+
+    private String classeStatut(String statut) {
+        return switch (statut) {
+            case "Rupture" -> "badge-danger";
+            case "Stock faible" -> "badge-warning";
+            default -> "badge-success";
+        };
     }
 
     private String classeStatut(String statut) {

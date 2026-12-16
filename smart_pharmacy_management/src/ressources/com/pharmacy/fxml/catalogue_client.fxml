@@ -37,7 +37,7 @@
 
     <ScrollPane fitToWidth="true" styleClass="main-scroll" VBox.vgrow="ALWAYS">
         <content>
-            <FlowPane fx:id="conteneurMedicaments" alignment="TOP_LEFT" hgap="18" vgap="18" />
+            <FlowPane fx:id="conteneurMedicaments" alignment="CENTER" hgap="18" vgap="18" />
         </content>
     </ScrollPane>
 </VBox>

@@ -18,6 +18,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 
 import java.net.URL;
@@ -57,6 +58,11 @@ public class VentesCommandesController implements Initializable {
     @FXML private Label labelResumeRefusees;
     @FXML private Label labelResumeVendues;
 
+    @FXML private TextField champRechercheVentes;
+    @FXML private TextField champRechercheEnAttente;
+    @FXML private TextField champRechercheConfirmees;
+    @FXML private TextField champRechercheRefusees;
+    @FXML private TextField champRechercheVendues;
     @FXML private ComboBox<String> comboOrigineVente;
     @FXML private TableView<Vente> tableVentes;
     @FXML private TableColumn<Vente, String> colVenteNumero;
@@ -105,26 +111,31 @@ public class VentesCommandesController implements Initializable {
     private final ObservableList<ResumeCommande> confirmees = FXCollections.observableArrayList();
     private final ObservableList<ResumeCommande> refusees = FXCollections.observableArrayList();
     private final ObservableList<ResumeCommande> vendues = FXCollections.observableArrayList();
+    private final FilteredList<ResumeCommande> enAttenteFiltrees = new FilteredList<>(enAttente, c -> true);
+    private final FilteredList<ResumeCommande> confirmeesFiltrees = new FilteredList<>(confirmees, c -> true);
+    private final FilteredList<ResumeCommande> refuseesFiltrees = new FilteredList<>(refusees, c -> true);
+    private final FilteredList<ResumeCommande> venduesFiltrees = new FilteredList<>(vendues, c -> true);
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         configurerFiltreVentes();
+        configurerRecherches();
         configurerTableVentes();
         configurerTableCommandes(tableEnAttente, colAttenteNumero, colAttenteDate,
                 colAttenteClient, colAttenteArticles, colAttenteStatut, colAttenteMontant,
-                enAttente, ResumeCommande::getMontantEnAttente,
+                enAttenteFiltrees, ResumeCommande::getMontantEnAttente,
                 "Aucune commande en attente.");
         configurerTableCommandes(tableConfirmees, colConfirmeeNumero, colConfirmeeDate,
                 colConfirmeeClient, colConfirmeeArticles, colConfirmeeStatut, colConfirmeeMontant,
-                confirmees, ResumeCommande::getMontantConfirme,
+                confirmeesFiltrees, ResumeCommande::getMontantConfirme,
                 "Aucune commande confirmée à encaisser.");
         configurerTableCommandes(tableRefusees, colRefuseeNumero, colRefuseeDate,
                 colRefuseeClient, colRefuseeArticles, colRefuseeStatut, colRefuseeMontant,
-                refusees, ResumeCommande::getMontantRefuseOuAnnule,
+                refuseesFiltrees, ResumeCommande::getMontantRefuseOuAnnule,
                 "Aucune commande refusée ou annulée.");
         configurerTableCommandes(tableVendues, colVendueNumero, colVendueDate,
                 colVendueClient, colVendueArticles, colVendueStatut, colVendueMontant,
-                vendues, ResumeCommande::getMontantVendu,
+                venduesFiltrees, ResumeCommande::getMontantVendu,
                 "Aucune commande vendue.");
 
         charger();
@@ -139,17 +150,64 @@ public class VentesCommandesController implements Initializable {
         appliquerFiltreVentes();
     }
 
+    private void configurerRecherches() {
+        champRechercheVentes.textProperty().addListener(
+                (obs, ancien, nouveau) -> appliquerFiltreVentes());
+        champRechercheEnAttente.textProperty().addListener(
+                (obs, ancien, nouveau) -> filtrerCommandes(nouveau, enAttenteFiltrees));
+        champRechercheConfirmees.textProperty().addListener(
+                (obs, ancien, nouveau) -> filtrerCommandes(nouveau, confirmeesFiltrees));
+        champRechercheRefusees.textProperty().addListener(
+                (obs, ancien, nouveau) -> filtrerCommandes(nouveau, refuseesFiltrees));
+        champRechercheVendues.textProperty().addListener(
+                (obs, ancien, nouveau) -> filtrerCommandes(nouveau, venduesFiltrees));
+    }
+
     private void appliquerFiltreVentes() {
-        String filtre = comboOrigineVente.getValue();
-        ventesFiltrees.setPredicate(vente -> {
-            if (FILTRE_COMPTOIR.equals(filtre)) {
-                return !vente.isIssueCommande();
-            }
-            if (FILTRE_COMMANDE.equals(filtre)) {
-                return vente.isIssueCommande();
-            }
-            return true;
-        });
+        String origine = comboOrigineVente.getValue();
+        String texte = normaliser(champRechercheVentes.getText());
+        ventesFiltrees.setPredicate(vente -> correspondOrigine(vente, origine)
+                && (texte.isEmpty()
+                || contient("VT-" + vente.getIdVente(), texte)
+                || contient(nomClient(vente), texte)
+                || contient(nomPharmacien(vente), texte)
+                || contient(vente.getOrigineAffichee(), texte)
+                || contient(formaterDate(vente.getDateVente()), texte)));
+    }
+
+    private boolean correspondOrigine(Vente vente, String filtre) {
+        if (FILTRE_COMPTOIR.equals(filtre)) {
+            return !vente.isIssueCommande();
+        }
+        if (FILTRE_COMMANDE.equals(filtre)) {
+            return vente.isIssueCommande();
+        }
+        return true;
+    }
+
+    private void filtrerCommandes(String motCle, FilteredList<ResumeCommande> liste) {
+        String filtre = normaliser(motCle);
+        liste.setPredicate(commande -> filtre.isEmpty()
+                || contient(commande.getNumero(), filtre)
+                || contient(nomClient(commande), filtre)
+                || contient(commande.getStatutAffiche(), filtre)
+                || contient(formaterDate(commande.getDate()), filtre));
+    }
+
+    private String normaliser(String motCle) {
+        return motCle == null ? "" : motCle.trim().toLowerCase();
+    }
+
+    private boolean contient(String valeur, String filtre) {
+        return valeur != null && valeur.toLowerCase().contains(filtre);
+    }
+
+    private String nomClient(Vente vente) {
+        return vente.getClient() == null ? "" : vente.getClient().getNomComplet().trim();
+    }
+
+    private String nomClient(ResumeCommande commande) {
+        return commande.getClient() == null ? "" : commande.getClient().getNomComplet().trim();
     }
 
     private void configurerTableVentes() {

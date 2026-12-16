@@ -34,6 +34,15 @@ public final class DelaiReservation {
         return active == null ? "—" : libelle(active);
     }
 
+    /**
+     * Millisecondes restantes de la première ligne active du lot,
+     * ou null si aucune ligne n'est encore en attente ou confirmée.
+     */
+    public static Long millisecondesRestantesActives(List<Reservation> lignes) {
+        Reservation active = premiereActive(lignes);
+        return active == null ? null : millisecondesRestantes(active.getDateReservation());
+    }
+
     public static String libelleDepuis(Timestamp dateReservation) {
         return dateReservation == null ? "—" : formater(millisecondesRestantes(dateReservation));
     }
@@ -72,7 +81,7 @@ public final class DelaiReservation {
                 .orElse(null);
     }
 
-    private static String formater(long millisecondes) {
+    public static String formater(long millisecondes) {
         if (millisecondes <= 0) return "Expirée";
         long minutes = (long) Math.ceil(millisecondes / (double) MINUTE);
         if (minutes < 60) return minutes + " min";

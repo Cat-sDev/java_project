@@ -12,6 +12,7 @@ import application.util.ParametresAffichage;
 import application.util.Permission;
 import application.util.SceneUtil;
 import application.util.SessionManager;
+import application.util.VeilleSession;
 
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -22,6 +23,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Window;
 
 import java.net.URL;
 import java.time.LocalDate;
@@ -111,6 +113,23 @@ public class MainLayoutController implements Initializable {
         mettreAJourUtilisateur(utilisateur);
 
         appliquerVisibiliteParRole(utilisateur);
+
+        // Veille de session : administrateurs et pharmaciens seulement.
+        // Le client reste sur l'espace public. On attend la fin du chargement
+        // (runLater) : la vue n'a pas encore de scène pendant initialize().
+        if (!estClient()) {
+            Platform.runLater(() -> {
+                if (SessionManager.estConnecte() && !estClient()) {
+                    VeilleSession.demarrer(SceneUtil.stageDe(contentArea), () -> {
+                        // Si l'utilisateur s'est déconnecté entre-temps, il n'y a
+                        // plus de session à fermer.
+                        if (SessionManager.estConnecte()) {
+                            deconnecter(true);
+                        }
+                    });
+                }
+            });
+        }
 
         if (!estClient() && AccessControl.possede(utilisateur, Permission.ENREGISTRER_VENTE)) {
             ecouteurCompteurVente = (obs, ancien, nouveau) -> mettreAJourCompteurVente(nouveau.intValue());
@@ -331,10 +350,26 @@ public class MainLayoutController implements Initializable {
 
     @FXML
     private void seDeconnecter() {
+        deconnecter(false);
+    }
+
+    /**
+     * Ferme la session et revient à l'écran de connexion.
+     *
+     * @param pourInactivite true quand la veille de session a atteint sa limite :
+     *                       l'action est alors tracée séparément dans le journal.
+     */
+    public void deconnecter(boolean pourInactivite) {
+        VeilleSession.arreter();
+
         Utilisateur connecte = SessionManager.getUtilisateurConnecte();
         boolean client = estClient();
-        Log.info("Déconnexion : " + (connecte != null ? connecte.getPrenom() + " " + connecte.getNom() : "?"));
-        journalActiviteService.enregistrer("Déconnexion");
+        String nom = connecte != null ? connecte.getPrenom() + " " + connecte.getNom() : "?";
+        String action = pourInactivite
+                ? "Déconnexion automatique (inactivité)"
+                : "Déconnexion";
+        Log.info(action + " : " + nom);
+        journalActiviteService.enregistrer(action);
 
         if (ecouteurCompteurVente != null) {
             SuiviDemandes.clientsEnAttenteProperty().removeListener(ecouteurCompteurVente);
@@ -347,12 +382,37 @@ public class MainLayoutController implements Initializable {
 
         PanierClient.vider();
         SessionManager.deconnecter();
+
+        // En automatique, on ferme aussi les fenêtres restées ouvertes (panier,
+        // formulaire...) pour ne pas les laisser au-dessus de l'écran de connexion.
+        if (pourInactivite) {
+            fermerFenetresSecondaires();
+        }
+
         try {
             SceneUtil.afficher(SceneUtil.stageDe(contentArea),
                     BASE + (client ? "public_home.fxml" : "login.fxml"),
                     client ? "Tawfekh Pharmacie - Espace public" : "Tawfekh Pharmacie - Connexion");
         } catch (Exception e) {
             AlertUtil.erreur("Erreur lors de la déconnexion : " + e.getMessage());
+            return;
+        }
+
+        if (pourInactivite) {
+            AlertUtil.info("Votre session a été fermée automatiquement après "
+                    + VeilleSession.dureeTexte() + " sans activité.");
+        }
+    }
+
+    private void fermerFenetresSecondaires() {
+        if (contentArea.getScene() == null) {
+            return;
+        }
+        Window principale = contentArea.getScene().getWindow();
+        for (Window fenetre : List.copyOf(Window.getWindows())) {
+            if (fenetre != principale && fenetre.isShowing()) {
+                fenetre.hide();
+            }
         }
     }
 

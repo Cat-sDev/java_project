@@ -5,6 +5,7 @@ import application.model.Categorie;
 import application.service.CategorieService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
@@ -18,18 +19,22 @@ import java.util.ResourceBundle;
 public class CategorieController implements Initializable {
 
 
+    @FXML private TextField champRecherche;
     @FXML private TableView<Categorie> tableCategories;
     @FXML private TableColumn<Categorie, String> colNom;
     @FXML private TableColumn<Categorie, Void> colActions;
 
     private final CategorieService categorieService = new CategorieService();
     private final ObservableList<Categorie> donnees = FXCollections.observableArrayList();
+    private final FilteredList<Categorie> donneesFiltrees = new FilteredList<>(donnees, categorie -> true);
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         colNom.setCellValueFactory(new PropertyValueFactory<>("nomCategorie"));
         ajouterColonneActions();
-        tableCategories.setItems(donnees);
+        tableCategories.setItems(donneesFiltrees);
+        tableCategories.setPlaceholder(new Label("Aucune catégorie ne correspond à la recherche."));
+        champRecherche.textProperty().addListener((obs, ancien, nouveau) -> filtrer(nouveau));
         chargerDonnees();
     }
 
@@ -50,6 +55,13 @@ public class CategorieController implements Initializable {
                 setGraphic(empty ? null : conteneur);
             }
         });
+    }
+
+    private void filtrer(String motCle) {
+        String filtre = motCle == null ? "" : motCle.trim().toLowerCase();
+        donneesFiltrees.setPredicate(categorie -> filtre.isEmpty()
+                || (categorie.getNomCategorie() != null
+                && categorie.getNomCategorie().toLowerCase().contains(filtre)));
     }
 
     private void chargerDonnees() {
