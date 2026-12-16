@@ -106,6 +106,14 @@ public class StockController implements Initializable {
         };
     }
 
+    private String classeStatut(String statut) {
+        return switch (statut) {
+            case "Rupture" -> "badge-danger";
+            case "Stock faible" -> "badge-warning";
+            default -> "badge-success";
+        };
+    }
+
     // Les boutons ne s'activent que si une ligne est réellement sélectionnée —
     // évite un clic sur "Entrée"/"Sortie" sans savoir sur quel médicament agir.
     private void configurerBoutonsSelonSelection() {
