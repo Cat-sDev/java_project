@@ -111,6 +111,7 @@ public class StatistiqueController implements Initializable {
     private List<RepartitionVente> ventesParHeure = List.of();
     private List<RepartitionVente> ventesParJourSemaine = List.of();
     private ResumeStock resumeStock;
+    private final List<String> blocsEnEchec = new ArrayList<>();
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -212,8 +213,12 @@ public class StatistiqueController implements Initializable {
 
     private void chargerTout() {
         PeriodeStatistique periode = determinerPeriode();
-        if (periode == null) return;
+        if (periode == null) {
+            periodeCourante = null;
+            return;
+        }
 
+        blocsEnEchec.clear();
         periodeCourante = periode;
         labelPeriode.setText(comboPeriode.getValue() + " — " + periode.libelle()
                 + " (" + periode.nombreJours() + " jour(s))");
@@ -276,6 +281,9 @@ public class StatistiqueController implements Initializable {
             labelDeltaMarge.getStyleClass().setAll("kpi-subtitle",
                     classeVariation(indicateursCourants.marge(), indicateursPrecedents.marge()));
         } catch (Exception e) {
+            signalerEchec("Indicateurs");
+            indicateursCourants = new IndicateursVentes(0, 0, 0, 0, 0);
+            indicateursPrecedents = new IndicateursVentes(0, 0, 0, 0, 0);
             Log.erreur("Erreur lors du chargement des indicateurs statistiques", e);
             labelCaPeriode.setText("—");
             labelVentesPeriode.setText("—");
@@ -338,6 +346,9 @@ public class StatistiqueController implements Initializable {
                     && evolutionPrecedente.stream().allMatch(v -> v.getChiffreAffaires() == 0d);
             afficherEtatVide(etatVideEvolution, vide);
         } catch (Exception e) {
+            signalerEchec("Évolution journalière");
+            evolutionCourante = List.of();
+            evolutionPrecedente = List.of();
             Log.erreur("Erreur lors du chargement de l'évolution du chiffre d'affaires", e);
             chartEvolution.getData().clear();
             afficherEtatVide(etatVideEvolution, true);
@@ -356,6 +367,8 @@ public class StatistiqueController implements Initializable {
             chartTopVendus.getXAxis().setTickLabelRotation(-25);
             afficherEtatVide(etatVideTopVendus, topProduits.isEmpty());
         } catch (Exception e) {
+            signalerEchec("Produits les plus vendus");
+            topProduits = List.of();
             Log.erreur("Erreur lors du chargement des produits les plus vendus", e);
             chartTopVendus.getData().clear();
             afficherEtatVide(etatVideTopVendus, true);
@@ -374,6 +387,8 @@ public class StatistiqueController implements Initializable {
             chartVentesCategorie.getXAxis().setTickLabelRotation(-25);
             afficherEtatVide(etatVideCategories, categories.isEmpty());
         } catch (Exception e) {
+            signalerEchec("Chiffre d'affaires par catégorie");
+            categories = List.of();
             Log.erreur("Erreur lors du chargement du chiffre d'affaires par catégorie", e);
             chartVentesCategorie.getData().clear();
             afficherEtatVide(etatVideCategories, true);
@@ -392,6 +407,8 @@ public class StatistiqueController implements Initializable {
             afficherEtatVide(etatVideHeures,
                     ventesParHeure.stream().allMatch(v -> v.nombreVentes() == 0));
         } catch (Exception e) {
+            signalerEchec("Ventes par heure");
+            ventesParHeure = List.of();
             Log.erreur("Erreur lors du chargement des ventes par heure", e);
             chartVentesHeure.getData().clear();
             afficherEtatVide(etatVideHeures, true);
@@ -408,6 +425,8 @@ public class StatistiqueController implements Initializable {
             afficherEtatVide(etatVideJours,
                     ventesParJourSemaine.stream().allMatch(v -> v.nombreVentes() == 0));
         } catch (Exception e) {
+            signalerEchec("Ventes par jour de la semaine");
+            ventesParJourSemaine = List.of();
             Log.erreur("Erreur lors du chargement des ventes par jour de la semaine", e);
             chartVentesJourSemaine.getData().clear();
             afficherEtatVide(etatVideJours, true);
@@ -420,6 +439,8 @@ public class StatistiqueController implements Initializable {
             tableMoinsVendus.getItems().setAll(moinsVendus);
             afficherEtatVide(etatVideMoinsVendus, moinsVendus.isEmpty());
         } catch (Exception e) {
+            signalerEchec("Produits les moins vendus");
+            moinsVendus = List.of();
             Log.erreur("Erreur lors du chargement des produits les moins vendus", e);
             tableMoinsVendus.getItems().clear();
             afficherEtatVide(etatVideMoinsVendus, true);
@@ -438,6 +459,8 @@ public class StatistiqueController implements Initializable {
             tableAlertesStock.getItems().setAll(resumeStock.alertes());
             afficherEtatVide(etatVideAlertes, resumeStock.alertes().isEmpty());
         } catch (Exception e) {
+            signalerEchec("Stock et alertes de stock");
+            resumeStock = null;
             Log.erreur("Erreur lors du chargement du résumé du stock", e);
             labelValeurStockAchat.setText("—");
             labelValeurStockVente.setText("—");
@@ -457,10 +480,13 @@ public class StatistiqueController implements Initializable {
 
     @FXML
     private void exporterCsv() {
-        if (periodeCourante == null || resumeStock == null) {
-            chargerTout();
-        }
+        // Recharger juste avant l'export : le fichier reflète la base au moment de l'export.
+        chargerTout();
         if (periodeCourante == null) return;
+
+        if (!blocsEnEchec.isEmpty() && !AlertUtil.confirmer(messageBlocsEnEchec(blocsEnEchec))) {
+            return;
+        }
 
         FileChooser choix = new FileChooser();
         choix.setTitle("Exporter les statistiques");
@@ -609,8 +635,23 @@ public class StatistiqueController implements Initializable {
         return String.format(Locale.FRENCH, "%,.0f FCFA", montant);
     }
 
-    private String montantCsv(double montant) {
-        return String.format(Locale.ROOT, "%.2f", montant);
+    private void signalerEchec(String bloc) {
+        if (!blocsEnEchec.contains(bloc)) {
+            blocsEnEchec.add(bloc);
+        }
+    }
+
+    static String messageBlocsEnEchec(List<String> blocs) {
+        StringBuilder message = new StringBuilder("Certaines données n'ont pas pu être chargées :");
+        for (String bloc : blocs) {
+            message.append("\n- ").append(bloc);
+        }
+        message.append("\n\nExporter quand même un fichier incomplet ?");
+        return message.toString();
+    }
+
+    static String montantCsv(double montant) {
+        return CsvUtil.nombre(montant);
     }
 
     private String formaterPourcentage(double valeur) {

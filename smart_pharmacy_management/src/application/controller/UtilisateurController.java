@@ -10,6 +10,7 @@ import application.util.SceneUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -25,6 +26,7 @@ import java.util.ResourceBundle;
 
 public class UtilisateurController implements Initializable {
 
+    @FXML private TextField champRecherchePharmaciens;
     @FXML private TableView<Pharmacien> tablePharmaciens;
     @FXML private TableColumn<Pharmacien, String> colNomPharmacien;
     @FXML private TableColumn<Pharmacien, String> colPrenomPharmacien;
@@ -34,6 +36,7 @@ public class UtilisateurController implements Initializable {
     @FXML private TableColumn<Pharmacien, String> colDateEmbauche;
     @FXML private TableColumn<Pharmacien, Void> colActionsPharmacien;
 
+    @FXML private TextField champRechercheAdministrateurs;
     @FXML private TableView<Administrateur> tableAdministrateurs;
     @FXML private TableColumn<Administrateur, String> colNomAdmin;
     @FXML private TableColumn<Administrateur, String> colPrenomAdmin;
@@ -42,11 +45,16 @@ public class UtilisateurController implements Initializable {
     private final UtilisateurService utilisateurService = new UtilisateurService();
     private final ObservableList<Pharmacien> donneesPharmaciens = FXCollections.observableArrayList();
     private final ObservableList<Administrateur> donneesAdministrateurs = FXCollections.observableArrayList();
+    private final FilteredList<Pharmacien> pharmaciensFiltres = new FilteredList<>(donneesPharmaciens, p -> true);
+    private final FilteredList<Administrateur> administrateursFiltres =
+            new FilteredList<>(donneesAdministrateurs, a -> true);
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         configurerColonnesPharmaciens();
         configurerColonnesAdministrateurs();
+        champRecherchePharmaciens.textProperty().addListener((obs, ancien, nouveau) -> filtrerPharmaciens(nouveau));
+        champRechercheAdministrateurs.textProperty().addListener((obs, ancien, nouveau) -> filtrerAdministrateurs(nouveau));
         chargerDonnees();
     }
 
@@ -115,14 +123,41 @@ public class UtilisateurController implements Initializable {
             }
         });
 
-        tablePharmaciens.setItems(donneesPharmaciens);
+        tablePharmaciens.setItems(pharmaciensFiltres);
+        tablePharmaciens.setPlaceholder(new Label("Aucun pharmacien ne correspond à la recherche."));
+    }
+
+    private void filtrerPharmaciens(String motCle) {
+        String filtre = normaliser(motCle);
+        pharmaciensFiltres.setPredicate(pharmacien -> filtre.isEmpty()
+                || contient(pharmacien.getNom(), filtre)
+                || contient(pharmacien.getPrenom(), filtre)
+                || contient(pharmacien.getEmail(), filtre)
+                || contient(pharmacien.getNumeroOrdre(), filtre));
+    }
+
+    private void filtrerAdministrateurs(String motCle) {
+        String filtre = normaliser(motCle);
+        administrateursFiltres.setPredicate(administrateur -> filtre.isEmpty()
+                || contient(administrateur.getNom(), filtre)
+                || contient(administrateur.getPrenom(), filtre)
+                || contient(administrateur.getEmail(), filtre));
+    }
+
+    private String normaliser(String motCle) {
+        return motCle == null ? "" : motCle.trim().toLowerCase();
+    }
+
+    private boolean contient(String valeur, String filtre) {
+        return valeur != null && valeur.toLowerCase().contains(filtre);
     }
 
     private void configurerColonnesAdministrateurs() {
         colNomAdmin.setCellValueFactory(new PropertyValueFactory<>("nom"));
         colPrenomAdmin.setCellValueFactory(new PropertyValueFactory<>("prenom"));
         colEmailAdmin.setCellValueFactory(new PropertyValueFactory<>("email"));
-        tableAdministrateurs.setItems(donneesAdministrateurs);
+        tableAdministrateurs.setItems(administrateursFiltres);
+        tableAdministrateurs.setPlaceholder(new Label("Aucun administrateur ne correspond à la recherche."));
     }
 
     private void chargerDonnees() {

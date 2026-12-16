@@ -5,7 +5,9 @@
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.UtilisateurController">
@@ -16,7 +18,9 @@
     <TabPane styleClass="utilisateur-tabs" VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
         <Tab text="Pharmaciens" styleClass="onglet-item">
             <VBox spacing="15" styleClass="main-content">
-                <HBox alignment="CENTER_RIGHT">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <TextField fx:id="champRecherchePharmaciens" prefWidth="420.0" promptText="Rechercher par nom, prénom, email ou n° d'ordre..." />
+                    <Region HBox.hgrow="ALWAYS" />
                     <Button text=" Ajouter un pharmacien" onAction="#ouvrirAjoutPharmacien" styleClass="btn-primary" />
                 </HBox>
                 <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
@@ -40,6 +44,9 @@
 
         <Tab text="Administrateurs" styleClass="onglet-item">
             <VBox spacing="15" styleClass="main-content">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <TextField fx:id="champRechercheAdministrateurs" prefWidth="420.0" promptText="Rechercher par nom, prénom ou email..." />
+                </HBox>
                 <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
                     <TableView fx:id="tableAdministrateurs" styleClass="data-table" VBox.vgrow="ALWAYS">
                         <columns>

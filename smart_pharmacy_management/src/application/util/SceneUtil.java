@@ -5,6 +5,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.input.InputEvent;
 import javafx.stage.Modality;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
@@ -87,6 +88,7 @@ public final class SceneUtil {
         double largeurScene = Math.min(largeur, ecran.getWidth() - MARGE_ECRAN);
         double hauteurScene = Math.min(hauteur, ecran.getHeight() - MARGE_ECRAN);
         Scene scene = new Scene(root, largeurScene, hauteurScene);
+        installerVeille(scene);
         appliquerCss(root, cheminFxml);
         appliquerCss(scene, cheminFxml);
 
@@ -105,7 +107,18 @@ public final class SceneUtil {
         double largeur = Math.min(LARGEUR, Math.max(LARGEUR_MIN, ecran.getWidth() - MARGE_ECRAN));
         double hauteur = Math.min(HAUTEUR, Math.max(HAUTEUR_MIN, ecran.getHeight() - MARGE_ECRAN));
         ParametresAffichage.appliquer(root);
-        return new Scene(root, largeur, hauteur);
+        Scene scene = new Scene(root, largeur, hauteur);
+        installerVeille(scene);
+        return scene;
+    }
+
+    /**
+     * Toute interaction (souris, clavier, molette) sur une scène de
+     * l'application relance le délai de la veille de session.
+     * Les dialogues et alertes ont leur propre scène : ils ne comptent pas.
+     */
+    private static void installerVeille(Scene scene) {
+        scene.addEventFilter(InputEvent.ANY, e -> VeilleSession.signalerActivite());
     }
 
     public static void afficher(Stage stage, String cheminFxml, String titre) throws IOException {
@@ -121,7 +134,14 @@ public final class SceneUtil {
         return cheminFxml.substring(cheminFxml.lastIndexOf('/') + 1);
     }
 
+    /**
+     * Fenêtre qui contient le nœud, ou null si le nœud n'est pas encore
+     * attaché à une scène (cas d'un initialize() de contrôleur).
+     */
     public static Stage stageDe(Node noeud) {
+        if (noeud == null || noeud.getScene() == null) {
+            return null;
+        }
         return (Stage) noeud.getScene().getWindow();
     }
 }

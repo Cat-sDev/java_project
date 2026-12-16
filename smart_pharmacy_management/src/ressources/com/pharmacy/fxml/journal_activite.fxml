@@ -2,8 +2,10 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.JournalActiviteController">
     <HBox alignment="CENTER_LEFT">
@@ -11,6 +13,11 @@
     </HBox>
 
 <!--    <Label styleClass="hint-label" text="Traces des actions sensibles, du plus récent au plus ancien. Consultation réservée au rôle Administrateur." wrapText="true" />-->
+
+    <HBox alignment="CENTER_LEFT" spacing="8" styleClass="search-bar">
+        <SVGPath content="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z M20 20l-3.6-3.6" styleClass="input-glyph" />
+        <TextField fx:id="champRecherche" promptText="Rechercher une action ou un utilisateur..." styleClass="search-field" HBox.hgrow="ALWAYS" />
+    </HBox>
 
     <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
         <TableView fx:id="tableJournal" styleClass="data-table" VBox.vgrow="ALWAYS">

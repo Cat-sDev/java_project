@@ -12,12 +12,14 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 
 import java.net.URL;
 import java.text.SimpleDateFormat;
@@ -29,6 +31,7 @@ public class HistoriqueController implements Initializable {
     private static final String FORMAT_DATE = "dd/MM/yyyy HH:mm";
 
     // Onglet "Mes demandes"
+    @FXML private TextField champRechercheDemandes;
     @FXML private TableView<Reservation> tableDemandes;
     @FXML private TableColumn<Reservation, String> colDemandeMedicament;
     @FXML private TableColumn<Reservation, Number> colDemandeQuantite;
@@ -36,6 +39,7 @@ public class HistoriqueController implements Initializable {
     @FXML private TableColumn<Reservation, String> colDemandeStatut;
 
     // Onglet "Mes achats"
+    @FXML private TextField champRechercheAchats;
     @FXML private TableView<Vente> tableAchats;
     @FXML private TableColumn<Vente, String> colAchatDate;
     @FXML private TableColumn<Vente, String> colAchatMontant;
@@ -52,12 +56,16 @@ public class HistoriqueController implements Initializable {
     private final ObservableList<Reservation> demandes = FXCollections.observableArrayList();
     private final ObservableList<Vente> achats = FXCollections.observableArrayList();
     private final ObservableList<DetailVente> lignes = FXCollections.observableArrayList();
+    private final FilteredList<Reservation> demandesFiltrees = new FilteredList<>(demandes, d -> true);
+    private final FilteredList<Vente> achatsFiltres = new FilteredList<>(achats, vente -> true);
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         configurerTableDemandes();
         configurerTableAchats();
         configurerTableLignes();
+        champRechercheDemandes.textProperty().addListener((obs, ancien, nouveau) -> filtrerDemandes(nouveau));
+        champRechercheAchats.textProperty().addListener((obs, ancien, nouveau) -> filtrerAchats(nouveau));
         chargerTout();
     }
 
@@ -88,7 +96,7 @@ public class HistoriqueController implements Initializable {
             }
         });
 
-        tableDemandes.setItems(demandes);
+        tableDemandes.setItems(demandesFiltrees);
         tableDemandes.setPlaceholder(new Label("Aucune demande pour le moment."));
     }
 
@@ -98,7 +106,7 @@ public class HistoriqueController implements Initializable {
         colAchatMontant.setCellValueFactory(data ->
                 new SimpleStringProperty(formaterMontant(data.getValue().getMontantTotalVente())));
 
-        tableAchats.setItems(achats);
+        tableAchats.setItems(achatsFiltres);
         tableAchats.setPlaceholder(new Label("Aucun achat pour le moment."));
 
         // Le détail se charge à la sélection, pas d'avance pour toutes les ventes.
@@ -119,6 +127,29 @@ public class HistoriqueController implements Initializable {
 
         tableLignes.setItems(lignes);
         tableLignes.setPlaceholder(new Label(""));
+    }
+
+    private void filtrerDemandes(String motCle) {
+        String filtre = normaliser(motCle);
+        demandesFiltrees.setPredicate(demande -> filtre.isEmpty()
+                || contient(demande.getMedicament() == null ? "" : demande.getMedicament().getNomMedicament(), filtre)
+                || contient(demande.getStatut(), filtre)
+                || contient(formaterDate(demande.getDateReservation()), filtre));
+    }
+
+    private void filtrerAchats(String motCle) {
+        String filtre = normaliser(motCle);
+        achatsFiltres.setPredicate(vente -> filtre.isEmpty()
+                || contient(formaterDate(vente.getDateVente()), filtre)
+                || contient(formaterMontant(vente.getMontantTotalVente()), filtre));
+    }
+
+    private String normaliser(String motCle) {
+        return motCle == null ? "" : motCle.trim().toLowerCase();
+    }
+
+    private boolean contient(String valeur, String filtre) {
+        return valeur != null && valeur.toLowerCase().contains(filtre);
     }
 
     // ---------- Chargement ----------

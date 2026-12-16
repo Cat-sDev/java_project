@@ -2,6 +2,7 @@ package application.model;
 
 import java.sql.Timestamp;
 import java.util.Locale;
+import java.util.Objects;
 
 public class Reservation {
 
@@ -62,5 +63,28 @@ public class Reservation {
 
     public double getMontant() {
         return quantite * getPrixUnitaireEffectif();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Reservation autre)) return false;
+        if (idReservation != null && autre.idReservation != null) {
+            return Objects.equals(idReservation, autre.idReservation);
+        }
+        return Objects.equals(medicament == null ? null : medicament.getIdMedicament(),
+                autre.medicament == null ? null : autre.medicament.getIdMedicament())
+                && Objects.equals(client == null ? null : client.getIdClient(),
+                        autre.client == null ? null : autre.client.getIdClient());
+    }
+
+    @Override
+    public int hashCode() {
+        if (idReservation != null) {
+            return Objects.hash(idReservation);
+        }
+        return Objects.hash(
+                medicament == null ? null : medicament.getIdMedicament(),
+                client == null ? null : client.getIdClient());
     }
 }

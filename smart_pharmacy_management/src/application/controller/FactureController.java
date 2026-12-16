@@ -11,6 +11,7 @@ import application.util.PharmacyConfig;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -22,6 +23,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.scene.transform.Scale;
 import javafx.stage.FileChooser;
@@ -34,10 +36,12 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.function.Predicate;
 
 public class FactureController implements Initializable {
 
     // Sélection : deux listes (nouvelles / anciennes)
+    @FXML private TextField champRecherche;
     @FXML private TabPane tabPane;
     @FXML private Tab tabNouvelles;
     @FXML private Tab tabAnciennes;
@@ -83,18 +87,21 @@ public class FactureController implements Initializable {
     private final FactureService factureService = new FactureService();
     private final ObservableList<Vente> nouvelles = FXCollections.observableArrayList();
     private final ObservableList<Vente> anciennes = FXCollections.observableArrayList();
+    private final FilteredList<Vente> nouvellesFiltrees = new FilteredList<>(nouvelles, vente -> true);
+    private final FilteredList<Vente> anciennesFiltrees = new FilteredList<>(anciennes, vente -> true);
 
     private FactureDetailService factureAffichee;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        configurerTableVentes(tableNouvelles, nouvelles, colNouvNumero, colNouvDate, colNouvClient, colNouvMontant,
+        configurerTableVentes(tableNouvelles, nouvellesFiltrees, colNouvNumero, colNouvDate, colNouvClient, colNouvMontant,
                 "Aucune nouvelle facture.");
-        configurerTableVentes(tableAnciennes, anciennes, colAncNumero, colAncDate, colAncClient, colAncMontant,
+        configurerTableVentes(tableAnciennes, anciennesFiltrees, colAncNumero, colAncDate, colAncClient, colAncMontant,
                 "Aucune facture déjà éditée.");
         configurerTableFacture();
         chargerInformationsPharmacie();
         viderApercu();
+        champRecherche.textProperty().addListener((obs, ancien, nouveau) -> filtrerFactures(nouveau));
         chargerVentes();
 
         // Une seule sélection active à la fois, tous onglets confondus.
@@ -129,6 +136,20 @@ public class FactureController implements Initializable {
 
         table.setItems(donnees);
         table.setPlaceholder(new Label(messageVide));
+    }
+
+    private void filtrerFactures(String motCle) {
+        String filtre = motCle == null ? "" : motCle.trim().toLowerCase();
+        Predicate<Vente> predicat = vente -> filtre.isEmpty()
+                || contient("VT-" + vente.getIdVente(), filtre)
+                || contient(vente.getClient() == null ? "" : vente.getClient().getNomComplet(), filtre)
+                || contient(formaterDate(vente.getDateVente()), filtre);
+        nouvellesFiltrees.setPredicate(predicat);
+        anciennesFiltrees.setPredicate(predicat);
+    }
+
+    private boolean contient(String valeur, String filtre) {
+        return valeur != null && valeur.toLowerCase().contains(filtre);
     }
 
     private void chargerVentes() {

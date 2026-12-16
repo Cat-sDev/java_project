@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -12,6 +13,11 @@
 <VBox spacing="20" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.StockController">
     <HBox alignment="CENTER_LEFT">
         <Label styleClass="page-title" text="Stock" />
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="8" styleClass="search-bar">
+        <SVGPath content="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z M20 20l-3.6-3.6" styleClass="input-glyph" />
+        <TextField fx:id="champRecherche" promptText="Rechercher un médicament, un type ou un statut..." styleClass="search-field" HBox.hgrow="ALWAYS" />
     </HBox>
     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alert-banner, alert-banner-warning">
         <StackPane styleClass="alert-banner-badge">

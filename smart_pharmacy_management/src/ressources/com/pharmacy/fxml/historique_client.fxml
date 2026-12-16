@@ -4,7 +4,10 @@
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <VBox spacing="15" styleClass="main-content" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controller.ClientHistoriqueController">
     <Label fx:id="titre" styleClass="page-title" text="Activité du client" />
@@ -13,6 +16,11 @@
     <TabPane fx:id="tabPaneActivite" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <Tab fx:id="ongletAchats" text="Achats">
             <VBox spacing="10" styleClass="main-content">
+                <HBox alignment="CENTER_LEFT" spacing="8" styleClass="search-bar">
+                    <SVGPath content="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z M20 20l-3.6-3.6" styleClass="input-glyph" />
+                    <TextField fx:id="champRechercheAchats" promptText="Rechercher un n° de vente, une date ou un pharmacien..." styleClass="search-field" HBox.hgrow="ALWAYS" />
+                </HBox>
+
                 <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
                     <TableView fx:id="tableAchats" styleClass="data-table" VBox.vgrow="ALWAYS">
                         <columns>
@@ -47,6 +55,10 @@
 
         <Tab fx:id="ongletJournal" text="Journal d'activité">
             <VBox spacing="10" styleClass="main-content">
+                <HBox alignment="CENTER_LEFT" spacing="8" styleClass="search-bar">
+                    <SVGPath content="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z M20 20l-3.6-3.6" styleClass="input-glyph" />
+                    <TextField fx:id="champRechercheJournal" promptText="Rechercher une action ou une date..." styleClass="search-field" HBox.hgrow="ALWAYS" />
+                </HBox>
 <!--                <Label styleClass="hint-label" text="Actions tracées lors des connexions et opérations de ce client." wrapText="true" />-->
                 <VBox styleClass="panel-card" VBox.vgrow="ALWAYS">
                     <TableView fx:id="tableJournalClient" styleClass="data-table" VBox.vgrow="ALWAYS">

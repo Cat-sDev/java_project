@@ -7,6 +7,7 @@
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -59,6 +60,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label styleClass="panel-title" text="Ventes enregistrées" />
                     <Region HBox.hgrow="ALWAYS" />
+                    <TextField fx:id="champRechercheVentes" prefWidth="270.0" promptText="Rechercher un n° de vente ou un client..." />
                     <ComboBox fx:id="comboOrigineVente" prefWidth="190.0" />
                     <Label fx:id="labelResumeVentes" styleClass="hint-label" text="—" />
                 </HBox>
@@ -83,6 +85,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label styleClass="panel-title" text="Commandes en attente de traitement" />
                     <Region HBox.hgrow="ALWAYS" />
+                    <TextField fx:id="champRechercheEnAttente" prefWidth="270.0" promptText="Rechercher un n° de commande ou un client..." />
                     <Label fx:id="labelResumeEnAttente" styleClass="hint-label" text="—" />
                 </HBox>
                 <TableView fx:id="tableEnAttente" styleClass="data-table" VBox.vgrow="ALWAYS">
@@ -106,6 +109,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label styleClass="panel-title" text="Commandes confirmées à encaisser" />
                     <Region HBox.hgrow="ALWAYS" />
+                    <TextField fx:id="champRechercheConfirmees" prefWidth="270.0" promptText="Rechercher un n° de commande ou un client..." />
                     <Label fx:id="labelResumeConfirmees" styleClass="hint-label" text="—" />
                 </HBox>
                 <TableView fx:id="tableConfirmees" styleClass="data-table" VBox.vgrow="ALWAYS">
@@ -129,6 +133,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label styleClass="panel-title" text="Commandes refusées ou annulées" />
                     <Region HBox.hgrow="ALWAYS" />
+                    <TextField fx:id="champRechercheRefusees" prefWidth="270.0" promptText="Rechercher un n° de commande ou un client..." />
                     <Label fx:id="labelResumeRefusees" styleClass="hint-label" text="—" />
                 </HBox>
                 <TableView fx:id="tableRefusees" styleClass="data-table" VBox.vgrow="ALWAYS">
@@ -152,6 +157,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label styleClass="panel-title" text="Commandes vendues" />
                     <Region HBox.hgrow="ALWAYS" />
+                    <TextField fx:id="champRechercheVendues" prefWidth="270.0" promptText="Rechercher un n° de commande ou un client..." />
                     <Label fx:id="labelResumeVendues" styleClass="hint-label" text="—" />
                 </HBox>
                 <TableView fx:id="tableVendues" styleClass="data-table" VBox.vgrow="ALWAYS">
